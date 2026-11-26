@@ -1760,14 +1760,18 @@
       bouton.disabled = true;
       statut.textContent = 'Envoi du lien de réinitialisation…';
       try {
-        const { data, error } = await supabaseClient.auth.resetPasswordForEmail(
-          email,
-          { redirectTo: 'https://profhistoire.github.io/chronoquest/' }
-        );
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+          redirectTo: 'https://profhistoire.github.io/chronoquest/'
+        });
         if (error) throw error;
-        statut.textContent = 'Si un compte existe pour cette adresse, un e-mail contenant le lien de réinitialisation va être envoyé. Vérifie aussi les courriers indésirables.';
+        const message = 'Si un compte existe pour cette adresse, un e-mail de réinitialisation a été envoyé.';
+        statut.textContent = message;
+        alert(message);
       } catch (error) {
-        statut.textContent = detailErreur(error);
+        const detail = detailErreur(error);
+        console.error('Erreur:', detail);
+        statut.textContent = `Erreur: ${detail}`;
+        alert(`Erreur: ${detail}`);
       } finally {
         bouton.disabled = false;
       }

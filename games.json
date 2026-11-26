@@ -22,5 +22,11 @@
     "title": "Trace ou Travail ?",
     "description": "Distingue les traces du passé des travaux d’historiens.",
     "file": "identification_trace_travail.htm"
+  },
+  {
+    "id": "capsurlolympe",
+    "title": "Les Mystères de l’Olympe",
+    "description": "Enquête sur les croyances, les sanctuaires et les Jeux olympiques dans la Grèce antique.",
+    "file": "jeux/capsurlolympe.html"
   }
 ]

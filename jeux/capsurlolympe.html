@@ -1,0 +1,2791 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Les Mystères de l'Olympe — Enquête en Grèce antique (1C)</title>
+  <style>
+    /* ==========================================================================
+       1. VARIABLES & DESIGN TOKENS (PALETTE GRÈCE ANTIQUE)
+       ========================================================================== */
+    :root {
+      --bg-parchment: #FDF8EE;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F7EFE0;
+      --gold-border: #D4AF37;
+      --gold-light: #F3E5AB;
+      --navy-text: #1E293B;
+      --navy-deep: #0F172A;
+      --muted-text: #475569;
+      --terracotta: #C05621;
+      --terracotta-dark: #9C4215;
+      --greek-blue: #1D4ED8;
+      --greek-blue-dark: #1E3A8A;
+      --greek-blue-light: #EFF6FF;
+      --success-bg: #ECFDF5;
+      --success-border: #10B981;
+      --success-text: #065F46;
+      --error-bg: #FEF2F2;
+      --error-border: #EF4444;
+      --error-text: #991B1B;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-card: 0 6px 20px rgba(30, 41, 59, 0.07);
+      --shadow-btn: 0 4px 0 rgba(15, 23, 42, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-parchment);
+      color: var(--navy-text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       2. EN-TÊTE FIXE & FRISES DÉCORATIVES
+       ========================================================================== */
+    .greek-meander-bar {
+      height: 8px;
+      width: 100%;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--greek-blue-dark) 0px,
+        var(--greek-blue-dark) 16px,
+        var(--gold-border) 16px,
+        var(--gold-border) 24px,
+        var(--terracotta) 24px,
+        var(--terracotta) 40px,
+        var(--gold-border) 40px,
+        var(--gold-border) 48px
+      );
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.97);
+      border-bottom: 2px solid var(--gold-border);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .header-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--greek-blue-dark), var(--greek-blue));
+      color: #FDE68A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--gold-border);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--greek-blue-dark);
+      line-height: 1.2;
+    }
+
+    .brand-subtitle {
+      font-size: 0.8rem;
+      color: var(--muted-text);
+      font-weight: 600;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .student-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: var(--greek-blue-light);
+      border: 1px solid #BFDBFE;
+      color: var(--greek-blue-dark);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .student-pill.visible {
+      display: inline-flex;
+    }
+
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FEF3C7;
+      border: 1.5px solid var(--gold-border);
+      color: #92400E;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    /* Barre de progression des 3 étapes */
+    .stepper-bar {
+      background: var(--bg-subtle);
+      border-top: 1px solid #E5DEC9;
+      padding: 8px 16px;
+    }
+
+    .stepper-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .step-chip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      color: var(--muted-text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-align: center;
+      transition: all 0.25s ease;
+    }
+
+    .step-chip.active {
+      background: var(--greek-blue);
+      border-color: var(--greek-blue-dark);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+    }
+
+    .step-chip.done {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.12);
+      font-size: 0.75rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       3. CONTENEUR PRINCIPAL & CARTES
+       ========================================================================== */
+    .main-container {
+      max-width: 1020px;
+      margin: 24px auto 48px;
+      padding: 0 16px;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 2px solid var(--gold-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 2px solid var(--bg-subtle);
+    }
+
+    .badge-critere {
+      display: inline-block;
+      background: var(--terracotta);
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .points-tag {
+      background: var(--greek-blue-light);
+      color: var(--greek-blue-dark);
+      border: 1px solid #BFDBFE;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    h1, h2, h3 {
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--greek-blue-dark);
+    }
+
+    .section-title {
+      font-size: 1.55rem;
+      margin-bottom: 8px;
+    }
+
+    .challenge-title {
+      font-size: 1.15rem;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .instruction-text {
+      color: var(--muted-text);
+      font-size: 0.96rem;
+      margin-bottom: 16px;
+    }
+
+    /* ==========================================================================
+       4. BOUTONS & FORMULAIRES
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 700;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      text-decoration: none;
+      min-height: 46px;
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+    }
+
+    .btn-primary {
+      background: var(--greek-blue);
+      color: #FFFFFF;
+      border-color: var(--greek-blue-dark);
+      box-shadow: var(--shadow-btn);
+    }
+
+    .btn-primary:hover {
+      background: var(--greek-blue-dark);
+    }
+
+    .btn-terracotta {
+      background: var(--terracotta);
+      color: #FFFFFF;
+      border-color: var(--terracotta-dark);
+      box-shadow: var(--shadow-btn);
+    }
+
+    .btn-terracotta:hover {
+      background: var(--terracotta-dark);
+    }
+
+    .btn-outline {
+      background: #FFFFFF;
+      color: var(--navy-text);
+      border-color: #CBD5E1;
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-subtle);
+      border-color: var(--gold-border);
+    }
+
+    .btn-success {
+      background: #059669;
+      color: #FFFFFF;
+      border-color: #047857;
+      box-shadow: var(--shadow-btn);
+    }
+
+    .btn-success:hover {
+      background: #047857;
+    }
+
+    .btn-danger {
+      background: #DC2626;
+      color: #FFFFFF;
+      border-color: #991B1B;
+    }
+
+    .btn-sm {
+      padding: 7px 13px;
+      font-size: 0.84rem;
+      min-height: 36px;
+      border-radius: var(--radius-sm);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin: 20px 0;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: var(--navy-text);
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 2px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--navy-text);
+      font-size: 0.98rem;
+      font-weight: 600;
+      transition: border-color 0.2s;
+    }
+
+    .form-input:focus, .form-select:focus {
+      outline: none;
+      border-color: var(--greek-blue);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+    }
+
+    .inline-select {
+      display: inline-block;
+      width: auto;
+      min-width: 120px;
+      padding: 6px 10px;
+      margin: 4px 2px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--greek-blue);
+      background: var(--greek-blue-light);
+      color: var(--greek-blue-dark);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       5. BOÎTES DE FEEDBACK PEDAGOGIQUE
+       ========================================================================== */
+    .feedback-box {
+      display: none;
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      border: 2px solid;
+      font-size: 0.95rem;
+    }
+
+    .feedback-box.visible {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .feedback-box.success {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .feedback-box.error {
+      background: var(--error-bg);
+      border-color: var(--error-border);
+      color: var(--error-text);
+    }
+
+    .feedback-box.info {
+      background: var(--greek-blue-light);
+      border-color: var(--greek-blue);
+      color: var(--greek-blue-dark);
+    }
+
+    /* ==========================================================================
+       6. COMPOSANTS SPÉCIFIQUES AUX DÉFIS
+       ========================================================================== */
+    /* Défi 1A : Phrase à trous datation */
+    .cloze-paragraph {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--gold-border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      font-size: 1.05rem;
+      line-height: 2.2;
+    }
+
+    /* Défi 1B : Définitions */
+    .vocab-row {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 14px;
+      align-items: center;
+      background: var(--bg-subtle);
+      padding: 14px;
+      border-radius: var(--radius-md);
+      margin-bottom: 12px;
+      border: 1px solid #E2D6BE;
+    }
+
+    @media (max-width: 640px) {
+      .vocab-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+    }
+
+    .vocab-term {
+      font-family: Georgia, serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--terracotta);
+    }
+
+    /* Défi 1C : Classification des 8 personnages */
+    .char-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px;
+      background: var(--bg-subtle);
+      border: 2px dashed var(--gold-border);
+      border-radius: var(--radius-md);
+      min-height: 68px;
+      margin-bottom: 18px;
+    }
+
+    .char-chip {
+      padding: 9px 15px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 2px solid var(--greek-blue);
+      color: var(--greek-blue-dark);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .char-chip:hover {
+      background: var(--greek-blue-light);
+    }
+
+    .char-chip.selected {
+      background: var(--terracotta);
+      border-color: var(--terracotta-dark);
+      color: #FFFFFF;
+      transform: scale(1.04);
+      box-shadow: 0 4px 10px rgba(192, 86, 33, 0.3);
+    }
+
+    .char-chip.placed {
+      background: #FFFFFF;
+      border-color: var(--gold-border);
+      color: var(--navy-text);
+      font-size: 0.86rem;
+      padding: 6px 12px;
+    }
+
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 820px) {
+      .categories-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .categories-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .category-box {
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      min-height: 155px;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .category-box:hover {
+      border-color: var(--terracotta);
+      background: #FFFBEB;
+    }
+
+    .category-title {
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--greek-blue-dark);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1.5px solid var(--bg-subtle);
+      text-align: center;
+    }
+
+    .category-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex-grow: 1;
+      align-content: flex-start;
+    }
+
+    /* Défi 2A : Texte d'Hérodote cliquable */
+    .source-box {
+      background: #FFFDF7;
+      border-left: 5px solid var(--terracotta);
+      border-top: 1px solid #E5DEC9;
+      border-right: 1px solid #E5DEC9;
+      border-bottom: 1px solid #E5DEC9;
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: 18px 20px;
+      font-family: Georgia, serif;
+      font-size: 1.05rem;
+      line-height: 1.85;
+      color: var(--navy-deep);
+    }
+
+    .source-caption {
+      display: block;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted-text);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .text-segment {
+      display: inline;
+      padding: 3px 6px;
+      border-radius: 6px;
+      border-bottom: 2px dashed #94A3B8;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .text-segment:hover {
+      background: #FEF3C7;
+      border-bottom-color: var(--terracotta);
+    }
+
+    .text-segment.selected {
+      background: #DBEAFE;
+      border: 2px solid var(--greek-blue);
+      color: var(--greek-blue-dark);
+      font-weight: 700;
+    }
+
+    .text-segment.correct-mark {
+      background: var(--success-bg);
+      border: 2px solid var(--success-border);
+      color: var(--success-text);
+      font-weight: 700;
+    }
+
+    .text-segment.wrong-mark {
+      background: var(--error-bg);
+      border: 2px solid var(--error-border);
+      color: var(--error-text);
+      text-decoration: line-through;
+    }
+
+    /* Défi 2B : Plan SVG Olympie */
+    .svg-container {
+      width: 100%;
+      background: #F8FAFC;
+      border: 2px solid #CBD5E1;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    .svg-container svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .map-zone {
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .map-zone:hover rect, .map-zone:hover circle, .map-zone:hover polygon {
+      stroke: var(--terracotta);
+      stroke-width: 3.5;
+    }
+
+    .map-zone.selected-relig rect, .map-zone.selected-relig circle, .map-zone.selected-relig polygon {
+      fill: #FEF3C7 !important;
+      stroke: #D97706 !important;
+      stroke-width: 4 !important;
+    }
+
+    .map-zone.selected-sport rect, .map-zone.selected-sport circle, .map-zone.selected-sport polygon {
+      fill: #DBEAFE !important;
+      stroke: #1D4ED8 !important;
+      stroke-width: 4 !important;
+    }
+
+    .map-mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .mode-btn {
+      flex: 1;
+      min-width: 210px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 2px solid #CBD5E1;
+      background: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mode-btn.active-relig {
+      background: #FEF3C7;
+      border-color: #D97706;
+      color: #92400E;
+    }
+
+    .mode-btn.active-sport {
+      background: #DBEAFE;
+      border-color: #1D4ED8;
+      color: #1E3A8A;
+    }
+
+    /* Défi 2C : Frise chronologique */
+    .timeline-cell {
+      cursor: pointer;
+      transition: fill 0.2s;
+    }
+
+    .timeline-cell:hover {
+      fill: #FEF3C7;
+    }
+
+    .timeline-cell.selected {
+      fill: #FCA5A5 !important;
+      stroke: #B91C1C;
+      stroke-width: 2.5;
+    }
+
+    .timeline-marker {
+      cursor: pointer;
+    }
+
+    .timeline-marker:hover circle {
+      r: 11;
+    }
+
+    .timeline-marker.selected circle {
+      fill: var(--greek-blue) !important;
+      stroke: #FFFFFF;
+      stroke-width: 3;
+    }
+
+    /* Défi 3 : Étayage raisonnement */
+    .substep-panel {
+      background: var(--bg-subtle);
+      border: 1.5px solid #E2D6BE;
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .substep-label {
+      display: inline-block;
+      background: var(--greek-blue-dark);
+      color: #FFFFFF;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .qcm-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+
+    .qcm-option:hover {
+      border-color: var(--greek-blue);
+      background: var(--greek-blue-light);
+    }
+
+    .qcm-option input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--greek-blue);
+    }
+
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .word-token {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 2px solid var(--terracotta);
+      color: var(--terracotta-dark);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .word-token.used {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    .blank-slot {
+      display: inline-block;
+      min-width: 115px;
+      padding: 2px 10px;
+      margin: 0 3px;
+      border-bottom: 3px solid var(--greek-blue);
+      background: #FFFFFF;
+      border-radius: 6px;
+      text-align: center;
+      font-weight: 800;
+      color: var(--greek-blue-dark);
+      cursor: pointer;
+    }
+
+    .order-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .order-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--greek-blue);
+      color: #FFFFFF;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .order-arrows {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       7. GRILLE DE COTATION A, B, C, D & VALIDATION GLOBALE
+       ========================================================================== */
+    .validation-banner {
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      margin-bottom: 22px;
+      border: 3px solid;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .val-BLEU {
+      background: #EFF6FF;
+      border-color: #2563EB;
+      color: #1E3A8A;
+    }
+
+    .val-VERT {
+      background: #ECFDF5;
+      border-color: #059669;
+      color: #065F46;
+    }
+
+    .val-JAUNE {
+      background: #FFFBEB;
+      border-color: #D97706;
+      color: #92400E;
+    }
+
+    .val-ORANGE {
+      background: #FFF7ED;
+      border-color: #EA580C;
+      color: #9A3412;
+    }
+
+    .validation-badge-big {
+      font-size: 1.25rem;
+      font-weight: 900;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 2px solid currentColor;
+      letter-spacing: 0.04em;
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 2px solid #CBD5E1;
+      margin-bottom: 18px;
+    }
+
+    .rubric-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      background: #FFFFFF;
+      font-size: 0.86rem;
+    }
+
+    .rubric-table th {
+      background: var(--greek-blue-dark);
+      color: #FFFFFF;
+      padding: 11px 10px;
+      text-align: left;
+      border: 1px solid #334155;
+      font-weight: 700;
+    }
+
+    .rubric-table th.center, .rubric-table td.center {
+      text-align: center;
+    }
+
+    .rubric-table td {
+      padding: 10px;
+      border: 1px solid #CBD5E1;
+      vertical-align: top;
+      line-height: 1.4;
+    }
+
+    .rubric-cell-active {
+      background: #FEF3C7 !important;
+      border: 2.5px solid #D97706 !important;
+      font-weight: 700;
+      color: var(--navy-deep);
+    }
+
+    .grade-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: #FFFFFF;
+    }
+
+    .grade-A { background: #059669; }
+    .grade-B { background: #2563EB; }
+    .grade-C { background: #D97706; }
+    .grade-D { background: #DC2626; }
+
+    /* ==========================================================================
+       8. MODALE TABLEAU DE CLASSE
+       ========================================================================== */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(15, 23, 42, 0.65);
+      padding: 16px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-window {
+      background: #FFFFFF;
+      border: 3px solid var(--gold-border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 920px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-header {
+      background: var(--greek-blue-dark);
+      color: #FFFFFF;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      flex-grow: 1;
+    }
+
+    .modal-footer {
+      background: var(--bg-subtle);
+      padding: 14px 20px;
+      border-top: 1px solid #CBD5E1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .class-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+      font-size: 0.88rem;
+    }
+
+    .class-table th {
+      background: var(--bg-subtle);
+      color: var(--navy-deep);
+      font-weight: 800;
+      padding: 10px;
+      border-bottom: 2px solid var(--gold-border);
+      text-align: left;
+    }
+
+    .class-table td {
+      padding: 10px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+
+    /* ==========================================================================
+       9. IMPRESSION / EXPORT PDF PROPRE
+       ========================================================================== */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+      }
+      .app-header, .no-print, .modal-backdrop {
+        display: none !important;
+      }
+      .main-container {
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .card {
+        box-shadow: none !important;
+        border: 1.5px solid #94A3B8 !important;
+        page-break-inside: avoid;
+      }
+      .rubric-table {
+        min-width: 100% !important;
+        font-size: 9pt !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- EN-TÊTE FIXE -->
+  <header class="app-header">
+    <div class="greek-meander-bar"></div>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M3 21h18M4 18h16M6 18V9M10 18V9M14 18V9M18 18V9M12 3L2 9h20L12 3z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Les Mystères de l'Olympe : Enquête en Grèce antique</div>
+          <div class="brand-subtitle">Formation Historique 1C • La religion grecque (VIe - IIe siècle ACN)</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div id="header-student-pill" class="student-pill">
+          <span>👤</span>
+          <span id="header-student-label">Élève</span>
+        </div>
+        <div class="score-pill">
+          <span>🏛️ Score :</span>
+          <span id="header-score">0</span>
+          <span>/ 30</span>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="openClassModal()">
+          📊 Tableau de classe (<span id="class-count-badge">0</span>)
+        </button>
+      </div>
+    </div>
+
+    <!-- BARRE DE PROGRESSION DES 3 ÉTAPES -->
+    <div class="stepper-bar">
+      <div class="stepper-inner">
+        <div id="step-chip-1" class="step-chip active">
+          <span class="step-num">1</span>
+          <span>Repères &amp; Savoirs</span>
+        </div>
+        <div id="step-chip-2" class="step-chip">
+          <span class="step-num">2</span>
+          <span>Traces &amp; Documents</span>
+        </div>
+        <div id="step-chip-3" class="step-chip">
+          <span class="step-num">3</span>
+          <span>Raisonnement guidé</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+
+    <!-- ======================================================================
+         ÉCRAN 0 : ACCUEIL & IDENTIFICATION DE L'ÉLÈVE
+         ====================================================================== -->
+    <section id="screen-welcome" class="screen active">
+      <div class="card">
+        <div class="card-header">
+          <span class="badge-critere">Mission Apprenti Historien • 1C</span>
+          <span class="points-tag">Évaluation formative / 30 pts</span>
+        </div>
+
+        <h1 class="section-title">Bienvenue en Grèce antique !</h1>
+        <p class="instruction-text">
+          Entre le <strong>VIe et le IIe siècle ACN</strong>, les Grecs vivaient dans des cités souvent rivales (Athènes, Sparte, Thèbes…), mais ils partageaient une même culture et une même religion. Relève les <strong>3 étapes de l'enquête</strong> pour obtenir ta grille d'évaluation critériée (A, B, C, D) et enregistrer ton résultat.
+        </p>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 20px;">
+          <div style="background: var(--bg-subtle); padding: 14px; border-radius: var(--radius-md); border: 1.5px solid #E2D6BE;">
+            <strong style="color: var(--greek-blue-dark); display: block; margin-bottom: 4px;">Étape 1 • Repères &amp; Savoirs (10 pts)</strong>
+            <span style="font-size: 0.88rem; color: var(--muted-text);">Dater la période, définir <em>polythéisme</em> et <em>panthéon</em>, et classer 8 figures mythologiques.</span>
+          </div>
+          <div style="background: var(--bg-subtle); padding: 14px; border-radius: var(--radius-md); border: 1.5px solid #E2D6BE;">
+            <strong style="color: var(--terracotta); display: block; margin-bottom: 4px;">Étape 2 • Documents &amp; Frise (10 pts)</strong>
+            <span style="font-size: 0.88rem; color: var(--muted-text);">Analyser le texte d'Hérodote, explorer le plan du sanctuaire d'Olympie et lire la frise du temps.</span>
+          </div>
+          <div style="background: var(--bg-subtle); padding: 14px; border-radius: var(--radius-md); border: 1.5px solid #E2D6BE;">
+            <strong style="color: #065F46; display: block; margin-bottom: 4px;">Étape 3 • Raisonnement guidé (10 pts)</strong>
+            <span style="font-size: 0.88rem; color: var(--muted-text);">Expliquer pas à pas comment la religion et les concours renforçaient l'unité des Grecs.</span>
+          </div>
+        </div>
+
+        <div style="background: #F8FAFC; border: 2px solid #CBD5E1; border-radius: var(--radius-md); padding: 18px;">
+          <h3 style="font-size: 1.05rem; margin-bottom: 4px;">🪪 Identification de l'élève</h3>
+          <p style="font-size: 0.85rem; color: var(--muted-text); margin-bottom: 12px;">
+            Complète ces trois informations avant de démarrer pour que ton résultat soit enregistré dans le tableau de classe.
+          </p>
+
+          <div class="form-grid" style="margin: 0 0 14px 0;">
+            <div class="form-group">
+              <label for="input-firstname">Prénom *</label>
+              <input type="text" id="input-firstname" class="form-input" placeholder="Ex : Camille" autocomplete="given-name" />
+            </div>
+            <div class="form-group">
+              <label for="input-lastname">Nom *</label>
+              <input type="text" id="input-lastname" class="form-input" placeholder="Ex : Martin" autocomplete="family-name" />
+            </div>
+            <div class="form-group">
+              <label for="input-class">Classe *</label>
+              <input type="text" id="input-class" class="form-input" placeholder="Ex : 1C1" maxlength="10" />
+            </div>
+          </div>
+
+          <div id="welcome-error" class="feedback-box error" style="margin-top: 0; margin-bottom: 14px;"></div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+            <button type="button" class="btn btn-primary" onclick="startSurvey()">
+              ⚔️ Commencer l'enquête
+            </button>
+            <button type="button" class="btn btn-outline" onclick="openClassModal()">
+              📋 Consulter les résultats enregistrés
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         ÉTAPE 1 : CRITÈRE 1 — MAÎTRISE DES REPÈRES ET SAVOIRS (10 PTS)
+         ====================================================================== -->
+    <section id="screen-step-1" class="screen">
+      <div class="card">
+        <div class="card-header">
+          <span class="badge-critere">Étape 1 • Critère 1 : Repères et Savoirs</span>
+          <span class="points-tag">Total Étape 1 : <span id="step1-live-score">0</span> / 10 pts</span>
+        </div>
+
+        <!-- DÉFI 1A : DATATION (3 pts) -->
+        <div style="margin-bottom: 28px;">
+          <h2 class="challenge-title">⏳ Défi 1A — Situer dans le temps (3 points)</h2>
+          <p class="instruction-text">Complète correctement les repères chronologiques de notre chapitre à l'aide des menus déroulants.</p>
+
+          <div class="cloze-paragraph">
+            Les faits étudiés sur la religion grecque se déroulent entre le
+            <select id="q1a-c1" class="inline-select" aria-label="Premier siècle">
+              <option value="">-- siècle --</option>
+              <option value="VIIIe">VIIIe</option>
+              <option value="VIe">VIe</option>
+              <option value="IVe">IVe</option>
+              <option value="IIe">IIe</option>
+            </select>
+            siècle ACN et le
+            <select id="q1a-c2" class="inline-select" aria-label="Second siècle">
+              <option value="">-- siècle --</option>
+              <option value="VIe">VIe</option>
+              <option value="Ve">Ve</option>
+              <option value="IIe">IIe</option>
+              <option value="Ier">Ier</option>
+            </select>
+            siècle ACN, c'est-à-dire de l'année
+            <select id="q1a-y1" class="inline-select" aria-label="Année de début">
+              <option value="">-- année --</option>
+              <option value="-800">-800</option>
+              <option value="-600">-600</option>
+              <option value="-500">-500</option>
+              <option value="-100">-100</option>
+            </select>
+            à l'année
+            <select id="q1a-y2" class="inline-select" aria-label="Année de fin">
+              <option value="">-- année --</option>
+              <option value="-500">-500</option>
+              <option value="-200">-200</option>
+              <option value="-100">-100</option>
+              <option value="0">0</option>
+            </select>.
+            Cette époque appartient à la période conventionnelle appelée
+            <select id="q1a-period" class="inline-select" aria-label="Période conventionnelle">
+              <option value="">-- période --</option>
+              <option value="la Préhistoire">la Préhistoire</option>
+              <option value="l'Antiquité">l'Antiquité</option>
+              <option value="le Moyen Âge">le Moyen Âge</option>
+              <option value="les Temps modernes">les Temps modernes</option>
+            </select>.
+          </div>
+        </div>
+
+        <!-- DÉFI 1B : VOCABULAIRE (3 pts) -->
+        <div style="margin-bottom: 28px;">
+          <h2 class="challenge-title">📖 Défi 1B — Maîtriser les notions clés (3 points)</h2>
+          <p class="instruction-text">Associe chaque notion historique à sa définition exacte.</p>
+
+          <div class="vocab-row">
+            <div class="vocab-term">Polythéisme</div>
+            <select id="q1b-poly" class="form-select" aria-label="Définition de Polythéisme">
+              <option value="">-- Choisis la bonne définition --</option>
+              <option value="one">Religion qui ne croit qu'en un seul dieu unique.</option>
+              <option value="many">Religion qui croit en plusieurs dieux et déesses.</option>
+              <option value="temple">Grand bâtiment sacré où l'on organise des courses de chars.</option>
+            </select>
+          </div>
+
+          <div class="vocab-row">
+            <div class="vocab-term">Panthéon</div>
+            <select id="q1b-panth" class="form-select" aria-label="Définition de Panthéon">
+              <option value="">-- Choisis la bonne définition --</option>
+              <option value="allgods">Ensemble de tous les dieux et déesses d'une religion polythéiste.</option>
+              <option value="priest">Prêtre chargé de lire l'avenir dans le sanctuaire de Delphes.</option>
+              <option value="city">Cité grecque indépendante dirigée par des citoyens.</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- DÉFI 1C : CLASSIFICATION DES 8 PERSONNAGES (4 pts) -->
+        <div style="margin-bottom: 22px;">
+          <h2 class="challenge-title">⚡ Défi 1C — Classer les figures de la mythologie et de l'histoire (4 points)</h2>
+          <p class="instruction-text">
+            <strong>Comment jouer :</strong> Clique sur un personnage dans la réserve dorée pour le sélectionner (il devient orange), puis clique sur la bonne colonne pour le ranger. (Clique sur un personnage déjà rangé pour le retirer).
+          </p>
+
+          <div id="char-pool" class="char-pool" aria-label="Réserve des personnages à classer"></div>
+
+          <div class="categories-grid">
+            <div class="category-box" onclick="placeSelectedCharacter('dieux')">
+              <div class="category-title">⚡ Dieux et déesses</div>
+              <div id="cat-dieux" class="category-items"></div>
+            </div>
+            <div class="category-box" onclick="placeSelectedCharacter('heros')">
+              <div class="category-title">🛡️ Demi-dieux et héros</div>
+              <div id="cat-heros" class="category-items"></div>
+            </div>
+            <div class="category-box" onclick="placeSelectedCharacter('mortels')">
+              <div class="category-title">🏛️ Mortels</div>
+              <div id="cat-mortels" class="category-items"></div>
+            </div>
+            <div class="category-box" onclick="placeSelectedCharacter('monstres')">
+              <div class="category-title">🐉 Monstres</div>
+              <div id="cat-monstres" class="category-items"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="feedback-step-1" class="feedback-box"></div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px;">
+          <button type="button" id="btn-validate-step-1" class="btn btn-terracotta" onclick="validateStep1()">
+            ✔ Vérifier mes réponses de l'Étape 1
+          </button>
+          <button type="button" id="btn-next-step-1" class="btn btn-primary" style="display: none;" onclick="goToStep(2)">
+            Passer à l'Étape 2 : Traces &amp; Documents ➔
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         ÉTAPE 2 : CRITÈRE 2 — EXPLOITATION DES TRACES ET DOCUMENTS (10 PTS)
+         ====================================================================== -->
+    <section id="screen-step-2" class="screen">
+      <div class="card">
+        <div class="card-header">
+          <span class="badge-critere">Étape 2 • Critère 2 : Traces et Documents</span>
+          <span class="points-tag">Total Étape 2 : <span id="step2-live-score">0</span> / 10 pts</span>
+        </div>
+
+        <!-- DÉFI 2A : TEXTE D'HÉRODOTE (3 pts) -->
+        <div style="margin-bottom: 30px;">
+          <h2 class="challenge-title">📜 Défi 2A — Sélectionner des informations dans un texte (3 points)</h2>
+          <p class="instruction-text">
+            <strong>Question de recherche :</strong> Qu'est-ce qui unit tous les Grecs selon ce texte ? Clique sur les <strong>3 passages soulignés</strong> qui répondent directement à la question (3 sélections maximum).
+          </p>
+
+          <div class="source-box">
+            <span class="source-caption">Document 1 • D'après Hérodote, Histoires, livre VIII, vers 440 ACN (texte adapté)</span>
+            <p>
+              <span class="text-segment" data-seg="0" onclick="toggleTextSegment(this)">Les Athéniens refusent de trahir les autres Grecs</span>
+              et expliquent pourquoi à leurs alliés : « Nous sommes tous Grecs : nous avons
+              <span class="text-segment" data-seg="1" onclick="toggleTextSegment(this)">le même sang et la même langue</span>.
+              Nous partageons
+              <span class="text-segment" data-seg="2" onclick="toggleTextSegment(this)">les sanctuaires des dieux</span>
+              et
+              <span class="text-segment" data-seg="3" onclick="toggleTextSegment(this)">les sacrifices que nous leur offrons</span>,
+              et nos manières de vivre sont semblables.
+              <span class="text-segment" data-seg="4" onclick="toggleTextSegment(this)">Il ne serait pas juste que les Athéniens trahissent</span>
+              tout cela. »
+            </p>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--muted-text); margin-top: 8px; font-weight: 700;">
+            Passages sélectionnés : <span id="seg-count">0</span> / 3
+          </p>
+        </div>
+
+        <!-- DÉFI 2B : PLAN INTERACTIF DU SANCTUAIRE D'OLYMPIE (4 pts) -->
+        <div style="margin-bottom: 30px;">
+          <h2 class="challenge-title">🏛️ Défi 2B — Explorer le plan du sanctuaire d'Olympie (4 points)</h2>
+          <p class="instruction-text">
+            Olympie est à la fois un grand <strong>sanctuaire religieux</strong> et le lieu des <strong>Jeux olympiques</strong>. Choisis un outil ci-dessous puis clique sur le plan pour identifier <strong>2 lieux religieux</strong> et <strong>2 lieux sportifs</strong>.
+          </p>
+
+          <div class="map-mode-bar">
+            <button type="button" id="btn-mode-relig" class="mode-btn active-relig" onclick="setMapMode('relig')">
+              <span>🔥 Outil 1 : Lieux religieux</span>
+              <span>(<span id="relig-count">0</span> / 2)</span>
+            </button>
+            <button type="button" id="btn-mode-sport" class="mode-btn" onclick="setMapMode('sport')">
+              <span>🏃 Outil 2 : Lieux sportifs</span>
+              <span>(<span id="sport-count">0</span> / 2)</span>
+            </button>
+          </div>
+
+          <div class="svg-container">
+            <svg viewBox="0 0 800 370" role="img" aria-label="Plan simplifié du sanctuaire d'Olympie">
+              <!-- Fond naturel de l'Altis (bois sacré) -->
+              <rect x="0" y="0" width="800" height="370" fill="#ECFDF5" rx="12" />
+              <!-- Enceinte sacrée de l'Altis -->
+              <rect x="28" y="34" width="445" height="295" fill="#FEFCE8" stroke="#D4AF37" stroke-width="3" stroke-dasharray="8 4" rx="14" />
+              <text x="45" y="60" font-size="14" font-weight="800" fill="#92400E">ENCEINTE SACRÉE DE L'ALTIS (DOMAINE DE ZEUS)</text>
+
+              <!-- Chemin de procession -->
+              <path d="M 35 285 Q 250 265 485 215" fill="none" stroke="#E2D6BE" stroke-width="18" stroke-linecap="round" />
+
+              <!-- Arbres décoratifs -->
+              <circle cx="70" cy="110" r="16" fill="#86EFAC" />
+              <circle cx="95" cy="95" r="14" fill="#4ADE80" />
+              <circle cx="430" cy="85" r="18" fill="#86EFAC" />
+              <circle cx="445" cy="285" r="16" fill="#4ADE80" />
+
+              <!-- LIEU 1 : TEMPLE DE ZEUS (Religieux) -->
+              <g class="map-zone" data-zone="temple_zeus" data-type="relig" onclick="toggleMapZone(this)">
+                <rect x="135" y="105" width="165" height="82" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="2.5" />
+                <line x1="145" y1="115" x2="290" y2="115" stroke="#94A3B8" stroke-width="2" />
+                <line x1="145" y1="177" x2="290" y2="177" stroke="#94A3B8" stroke-width="2" />
+                <text x="217" y="144" text-anchor="middle" font-size="13" font-weight="800" fill="#1E293B">🏛️ Temple de Zeus</text>
+                <text x="217" y="162" text-anchor="middle" font-size="11" fill="#475569">(Statue chryséléphantine)</text>
+              </g>
+
+              <!-- LIEU 2 : AUTEL DE ZEUS (Religieux) -->
+              <g class="map-zone" data-zone="autel_zeus" data-type="relig" onclick="toggleMapZone(this)">
+                <circle cx="365" cy="155" r="44" fill="#FFFFFF" stroke="#64748B" stroke-width="2.5" />
+                <text x="365" y="151" text-anchor="middle" font-size="12" font-weight="800" fill="#1E293B">🔥 Autel</text>
+                <text x="365" y="167" text-anchor="middle" font-size="11" fill="#475569">de Zeus</text>
+              </g>
+
+              <!-- LIEU 3 : OLIVIER SACRÉ (Religieux) -->
+              <g class="map-zone" data-zone="olivier_sacre" data-type="relig" onclick="toggleMapZone(this)">
+                <rect x="75" y="210" width="145" height="58" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="2.5" />
+                <text x="147" y="236" text-anchor="middle" font-size="12" font-weight="800" fill="#1E293B">🌿 Olivier sacré</text>
+                <text x="147" y="252" text-anchor="middle" font-size="10.5" fill="#475569">(Couronnes des vainqueurs)</text>
+              </g>
+
+              <!-- LIEU 4 : PALESTRE (Sportif) -->
+              <g class="map-zone" data-zone="palestre" data-type="sport" onclick="toggleMapZone(this)">
+                <rect x="515" y="42" width="120" height="95" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="2.5" />
+                <rect x="537" y="64" width="76" height="51" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5" />
+                <text x="575" y="88" text-anchor="middle" font-size="12" font-weight="800" fill="#1E293B">🤼 Palestre</text>
+                <text x="575" y="104" text-anchor="middle" font-size="10.5" fill="#475569">(Saut et lutte)</text>
+              </g>
+
+              <!-- LIEU 5 : GYMNASE (Sportif) -->
+              <g class="map-zone" data-zone="gymnase" data-type="sport" onclick="toggleMapZone(this)">
+                <rect x="652" y="42" width="122" height="95" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="2.5" />
+                <text x="713" y="86" text-anchor="middle" font-size="12" font-weight="800" fill="#1E293B">🏋️ Gymnase</text>
+                <text x="713" y="103" text-anchor="middle" font-size="10.5" fill="#475569">(Course et lancers)</text>
+              </g>
+
+              <!-- LIEU 6 : STADE (Sportif) -->
+              <g class="map-zone" data-zone="stade" data-type="sport" onclick="toggleMapZone(this)">
+                <rect x="515" y="170" width="259" height="86" rx="43" fill="#FFFFFF" stroke="#64748B" stroke-width="2.5" />
+                <line x1="555" y1="213" x2="735" y2="213" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6 4" />
+                <text x="644" y="207" text-anchor="middle" font-size="13" font-weight="800" fill="#1E293B">🏃 Stade olympique</text>
+                <text x="644" y="226" text-anchor="middle" font-size="11" fill="#475569">(Piste de course : 192,27 m)</text>
+              </g>
+
+              <!-- LIEU NEUTRE : HÔTEL POUR VISITEURS -->
+              <g class="map-zone" data-zone="hotel" data-type="neutre" onclick="toggleMapZone(this)">
+                <rect x="515" y="280" width="259" height="50" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="2" />
+                <text x="644" y="309" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">🛏️ Léonidaion (Hôtel pour les visiteurs)</text>
+              </g>
+            </svg>
+          </div>
+          <p style="font-size: 0.84rem; color: var(--muted-text); margin-top: 8px;">
+            Astuce : Clique une seconde fois sur un bâtiment sélectionné pour annuler ton choix.
+          </p>
+        </div>
+
+        <!-- DÉFI 2C : FRISE CHRONOLOGIQUE (3 pts) -->
+        <div style="margin-bottom: 22px;">
+          <h2 class="challenge-title">📏 Défi 2C — Exploiter une représentation du temps (3 points)</h2>
+          <p class="instruction-text">
+            Sur la frise chronologique ci-dessous (années ACN) :
+            <br />1. Clique sur la case correspondant au <strong>Ve siècle ACN</strong>.
+            <br />2. Clique sur le point repère correspondant à la naissance d'Hérodote (<strong>vers 480 ACN</strong>).
+          </p>
+
+          <div class="svg-container">
+            <svg viewBox="0 0 820 155" role="img" aria-label="Frise chronologique de -800 à 0">
+              <!-- Cases des 8 siècles de -800 à 0 (chaque siècle = 95px, départ x=30) -->
+              <g id="timeline-centuries">
+                <rect class="timeline-cell" data-century="-800" x="30" y="45" width="95" height="44" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2" onclick="selectCentury(this)" />
+                <rect class="timeline-cell" data-century="-700" x="125" y="45" width="95" height="44" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2" onclick="selectCentury(this)" />
+                <rect class="timeline-cell" data-century="-600" x="220" y="45" width="95" height="44" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2" onclick="selectCentury(this)" />
+                <rect class="timeline-cell" data-century="-500" x="315" y="45" width="95" height="44" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2" onclick="selectCentury(this)" />
+                <rect class="timeline-cell" data-century="-400" x="410" y="45" width="95" height="44" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2" onclick="selectCentury(this)" />
+                <rect class="timeline-cell" data-century="-300" x="505" y="45" width="95" height="44" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2" onclick="selectCentury(this)" />
+                <rect class="timeline-cell" data-century="-200" x="600" y="45" width="95" height="44" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2" onclick="selectCentury(this)" />
+                <rect class="timeline-cell" data-century="-100" x="695" y="45" width="95" height="44" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2" onclick="selectCentury(this)" />
+              </g>
+
+              <!-- Graduations et années -->
+              <g font-size="12" font-weight="700" fill="#1E293B" text-anchor="middle">
+                <text x="30" y="112">-800</text>
+                <text x="125" y="112">-700</text>
+                <text x="220" y="112">-600</text>
+                <text x="315" y="112">-500</text>
+                <text x="410" y="112">-400</text>
+                <text x="505" y="112">-300</text>
+                <text x="600" y="112">-200</text>
+                <text x="695" y="112">-100</text>
+                <text x="790" y="112">0</text>
+              </g>
+
+              <!-- 3 Repères cliquables pour -480 -->
+              <!-- Repère A : -580 (x = 220 + 0.2*95 = 239) -->
+              <g class="timeline-marker" data-year="-580" onclick="selectMarker(this)">
+                <line x1="239" y1="22" x2="239" y2="45" stroke="#C05621" stroke-width="2.5" />
+                <circle cx="239" cy="20" r="9" fill="#C05621" />
+                <text x="239" y="140" text-anchor="middle" font-size="11" font-weight="700" fill="#C05621">Repère A</text>
+              </g>
+
+              <!-- Repère B : -480 (x = 315 + 0.2*95 = 334) -> BONNE RÉPONSE -->
+              <g class="timeline-marker" data-year="-480" onclick="selectMarker(this)">
+                <line x1="334" y1="22" x2="334" y2="45" stroke="#C05621" stroke-width="2.5" />
+                <circle cx="334" cy="20" r="9" fill="#C05621" />
+                <text x="334" y="140" text-anchor="middle" font-size="11" font-weight="700" fill="#C05621">Repère B</text>
+              </g>
+
+              <!-- Repère C : -380 (x = 410 + 0.2*95 = 429) -->
+              <g class="timeline-marker" data-year="-380" onclick="selectMarker(this)">
+                <line x1="429" y1="22" x2="429" y2="45" stroke="#C05621" stroke-width="2.5" />
+                <circle cx="429" cy="20" r="9" fill="#C05621" />
+                <text x="429" y="140" text-anchor="middle" font-size="11" font-weight="700" fill="#C05621">Repère C</text>
+              </g>
+            </svg>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px; font-size: 0.85rem; font-weight: 700; color: var(--greek-blue-dark);">
+            <span>Siècle choisi : <span id="chosen-century-label">Aucun</span></span>
+            <span>Repère choisi : <span id="chosen-marker-label">Aucun</span></span>
+          </div>
+        </div>
+
+        <div id="feedback-step-2" class="feedback-box"></div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px;">
+          <button type="button" id="btn-validate-step-2" class="btn btn-terracotta" onclick="validateStep2()">
+            ✔ Vérifier mes réponses de l'Étape 2
+          </button>
+          <button type="button" id="btn-next-step-2" class="btn btn-primary" style="display: none;" onclick="goToStep(3)">
+            Passer à l'Étape 3 : Raisonnement guidé ➔
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         ÉTAPE 3 : CRITÈRE 3 — RAISONNEMENT EXPLICATIF GUIDÉ (10 PTS)
+         ====================================================================== -->
+    <section id="screen-step-3" class="screen">
+      <div class="card">
+        <div class="card-header">
+          <span class="badge-critere">Étape 3 • Critère 3 : Raisonnement explicatif</span>
+          <span class="points-tag">Total Étape 3 : <span id="step3-live-score">0</span> / 10 pts</span>
+        </div>
+
+        <h2 class="challenge-title">🧠 Défi 3 — Expliquer le lien entre religion et société grecque</h2>
+        <p class="instruction-text">
+          Construisons ensemble une explication historique claire en <strong>3 petites étapes progressives</strong>.
+        </p>
+
+        <!-- SOUS-ÉTAPE 3A : QCM DE COMPRÉHENSION (3 pts) -->
+        <div class="substep-panel">
+          <span class="substep-label">Sous-étape A • Identifier l'idée essentielle (3 points)</span>
+          <p style="font-weight: 700; margin-bottom: 10px;">
+            Pourquoi les Grecs de différentes cités (souvent rivales) se rassemblaient-ils dans les grands sanctuaires comme Olympie ou Delphes ?
+          </p>
+          <label class="qcm-option">
+            <input type="radio" name="q3a" value="war" />
+            <span>Pour déclarer la guerre aux autres cités grecques.</span>
+          </label>
+          <label class="qcm-option">
+            <input type="radio" name="q3a" value="unity" />
+            <span>Pour honorer ensemble les mêmes dieux (sacrifices, prières) et participer aux grands concours (Jeux).</span>
+          </label>
+          <label class="qcm-option">
+            <input type="radio" name="q3a" value="tax" />
+            <span>Uniquement pour payer des impôts au roi d'Égypte.</span>
+          </label>
+        </div>
+
+        <!-- SOUS-ÉTAPE 3B : PHRASE À TROUS AVEC BANQUE DE MOTS (3 pts) -->
+        <div class="substep-panel">
+          <span class="substep-label">Sous-étape B • Utiliser le vocabulaire historique (3 points)</span>
+          <p style="font-size: 0.92rem; color: var(--muted-text); margin-bottom: 10px;">
+            Clique sur les mots de la banque ci-dessous pour compléter la phrase dans l'ordre (clique sur un trou rempli pour le vider).
+          </p>
+
+          <div id="word-bank" class="word-bank">
+            <button type="button" class="word-token" data-word="sanctuaires" onclick="pickWordToken(this)">sanctuaires</button>
+            <button type="button" class="word-token" data-word="dieux" onclick="pickWordToken(this)">dieux</button>
+            <button type="button" class="word-token" data-word="sacrifices" onclick="pickWordToken(this)">sacrifices</button>
+          </div>
+
+          <div style="background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: var(--radius-sm); padding: 14px; font-size: 1rem; line-height: 2;">
+            « Même s'ils vivaient dans des cités rivales, les Grecs se sentaient unis car ils honoraient les mêmes
+            <span id="slot-0" class="blank-slot" onclick="clearBlankSlot(0)">......</span>,
+            offraient les mêmes
+            <span id="slot-1" class="blank-slot" onclick="clearBlankSlot(1)">......</span>
+            et partageaient les mêmes
+            <span id="slot-2" class="blank-slot" onclick="clearBlankSlot(2)">......</span>. »
+          </div>
+        </div>
+
+        <!-- SOUS-ÉTAPE 3C : ORDONNER 3 BLOCS POUR FORMER UN PARAGRAPHE EXPLICATIF (4 pts) -->
+        <div class="substep-panel">
+          <span class="substep-label">Sous-étape C • Organiser son paragraphe explicatif (4 points)</span>
+          <p style="font-size: 0.92rem; color: var(--muted-text); margin-bottom: 12px;">
+            Utilise les flèches <strong>▲</strong> et <strong>▼</strong> pour ranger ces 3 phrases dans un ordre logique :
+            <br /><em>1. Constat de départ (cités divisées) ➔ 2. Rôle de la religion et exemple d'Olympie ➔ 3. Conséquence (unité des Grecs).</em>
+          </p>
+
+          <div id="order-list"></div>
+        </div>
+
+        <div id="feedback-step-3" class="feedback-box"></div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px;">
+          <button type="button" id="btn-validate-step-3" class="btn btn-terracotta" onclick="validateStep3()">
+            ✔ Vérifier mon raisonnement
+          </button>
+          <button type="button" id="btn-finish-survey" class="btn btn-success" style="display: none;" onclick="showFinalResults()">
+            🏆 Terminer et voir ma Grille de cotation (A, B, C, D)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         ÉCRAN FINAL : BILAN, GRILLE CRITÉRIÉE A, B, C, D & ENREGISTREMENT
+         ====================================================================== -->
+    <section id="screen-results" class="screen">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <span class="badge-critere">Bilan Officiel • FHGES S1 (1C)</span>
+            <h1 class="section-title" style="margin-top: 8px; margin-bottom: 2px;">Grille d'évaluation critériée</h1>
+            <p style="font-size: 0.92rem; color: var(--muted-text);">
+              Élève : <strong id="res-student-name" style="color: var(--navy-deep);"></strong> •
+              Classe : <strong id="res-student-class" style="color: var(--navy-deep);"></strong> •
+              Date : <span id="res-date"></span>
+            </p>
+          </div>
+          <div style="text-align: right;">
+            <div class="score-pill" style="font-size: 1.05rem;">
+              <span>Score global :</span>
+              <span id="res-total-score">0</span>
+              <span>/ 30 pts</span>
+            </div>
+            <div id="auto-save-notice" style="font-size: 0.8rem; font-weight: 700; color: var(--success-text); margin-top: 6px;">
+              ✅ Résultat enregistré automatiquement !
+            </div>
+          </div>
+        </div>
+
+        <!-- BANDEAU NIVEAU DE VALIDATION GLOBAL (BLEU / VERT / JAUNE / ORANGE) -->
+        <div id="validation-banner" class="validation-banner val-VERT">
+          <div style="flex: 1; min-width: 240px;">
+            <div style="font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.85;">
+              Niveau de validation au regard de l'attendu générique
+            </div>
+            <h2 id="val-title" style="font-size: 1.25rem; color: inherit; margin: 4px 0;">Attendu générique atteint</h2>
+            <p id="val-desc" style="font-size: 0.9rem; line-height: 1.45;"></p>
+          </div>
+          <div id="val-badge" class="validation-badge-big">🟢 VERT</div>
+        </div>
+
+        <!-- TABLEAU OFFICIEL A, B, C, D -->
+        <h3 style="font-size: 1.1rem; margin-bottom: 10px;">📋 Détail des 4 critères de la grille (niveaux A, B, C, D)</h3>
+        <div class="table-responsive">
+          <table class="rubric-table">
+            <thead>
+              <tr>
+                <th style="width: 23%;">Critères d'évaluation</th>
+                <th class="center" style="width: 11%;">Niveau</th>
+                <th style="width: 16.5%;">A (Maîtrise très satisfaisante)</th>
+                <th style="width: 16.5%;">B (Maîtrise satisfaisante)</th>
+                <th style="width: 16.5%;">C (Maîtrise fragile)</th>
+                <th style="width: 16.5%;">D (Maîtrise insuffisante)</th>
+              </tr>
+            </thead>
+            <tbody id="rubric-tbody"></tbody>
+          </table>
+        </div>
+
+        <!-- RAPPEL DES RÈGLES DE VALIDATION -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 22px; font-size: 0.8rem;">
+          <div style="background: #EFF6FF; border: 1px solid #93C5FD; border-radius: var(--radius-sm); padding: 10px;">
+            <strong style="color: #1E3A8A;">🔵 BLEU (Dépassé) :</strong><br />
+            Min A au C3, min B aux C1, C2, C4 + au moins un autre A.
+          </div>
+          <div style="background: #ECFDF5; border: 1px solid #6EE7B7; border-radius: var(--radius-sm); padding: 10px;">
+            <strong style="color: #065F46;">🟢 VERT (Atteint) :</strong><br />
+            Min B aux incontournables (C2 &amp; C3), B ou C au C1, min C au C4.
+          </div>
+          <div style="background: #FFFBEB; border: 1px solid #FCD34D; border-radius: var(--radius-sm); padding: 10px;">
+            <strong style="color: #92400E;">🟡 JAUNE (Proche) :</strong><br />
+            Un seul critère incontournable (C2 ou C3) à C, ou C2/C3 à C avec C1 à D.
+          </div>
+          <div style="background: #FFF7ED; border: 1px solid #FDBA74; border-radius: var(--radius-sm); padding: 10px;">
+            <strong style="color: #9A3412;">🟠 ORANGE (Loin) :</strong><br />
+            Plus d'un critère incontournable insuffisant ou C2/C3 à D.
+          </div>
+        </div>
+
+        <!-- BARRE D'ACTIONS ENSEIGNANT / ÉLÈVE -->
+        <div class="no-print" style="background: var(--bg-subtle); border: 1.5px solid var(--gold-border); border-radius: var(--radius-md); padding: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+          <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <button type="button" id="btn-manual-save" class="btn btn-success" onclick="saveCurrentStudentResult(true)">
+              💾 Enregistrer sur cet appareil
+            </button>
+            <button type="button" class="btn btn-primary" onclick="exportClassCSV()">
+              📥 Exporter la classe en CSV (Excel)
+            </button>
+            <button type="button" class="btn btn-terracotta" onclick="window.print()">
+              🖨️ Imprimer / Enregistrer en PDF
+            </button>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <button type="button" class="btn btn-outline" onclick="openClassModal()">
+              📊 Voir le tableau de classe
+            </button>
+            <button type="button" class="btn btn-outline" onclick="resetForNewStudent()">
+              👤 Nouvel élève
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       MODALE : TABLEAU DES RÉSULTATS DE LA CLASSE
+       ======================================================================== -->
+  <div id="class-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-class-title">
+    <div class="modal-window">
+      <div class="modal-header">
+        <div>
+          <h2 id="modal-class-title" style="color: #FFFFFF; font-size: 1.15rem;">📊 Tableau des résultats de la classe</h2>
+          <span style="font-size: 0.8rem; color: #CBD5E1;">Enregistrements conservés sur cet appareil</span>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeClassModal()">✕ Fermer</button>
+      </div>
+
+      <div class="modal-body" id="class-modal-body"></div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger btn-sm" onclick="confirmClearClassHistory()">
+          🗑️ Vider l'historique
+        </button>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="exportClassCSV()">
+            📥 Exporter tout en CSV (Excel)
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeClassModal()">
+            Fermer
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       LOGIQUE APPLICATIVE COMPLÈTE (AUTONOME, SANS DÉPENDANCE EXTERNE)
+       ========================================================================== */
+    const STORAGE_KEY = 'fhges_s1_olympe_1c_results_v2';
+    const HUB_GAME_ID = 'capsurlolympe';
+
+    const state = {
+      student: { firstName: '', lastName: '', className: '' },
+      scores: { step1: 0, step2: 0, step3: 0 },
+      attempts: { step1: 0, step2: 0, step3: 0 },
+      validated: { step1: false, step2: false, step3: false },
+      selectedCharId: null,
+      charPlacements: {},
+      selectedSegments: new Set(),
+      mapMode: 'relig',
+      selectedZones: { relig: new Set(), sport: new Set() },
+      selectedCentury: null,
+      selectedMarker: null,
+      blanks: [null, null, null],
+      orderBlocks: [],
+      resultSavedId: null
+    };
+    let pendingHubRequestId = null;
+
+    const CHARACTERS_DATA = [
+      { id: 'zeus', name: 'Zeus', category: 'dieux' },
+      { id: 'athena', name: 'Athéna', category: 'dieux' },
+      { id: 'poseidon', name: 'Poséidon', category: 'dieux' },
+      { id: 'heracles', name: 'Héraclès', category: 'heros' },
+      { id: 'persee', name: 'Persée', category: 'heros' },
+      { id: 'pericles', name: 'Périclès', category: 'mortels' },
+      { id: 'danae', name: 'Danaé', category: 'mortels' },
+      { id: 'minotaure', name: 'Minotaure', category: 'monstres' }
+    ];
+
+    const INITIAL_ORDER_BLOCKS = [
+      {
+        id: 'b2',
+        correctPos: 1,
+        text: 'Mais ils se retrouvent régulièrement dans de grands sanctuaires comme Olympie pour honorer les mêmes dieux et participer ensemble aux Jeux olympiques.'
+      },
+      {
+        id: 'b3',
+        correctPos: 2,
+        text: 'Ainsi, la religion et ces concours sacrés renforcent leur sentiment d’appartenance à un seul et même peuple grec.'
+      },
+      {
+        id: 'b1',
+        correctPos: 0,
+        text: 'Dans l’Antiquité, les Grecs vivent dans de nombreuses cités indépendantes qui se font parfois la guerre.'
+      }
+    ];
+
+    // Initialisation au chargement
+    document.addEventListener('DOMContentLoaded', () => {
+      updateClassBadgeCount();
+      initCharactersGame();
+      initOrderBlocks();
+    });
+
+    /* --------------------------------------------------------------------------
+       NAVIGATION & EN-TÊTE
+       -------------------------------------------------------------------------- */
+    function startSurvey() {
+      const firstName = document.getElementById('input-firstname').value.trim();
+      const lastName = document.getElementById('input-lastname').value.trim();
+      const className = document.getElementById('input-class').value.trim();
+      const errBox = document.getElementById('welcome-error');
+
+      if (!firstName || !lastName || !className) {
+        errBox.textContent = '⚠️ Merci de remplir ton Prénom, ton Nom et ta Classe (ex : 1C1) avant de commencer.';
+        errBox.classList.add('visible');
+        return;
+      }
+
+      errBox.classList.remove('visible');
+      state.student = {
+        firstName: firstName,
+        lastName: lastName.toUpperCase(),
+        className: className.toUpperCase()
+      };
+
+      const pill = document.getElementById('header-student-pill');
+      document.getElementById('header-student-label').textContent =
+        `${state.student.firstName} ${state.student.lastName} (${state.student.className})`;
+      pill.classList.add('visible');
+
+      goToStep(1);
+    }
+
+    function goToStep(stepNumber) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(`screen-step-${stepNumber}`);
+      if (target) target.classList.add('active');
+
+      for (let i = 1; i <= 3; i++) {
+        const chip = document.getElementById(`step-chip-${i}`);
+        chip.classList.remove('active', 'done');
+        if (state.validated[`step${i}`]) {
+          chip.classList.add('done');
+        } else if (i === stepNumber) {
+          chip.classList.add('active');
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateHeaderScore() {
+      const total = state.scores.step1 + state.scores.step2 + state.scores.step3;
+      document.getElementById('header-score').textContent = total;
+      document.getElementById('step1-live-score').textContent = state.scores.step1;
+      document.getElementById('step2-live-score').textContent = state.scores.step2;
+      document.getElementById('step3-live-score').textContent = state.scores.step3;
+    }
+
+    /* --------------------------------------------------------------------------
+       ÉTAPE 1 : REPÈRES & SAVOIRS (10 PTS)
+       -------------------------------------------------------------------------- */
+    function initCharactersGame() {
+      state.selectedCharId = null;
+      state.charPlacements = {};
+      renderCharacters();
+    }
+
+    function renderCharacters() {
+      const pool = document.getElementById('char-pool');
+      const cats = {
+        dieux: document.getElementById('cat-dieux'),
+        heros: document.getElementById('cat-heros'),
+        mortels: document.getElementById('cat-mortels'),
+        monstres: document.getElementById('cat-monstres')
+      };
+
+      pool.innerHTML = '';
+      Object.values(cats).forEach(el => (el.innerHTML = ''));
+
+      CHARACTERS_DATA.forEach(char => {
+        const placedCat = state.charPlacements[char.id];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'char-chip' +
+          (state.selectedCharId === char.id ? ' selected' : '') +
+          (placedCat ? ' placed' : '');
+        btn.textContent = placedCat ? `${char.name} ✕` : char.name;
+
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          if (placedCat) {
+            // Retirer de la catégorie vers la réserve
+            delete state.charPlacements[char.id];
+            state.selectedCharId = char.id;
+          } else {
+            state.selectedCharId = (state.selectedCharId === char.id) ? null : char.id;
+          }
+          renderCharacters();
+        };
+
+        if (placedCat && cats[placedCat]) {
+          cats[placedCat].appendChild(btn);
+        } else {
+          pool.appendChild(btn);
+        }
+      });
+
+      if (pool.children.length === 0) {
+        pool.innerHTML = '<span style="font-size:0.85rem; color:#065F46; font-weight:700;">✔ Tous les personnages sont placés ! Clique sur un nom dans une colonne pour le déplacer.</span>';
+      }
+    }
+
+    function placeSelectedCharacter(categoryKey) {
+      if (!state.selectedCharId) return;
+      state.charPlacements[state.selectedCharId] = categoryKey;
+      state.selectedCharId = null;
+      renderCharacters();
+    }
+
+    function validateStep1() {
+      state.attempts.step1++;
+      const fb = document.getElementById('feedback-step-1');
+
+      // Vérification 1A (3 pts)
+      const c1 = document.getElementById('q1a-c1').value;
+      const c2 = document.getElementById('q1a-c2').value;
+      const y1 = document.getElementById('q1a-y1').value;
+      const y2 = document.getElementById('q1a-y2').value;
+      const per = document.getElementById('q1a-period').value;
+
+      if (!c1 || !c2 || !y1 || !y2 || !per) {
+        fb.className = 'feedback-box error visible';
+        fb.innerHTML = '<strong>⚠️ Réponse incomplète :</strong> Complète tous les menus déroulants du Défi 1A avant de valider.';
+        return;
+      }
+
+      let pts1A = 0;
+      if (c1 === 'VIe' && c2 === 'IIe') pts1A += 1;
+      if (y1 === '-600' && y2 === '-100') pts1A += 1;
+      if (per === "l'Antiquité") pts1A += 1;
+
+      // Vérification 1B (3 pts)
+      const poly = document.getElementById('q1b-poly').value;
+      const panth = document.getElementById('q1b-panth').value;
+      if (!poly || !panth) {
+        fb.className = 'feedback-box error visible';
+        fb.innerHTML = '<strong>⚠️ Réponse incomplète :</strong> Choisis une définition pour <em>Polythéisme</em> et pour <em>Panthéon</em>.';
+        return;
+      }
+
+      let pts1B = 0;
+      if (poly === 'many') pts1B += 1.5;
+      if (panth === 'allgods') pts1B += 1.5;
+
+      // Vérification 1C (4 pts : 0.5 pt par personnage bien rangé)
+      if (Object.keys(state.charPlacements).length < CHARACTERS_DATA.length) {
+        fb.className = 'feedback-box error visible';
+        fb.innerHTML = '<strong>⚠️ Classement incomplet :</strong> Place les 8 personnages dans les 4 colonnes avant de valider.';
+        return;
+      }
+
+      let correctChars = 0;
+      CHARACTERS_DATA.forEach(ch => {
+        if (state.charPlacements[ch.id] === ch.category) correctChars++;
+      });
+      const pts1C = correctChars * 0.5;
+
+      const totalStep1 = Math.round((pts1A + pts1B + pts1C) * 10) / 10;
+      state.scores.step1 = totalStep1;
+      state.validated.step1 = true;
+      updateHeaderScore();
+
+      document.getElementById('step-chip-1').classList.remove('active');
+      document.getElementById('step-chip-1').classList.add('done');
+      document.getElementById('btn-validate-step-1').style.display = 'none';
+      document.getElementById('btn-next-step-1').style.display = 'inline-flex';
+
+      const isPerfect = totalStep1 === 10;
+      fb.className = `feedback-box ${isPerfect ? 'success' : 'info'} visible`;
+      fb.innerHTML = `
+        <strong>${isPerfect ? '🎉 Parfait !' : '✅ Étape 1 enregistrée :'} Tu obtiens ${totalStep1} / 10 points.</strong>
+        <ul style="margin: 8px 0 0 18px; font-size: 0.9rem;">
+          <li><strong>Datation (${pts1A}/3) :</strong> Du <em>VIe siècle ACN</em> au <em>IIe siècle ACN</em> (de <em>-600</em> à <em>-100</em>), période de <em>l'Antiquité</em>.</li>
+          <li><strong>Notions (${pts1B}/3) :</strong> Le <em>polythéisme</em> est la croyance en plusieurs dieux ; le <em>panthéon</em> désigne l'ensemble des dieux d'une religion.</li>
+          <li><strong>Classification (${pts1C}/4) :</strong> Dieux (Zeus, Athéna, Poséidon), Héros (Héraclès, Persée), Mortels (Périclès, Danaé), Monstre (Minotaure).</li>
+        </ul>
+      `;
+    }
+
+    /* --------------------------------------------------------------------------
+       ÉTAPE 2 : TRACES & DOCUMENTS (10 PTS)
+       -------------------------------------------------------------------------- */
+    function toggleTextSegment(el) {
+      if (state.validated.step2) return;
+      const idx = el.getAttribute('data-seg');
+      if (state.selectedSegments.has(idx)) {
+        state.selectedSegments.delete(idx);
+        el.classList.remove('selected');
+      } else {
+        if (state.selectedSegments.size >= 3) return;
+        state.selectedSegments.add(idx);
+        el.classList.add('selected');
+      }
+      document.getElementById('seg-count').textContent = state.selectedSegments.size;
+    }
+
+    function setMapMode(mode) {
+      state.mapMode = mode;
+      const btnR = document.getElementById('btn-mode-relig');
+      const btnS = document.getElementById('btn-mode-sport');
+      btnR.classList.toggle('active-relig', mode === 'relig');
+      btnS.classList.toggle('active-sport', mode === 'sport');
+    }
+
+    function toggleMapZone(el) {
+      if (state.validated.step2) return;
+      const id = el.getAttribute('data-zone');
+
+      // Si déjà sélectionné dans relig ou sport, on le retire
+      if (state.selectedZones.relig.has(id)) {
+        state.selectedZones.relig.delete(id);
+        el.classList.remove('selected-relig');
+      } else if (state.selectedZones.sport.has(id)) {
+        state.selectedZones.sport.delete(id);
+        el.classList.remove('selected-sport');
+      } else {
+        // Ajouter selon l'outil actif
+        if (state.mapMode === 'relig') {
+          if (state.selectedZones.relig.size >= 2) return;
+          state.selectedZones.relig.add(id);
+          el.classList.add('selected-relig');
+        } else {
+          if (state.selectedZones.sport.size >= 2) return;
+          state.selectedZones.sport.add(id);
+          el.classList.add('selected-sport');
+        }
+      }
+
+      document.getElementById('relig-count').textContent = state.selectedZones.relig.size;
+      document.getElementById('sport-count').textContent = state.selectedZones.sport.size;
+    }
+
+    function selectCentury(el) {
+      if (state.validated.step2) return;
+      document.querySelectorAll('.timeline-cell').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      state.selectedCentury = el.getAttribute('data-century');
+      const labels = {
+        '-800': 'VIIIe s. ACN', '-700': 'VIIe s. ACN', '-600': 'VIe s. ACN', '-500': 'Ve s. ACN',
+        '-400': 'IVe s. ACN', '-300': 'IIIe s. ACN', '-200': 'IIe s. ACN', '-100': 'Ier s. ACN'
+      };
+      document.getElementById('chosen-century-label').textContent = labels[state.selectedCentury] || state.selectedCentury;
+    }
+
+    function selectMarker(el) {
+      if (state.validated.step2) return;
+      document.querySelectorAll('.timeline-marker').forEach(m => m.classList.remove('selected'));
+      el.classList.add('selected');
+      state.selectedMarker = el.getAttribute('data-year');
+      const names = { '-580': 'Repère A (-580)', '-480': 'Repère B (-480)', '-380': 'Repère C (-380)' };
+      document.getElementById('chosen-marker-label').textContent = names[state.selectedMarker];
+    }
+
+    function validateStep2() {
+      state.attempts.step2++;
+      const fb = document.getElementById('feedback-step-2');
+
+      if (state.selectedSegments.size < 3) {
+        fb.className = 'feedback-box error visible';
+        fb.innerHTML = '<strong>⚠️ Document 1 incomplet :</strong> Sélectionne 3 passages dans le texte d’Hérodote.';
+        return;
+      }
+      if (state.selectedZones.relig.size < 2 || state.selectedZones.sport.size < 2) {
+        fb.className = 'feedback-box error visible';
+        fb.innerHTML = '<strong>⚠️ Document 2 incomplet :</strong> Sélectionne 2 lieux religieux et 2 lieux sportifs sur le plan d’Olympie.';
+        return;
+      }
+      if (!state.selectedCentury || !state.selectedMarker) {
+        fb.className = 'feedback-box error visible';
+        fb.innerHTML = '<strong>⚠️ Frise chronologique incomplète :</strong> Clique sur la case du Ve siècle ACN et sur un repère de date.';
+        return;
+      }
+
+      // 2A : passages '1', '2', '3' (3 pts)
+      const validSegs = new Set(['1', '2', '3']);
+      let pts2A = 0;
+      document.querySelectorAll('.text-segment').forEach(seg => {
+        const id = seg.getAttribute('data-seg');
+        seg.classList.remove('selected');
+        if (state.selectedSegments.has(id)) {
+          if (validSegs.has(id)) {
+            pts2A += 1;
+            seg.classList.add('correct-mark');
+          } else {
+            seg.classList.add('wrong-mark');
+          }
+        } else if (validSegs.has(id)) {
+          seg.classList.add('correct-mark');
+        }
+      });
+
+      // 2B : Plan d'Olympie (4 pts : 1 pt par bon bâtiment)
+      const validRelig = new Set(['temple_zeus', 'autel_zeus', 'olivier_sacre']);
+      const validSport = new Set(['stade', 'palestre', 'gymnase']);
+      let pts2B = 0;
+      state.selectedZones.relig.forEach(z => { if (validRelig.has(z)) pts2B += 1; });
+      state.selectedZones.sport.forEach(z => { if (validSport.has(z)) pts2B += 1; });
+
+      // 2C : Frise chronologique (3 pts : 1.5 pt siècle + 1.5 pt repère)
+      let pts2C = 0;
+      if (state.selectedCentury === '-500') pts2C += 1.5;
+      if (state.selectedMarker === '-480') pts2C += 1.5;
+
+      const totalStep2 = Math.round((pts2A + pts2B + pts2C) * 10) / 10;
+      state.scores.step2 = totalStep2;
+      state.validated.step2 = true;
+      updateHeaderScore();
+
+      document.getElementById('step-chip-2').classList.remove('active');
+      document.getElementById('step-chip-2').classList.add('done');
+      document.getElementById('btn-validate-step-2').style.display = 'none';
+      document.getElementById('btn-next-step-2').style.display = 'inline-flex';
+
+      const isPerfect = totalStep2 === 10;
+      fb.className = `feedback-box ${isPerfect ? 'success' : 'info'} visible`;
+      fb.innerHTML = `
+        <strong>${isPerfect ? '🎉 Excellent travail sur les documents !' : '✅ Étape 2 enregistrée :'} Tu obtiens ${totalStep2} / 10 points.</strong>
+        <ul style="margin: 8px 0 0 18px; font-size: 0.9rem;">
+          <li><strong>Document 1 (${pts2A}/3) :</strong> Les Grecs sont unis par <em>le même sang et la même langue</em>, <em>les sanctuaires des dieux</em> et <em>les sacrifices</em>.</li>
+          <li><strong>Document 2 (${pts2B}/4) :</strong> Lieux religieux dans l'Altis (Temple de Zeus, Autel de Zeus, Olivier sacré) ; lieux sportifs (Stade, Palestre, Gymnase).</li>
+          <li><strong>Frise chronologique (${pts2C}/3) :</strong> Le <em>Ve siècle ACN</em> s'étend de <em>-500 à -400</em> ; la naissance d'Hérodote (-480) correspond au <em>Repère B</em>.</li>
+        </ul>
+      `;
+    }
+
+    /* --------------------------------------------------------------------------
+       ÉTAPE 3 : RAISONNEMENT EXPLICATIF GUIDÉ (10 PTS)
+       -------------------------------------------------------------------------- */
+    function pickWordToken(btn) {
+      if (state.validated.step3) return;
+      const emptyIdx = state.blanks.findIndex(v => v === null);
+      if (emptyIdx === -1) return;
+
+      const word = btn.getAttribute('data-word');
+      state.blanks[emptyIdx] = word;
+      btn.classList.add('used');
+
+      const slot = document.getElementById(`slot-${emptyIdx}`);
+      slot.textContent = word;
+    }
+
+    function clearBlankSlot(idx) {
+      if (state.validated.step3) return;
+      const word = state.blanks[idx];
+      if (!word) return;
+
+      state.blanks[idx] = null;
+      document.getElementById(`slot-${idx}`).textContent = '......';
+      const token = document.querySelector(`.word-token[data-word="${word}"]`);
+      if (token) token.classList.remove('used');
+    }
+
+    function initOrderBlocks() {
+      state.orderBlocks = INITIAL_ORDER_BLOCKS.map(b => ({ ...b }));
+      renderOrderBlocks();
+    }
+
+    function renderOrderBlocks() {
+      const container = document.getElementById('order-list');
+      container.innerHTML = '';
+
+      state.orderBlocks.forEach((block, index) => {
+        const row = document.createElement('div');
+        row.className = 'order-item';
+        row.innerHTML = `
+          <div style="display:flex; align-items:center; gap:12px;">
+            <span class="order-num">${index + 1}</span>
+            <span style="font-size:0.94rem; font-weight:600;">${block.text}</span>
+          </div>
+          <div class="order-arrows">
+            <button type="button" class="btn btn-outline btn-sm" aria-label="Monter" ${index === 0 ? 'disabled' : ''} onclick="moveOrderBlock(${index}, -1)">▲</button>
+            <button type="button" class="btn btn-outline btn-sm" aria-label="Descendre" ${index === state.orderBlocks.length - 1 ? 'disabled' : ''} onclick="moveOrderBlock(${index}, 1)">▼</button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function moveOrderBlock(index, dir) {
+      if (state.validated.step3) return;
+      const newIdx = index + dir;
+      if (newIdx < 0 || newIdx >= state.orderBlocks.length) return;
+      const temp = state.orderBlocks[index];
+      state.orderBlocks[index] = state.orderBlocks[newIdx];
+      state.orderBlocks[newIdx] = temp;
+      renderOrderBlocks();
+    }
+
+    function validateStep3() {
+      state.attempts.step3++;
+      const fb = document.getElementById('feedback-step-3');
+
+      const q3aEl = document.querySelector('input[name="q3a"]:checked');
+      if (!q3aEl) {
+        fb.className = 'feedback-box error visible';
+        fb.innerHTML = '<strong>⚠️ Sous-étape A incomplète :</strong> Choisis une réponse au QCM.';
+        return;
+      }
+      if (state.blanks.includes(null)) {
+        fb.className = 'feedback-box error visible';
+        fb.innerHTML = '<strong>⚠️ Sous-étape B incomplète :</strong> Place les 3 mots de la banque dans la phrase à trous.';
+        return;
+      }
+
+      // 3A (3 pts)
+      const pts3A = (q3aEl.value === 'unity') ? 3 : 0;
+
+      // 3B (3 pts : 1 pt par mot bien placé)
+      const expectedBlanks = ['dieux', 'sacrifices', 'sanctuaires'];
+      let pts3B = 0;
+      state.blanks.forEach((w, i) => {
+        if (w === expectedBlanks[i]) pts3B += 1;
+      });
+
+      // 3C (4 pts)
+      let correctPositions = 0;
+      state.orderBlocks.forEach((b, idx) => {
+        if (b.correctPos === idx) correctPositions++;
+      });
+      const pts3C = (correctPositions === 3) ? 4 : (correctPositions === 1 ? 1.5 : 0);
+
+      const totalStep3 = Math.round((pts3A + pts3B + pts3C) * 10) / 10;
+      state.scores.step3 = totalStep3;
+      state.validated.step3 = true;
+      updateHeaderScore();
+
+      document.getElementById('step-chip-3').classList.remove('active');
+      document.getElementById('step-chip-3').classList.add('done');
+      document.getElementById('btn-validate-step-3').style.display = 'none';
+      document.getElementById('btn-finish-survey').style.display = 'inline-flex';
+
+      const isPerfect = totalStep3 === 10;
+      fb.className = `feedback-box ${isPerfect ? 'success' : 'info'} visible`;
+      fb.innerHTML = `
+        <strong>${isPerfect ? '🎉 Raisonnement historique parfaitement construit !' : '✅ Étape 3 enregistrée :'} Tu obtiens ${totalStep3} / 10 points.</strong>
+        <p style="margin-top: 6px; font-size: 0.9rem;">
+          <strong>Synthèse attendue :</strong> Dans l’Antiquité, les Grecs vivent dans de nombreuses cités indépendantes qui se font parfois la guerre. Mais ils se retrouvent régulièrement dans de grands sanctuaires comme Olympie pour honorer les mêmes dieux et participer ensemble aux Jeux olympiques. Ainsi, la religion et ces concours sacrés renforcent leur sentiment d’appartenance à un seul et même peuple grec.
+        </p>
+      `;
+    }
+
+    /* --------------------------------------------------------------------------
+       GRILLE CRITÉRIÉE A, B, C, D & VALIDATION OFFICIELLE FHGES S1
+       -------------------------------------------------------------------------- */
+    function scoreToGrade(score) {
+      if (score >= 8.5) return 'A';
+      if (score >= 6.5) return 'B';
+      if (score >= 4.5) return 'C';
+      return 'D';
+    }
+
+    function computeRubricEvaluation() {
+      const c1 = scoreToGrade(state.scores.step1);
+      const c2 = scoreToGrade(state.scores.step2);
+      const c3 = scoreToGrade(state.scores.step3);
+
+      // Critère 4 : Qualité de la communication historique (structuration du paragraphe + précision/essais)
+      const totalAttempts = state.attempts.step1 + state.attempts.step2 + state.attempts.step3;
+      let c4 = 'B';
+      if (state.scores.step3 >= 9 && totalAttempts <= 4) {
+        c4 = 'A';
+      } else if (state.scores.step3 >= 6.5 && state.scores.step1 >= 6.5) {
+        c4 = 'B';
+      } else if (state.scores.step3 >= 4) {
+        c4 = 'C';
+      } else {
+        c4 = 'D';
+      }
+
+      // Règles officielles de validation (Bleu, Vert, Jaune, Orange)
+      const rank = { A: 4, B: 3, C: 2, D: 1 };
+      const r1 = rank[c1], r2 = rank[c2], r3 = rank[c3], r4 = rank[c4];
+      const hasOtherA = (c1 === 'A' || c2 === 'A' || c4 === 'A');
+
+      let validation = {
+        code: 'ORANGE',
+        badge: '🟠 ORANGE',
+        cssClass: 'val-ORANGE',
+        title: "Niveau loin de l'attendu",
+        desc: "Plus d'un critère incontournable (Exploitation de documents ou Raisonnement explicatif) est insuffisant ou à D."
+      };
+
+      if (c3 === 'A' && r2 >= 3 && r1 >= 3 && r4 >= 3 && hasOtherA) {
+        validation = {
+          code: 'BLEU',
+          badge: '🔵 BLEU',
+          cssClass: 'val-BLEU',
+          title: "Attendu générique dépassé et maîtrisé",
+          desc: "Bravo ! Tu obtiens A au raisonnement explicatif, au moins B partout et un autre A. Tu maîtrises parfaitement les repères et l'analyse historique."
+        };
+      } else if (r2 >= 3 && r3 >= 3 && (c1 === 'B' || c1 === 'C' || c1 === 'A') && r4 >= 2) {
+        validation = {
+          code: 'VERT',
+          badge: '🟢 VERT',
+          cssClass: 'val-VERT',
+          title: "Attendu générique atteint",
+          desc: "Félicitations ! Les deux critères incontournables (Exploitation des documents et Raisonnement explicatif) atteignent au moins le niveau B."
+        };
+      } else if (
+        (r2 >= 3 && c3 === 'C') ||
+        (r3 >= 3 && c2 === 'C') ||
+        (c2 === 'C' && c3 === 'C' && c1 === 'D')
+      ) {
+        validation = {
+          code: 'JAUNE',
+          badge: '🟡 JAUNE',
+          cssClass: 'val-JAUNE',
+          title: "Niveau proche de l'attendu",
+          desc: "Tu es proche de la réussite : un seul critère incontournable reste fragile (niveau C) ou tes repères historiques doivent encore être consolidés."
+        };
+      }
+
+      return { c1, c2, c3, c4, validation };
+    }
+
+    function showFinalResults() {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-results').classList.add('active');
+
+      const totalScore = Math.round((state.scores.step1 + state.scores.step2 + state.scores.step3) * 10) / 10;
+      const nowStr = new Date().toLocaleDateString('fr-BE', {
+        day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+
+      document.getElementById('res-student-name').textContent = `${state.student.firstName} ${state.student.lastName}`;
+      document.getElementById('res-student-class').textContent = state.student.className;
+      document.getElementById('res-date').textContent = nowStr;
+      document.getElementById('res-total-score').textContent = totalScore;
+
+      const evalData = computeRubricEvaluation();
+
+      const banner = document.getElementById('validation-banner');
+      banner.className = `validation-banner ${evalData.validation.cssClass}`;
+      document.getElementById('val-title').textContent = evalData.validation.title;
+      document.getElementById('val-desc').textContent = evalData.validation.desc;
+      document.getElementById('val-badge').textContent = evalData.validation.badge;
+
+      renderRubricTable(evalData);
+      const savedResult = saveCurrentStudentResult(false);
+      transmettreResultatAuHub(savedResult.record, evalData, savedResult.localSaved);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderRubricTable(evalData) {
+      const rowsData = [
+        {
+          title: 'Critère 1 : Maîtrise des repères et savoirs historiques',
+          detail: `Score Étape 1 : ${state.scores.step1} / 10 pts`,
+          grade: evalData.c1,
+          desc: {
+            A: 'Les repères et savoirs sont justes, précis et bien articulés ; les notions sont mobilisées avec rigueur.',
+            B: 'Les repères et savoirs essentiels sont corrects et suffisants ; les notions attendues sont bien employées.',
+            C: 'Une partie des repères est correcte, mais des confusions ou oublis limitent la compréhension.',
+            D: 'Les repères et savoirs sont insuffisants, erronés ou mal compris.'
+          }
+        },
+        {
+          title: 'Critère 2 : Exploitation des traces et documents [Incontournable]',
+          detail: `Score Étape 2 : ${state.scores.step2} / 10 pts`,
+          grade: evalData.c2,
+          desc: {
+            A: "L'exploitation des documents est rigoureuse, autonome et très pertinente ; les informations sont bien mises en relation.",
+            B: "Les documents sont globalement bien exploités ; l'élève sélectionne les informations utiles de manière adéquate.",
+            C: "L'exploitation reste partielle ; certaines informations pertinentes sont relevées, mais leur usage est incomplet.",
+            D: 'Les documents sont peu ou mal exploités ; les informations pertinentes ne sont pas repérées.'
+          }
+        },
+        {
+          title: 'Critère 3 : Qualité du raisonnement explicatif [Incontournable]',
+          detail: `Score Étape 3 : ${state.scores.step3} / 10 pts`,
+          grade: evalData.c3,
+          desc: {
+            A: 'Le raisonnement est clair, cohérent et solidement fondé ; religion, société et exemple d’Olympie sont bien articulés.',
+            B: "Le raisonnement permet d'expliquer correctement le lien entre religion et société grecque.",
+            C: 'Le raisonnement reste partiel ou peu développé ; quelques liens sont corrects mais fragiles.',
+            D: "Le raisonnement est absent, incohérent ou non fondé historiquement."
+          }
+        },
+        {
+          title: 'Critère 4 : Qualité de la communication historique',
+          detail: 'Organisation et précision des réponses',
+          grade: evalData.c4,
+          desc: {
+            A: 'La communication est très claire, précise et bien organisée ; le vocabulaire historique est intégré avec justesse.',
+            B: 'La communication est compréhensible, suffisamment organisée et correcte.',
+            C: 'La communication reste partiellement compréhensible ; quelques imprécisions gênent la lecture.',
+            D: 'La communication est trop confuse ou incomplète pour juger la maîtrise attendue.'
+          }
+        }
+      ];
+
+      const tbody = document.getElementById('rubric-tbody');
+      tbody.innerHTML = '';
+
+      rowsData.forEach(row => {
+        const tr = document.createElement('tr');
+        const cellsHtml = ['A', 'B', 'C', 'D'].map(letter => {
+          const isMatch = row.grade === letter;
+          return `<td class="${isMatch ? 'rubric-cell-active' : ''}">${isMatch ? '✔ ' : ''}${row.desc[letter]}</td>`;
+        }).join('');
+
+        tr.innerHTML = `
+          <td>
+            <strong style="color: var(--greek-blue-dark); display: block;">${row.title}</strong>
+            <span style="font-size: 0.78rem; color: var(--muted-text);">${row.detail}</span>
+          </td>
+          <td class="center" style="vertical-align: middle;">
+            <span class="grade-pill grade-${row.grade}">${row.grade}</span>
+          </td>
+          ${cellsHtml}
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    /* --------------------------------------------------------------------------
+       ENREGISTREMENT LOCAL, TABLEAU DE CLASSE & EXPORT CSV
+       -------------------------------------------------------------------------- */
+    function loadSavedResults() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function persistSavedResults(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {
+        return false;
+      }
+      updateClassBadgeCount();
+      return true;
+    }
+
+    function updateClassBadgeCount() {
+      const list = loadSavedResults();
+      document.getElementById('class-count-badge').textContent = list.length;
+    }
+
+    function saveCurrentStudentResult(manualFeedback) {
+      const evalData = computeRubricEvaluation();
+      const totalScore = Math.round((state.scores.step1 + state.scores.step2 + state.scores.step3) * 10) / 10;
+      const list = loadSavedResults();
+
+      const record = {
+        id: state.resultSavedId || Date.now(),
+        date: new Date().toLocaleDateString('fr-BE', {
+          day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        }),
+        firstName: state.student.firstName || 'Élève',
+        lastName: state.student.lastName || 'ANONYME',
+        className: state.student.className || '1C',
+        score: totalScore,
+        c1: evalData.c1,
+        c2: evalData.c2,
+        c3: evalData.c3,
+        c4: evalData.c4,
+        validation: evalData.validation.code
+      };
+
+      const existingIdx = list.findIndex(item => item.id === record.id);
+      if (existingIdx >= 0) {
+        list[existingIdx] = record;
+      } else {
+        state.resultSavedId = record.id;
+        list.unshift(record);
+      }
+
+      const localSaved = persistSavedResults(list);
+
+      const notice = document.getElementById('auto-save-notice');
+      notice.textContent = localSaved
+        ? manualFeedback
+          ? `✅ Enregistré sur cet appareil (${record.firstName} ${record.lastName}).`
+          : 'Enregistrement local effectué; synchronisation avec le Hub en cours…'
+        : '⚠️ La copie locale n’a pas pu être enregistrée; synchronisation avec le Hub en cours…';
+      notice.style.color = localSaved ? 'var(--muted-text)' : 'var(--error-text)';
+      return { record, localSaved };
+    }
+
+    function transmettreResultatAuHub(record, evalData, localSaved) {
+      const notice = document.getElementById('auto-save-notice');
+      if (window.parent === window) {
+        notice.textContent = localSaved
+          ? 'Résultat conservé sur cet appareil uniquement. Pour le partager avec l’enseignant, termine le jeu depuis le Hub connecté.'
+          : '⚠️ Le résultat n’a pas pu être conservé. Pour le sauvegarder, termine le jeu depuis le Hub connecté.';
+        notice.style.color = 'var(--error-text)';
+        return;
+      }
+
+      const requestId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      pendingHubRequestId = requestId;
+      notice.textContent = localSaved
+        ? 'Résultat local enregistré. Synchronisation avec le Hub…'
+        : 'Copie locale indisponible. Synchronisation avec le Hub…';
+      notice.style.color = 'var(--muted-text)';
+
+      window.parent.postMessage({
+        type: 'chronoquest-result',
+        requestId,
+        gameId: HUB_GAME_ID,
+        score: record.score,
+        maxScore: 30,
+        answers: {
+          game: 'Les Mystères de l’Olympe',
+          stepScores: state.scores,
+          rubric: {
+            C1: evalData.c1,
+            C2: evalData.c2,
+            C3: evalData.c3,
+            C4: evalData.c4
+          },
+          validation: record.validation
+        }
+      }, '*');
+
+      window.setTimeout(() => {
+        if (pendingHubRequestId === requestId) {
+          notice.textContent = localSaved
+            ? 'Aucune confirmation du Hub reçue. Le résultat reste sur cet appareil; vérifie la connexion puis réessaie depuis le Hub.'
+            : 'Aucune confirmation du Hub reçue et aucune copie locale disponible. Vérifie la connexion puis réessaie depuis le Hub.';
+          notice.style.color = 'var(--error-text)';
+        }
+      }, 10000);
+    }
+
+    window.addEventListener('message', event => {
+      if (event.source !== window.parent || !event.data ||
+          event.data.type !== 'chronoquest-result-saved' ||
+          event.data.requestId !== pendingHubRequestId) return;
+
+      pendingHubRequestId = null;
+      const notice = document.getElementById('auto-save-notice');
+      if (event.data.saved === true) {
+        notice.textContent = '✅ Résultat enregistré et synchronisé dans le Hub.';
+        notice.style.color = 'var(--success-text)';
+      } else {
+        const detail = typeof event.data.error === 'string' && event.data.error
+          ? ` ${event.data.error}`
+          : '';
+        notice.textContent = `⚠️ Résultat gardé sur cet appareil, mais non synchronisé dans le Hub.${detail}`;
+        notice.style.color = 'var(--error-text)';
+      }
+    });
+
+    function openClassModal() {
+      const list = loadSavedResults();
+      const body = document.getElementById('class-modal-body');
+
+      if (list.length === 0) {
+        body.innerHTML = `
+          <div style="text-align: center; padding: 36px 16px; color: var(--muted-text);">
+            <div style="font-size: 2.2rem; margin-bottom: 8px;">📭</div>
+            <strong>Aucun résultat enregistré pour le moment.</strong>
+            <p style="font-size: 0.88rem; margin-top: 4px;">Dès qu'un élève termine l'étape 3, sa ligne apparaît automatiquement ici.</p>
+          </div>
+        `;
+      } else {
+        const valColors = {
+          BLEU: 'background:#DBEAFE; color:#1E3A8A; border:1px solid #93C5FD;',
+          VERT: 'background:#D1FAE5; color:#065F46; border:1px solid #6EE7B7;',
+          JAUNE: 'background:#FEF3C7; color:#92400E; border:1px solid #FCD34D;',
+          ORANGE: 'background:#FFEDD5; color:#9A3412; border:1px solid #FDBA74;'
+        };
+
+        const rows = list.map(item => `
+          <tr>
+            <td style="font-size: 0.8rem; color: var(--muted-text);">${item.date}</td>
+            <td><strong>${item.lastName}</strong> ${item.firstName}</td>
+            <td><span style="background: var(--bg-subtle); padding: 2px 8px; border-radius: 6px; font-weight: 700;">${item.className}</span></td>
+            <td><strong>${item.score}</strong> / 30</td>
+            <td><span class="grade-pill grade-${item.c1}" style="width:26px;height:26px;font-size:0.85rem;">${item.c1}</span></td>
+            <td><span class="grade-pill grade-${item.c2}" style="width:26px;height:26px;font-size:0.85rem;">${item.c2}</span></td>
+            <td><span class="grade-pill grade-${item.c3}" style="width:26px;height:26px;font-size:0.85rem;">${item.c3}</span></td>
+            <td><span class="grade-pill grade-${item.c4}" style="width:26px;height:26px;font-size:0.85rem;">${item.c4}</span></td>
+            <td><span style="padding: 3px 10px; border-radius: 999px; font-weight: 800; font-size: 0.78rem; ${valColors[item.validation] || ''}">${item.validation}</span></td>
+          </tr>
+        `).join('');
+
+        body.innerHTML = `
+          <div class="table-responsive" style="margin-bottom: 0;">
+            <table class="class-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Élève</th>
+                  <th>Classe</th>
+                  <th>Score</th>
+                  <th>C1</th>
+                  <th>C2</th>
+                  <th>C3</th>
+                  <th>C4</th>
+                  <th>Validation</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      document.getElementById('class-modal').classList.add('open');
+    }
+
+    function closeClassModal() {
+      document.getElementById('class-modal').classList.remove('open');
+    }
+
+    function confirmClearClassHistory() {
+      const body = document.getElementById('class-modal-body');
+      body.innerHTML = `
+        <div style="background: var(--error-bg); border: 2px solid var(--error-border); border-radius: var(--radius-md); padding: 20px; text-align: center;">
+          <strong style="color: var(--error-text); font-size: 1.05rem; display: block; margin-bottom: 8px;">
+            ⚠️ Voulez-vous vraiment effacer tous les résultats enregistrés sur cet appareil ?
+          </strong>
+          <p style="font-size: 0.88rem; color: var(--navy-text); margin-bottom: 16px;">
+            Cette action supprimera définitivement le tableau de classe actuel. Pensez à exporter en CSV avant si nécessaire.
+          </p>
+          <div style="display: flex; justify-content: center; gap: 12px;">
+            <button type="button" class="btn btn-danger btn-sm" onclick="executeClearHistory()">Oui, tout effacer</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openClassModal()">Annuler</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function executeClearHistory() {
+      persistSavedResults([]);
+      openClassModal();
+    }
+
+    function exportClassCSV() {
+      const list = loadSavedResults();
+      if (list.length === 0) {
+        openClassModal();
+        return;
+      }
+
+      const headers = [
+        'Date',
+        'Nom',
+        'Prenom',
+        'Classe',
+        'Score (/30)',
+        'Critere 1 (Savoirs)',
+        'Critere 2 (Documents)',
+        'Critere 3 (Raisonnement)',
+        'Critere 4 (Communication)',
+        'Validation'
+      ];
+
+      const lines = [headers.join(';')];
+      list.forEach(item => {
+        const row = [
+          `"${item.date}"`,
+          `"${item.lastName}"`,
+          `"${item.firstName}"`,
+          `"${item.className}"`,
+          String(item.score).replace('.', ','),
+          `"${item.c1}"`,
+          `"${item.c2}"`,
+          `"${item.c3}"`,
+          `"${item.c4}"`,
+          `"${item.validation}"`
+        ];
+        lines.push(row.join(';'));
+      });
+
+      const csvContent = '\uFEFF' + lines.join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Evaluation_Religion_Grecque_1C_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function resetForNewStudent() {
+      state.student = { firstName: '', lastName: '', className: '' };
+      state.scores = { step1: 0, step2: 0, step3: 0 };
+      state.attempts = { step1: 0, step2: 0, step3: 0 };
+      state.validated = { step1: false, step2: false, step3: false };
+      state.selectedCharId = null;
+      state.charPlacements = {};
+      state.selectedSegments.clear();
+      state.selectedZones.relig.clear();
+      state.selectedZones.sport.clear();
+      state.selectedCentury = null;
+      state.selectedMarker = null;
+      state.blanks = [null, null, null];
+      state.resultSavedId = null;
+
+      // Réinitialisation visuelle des champs
+      document.getElementById('input-firstname').value = '';
+      document.getElementById('input-lastname').value = '';
+      document.getElementById('input-class').value = '';
+      document.getElementById('header-student-pill').classList.remove('visible');
+      updateHeaderScore();
+
+      ['q1a-c1', 'q1a-c2', 'q1a-y1', 'q1a-y2', 'q1a-period', 'q1b-poly', 'q1b-panth'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      initCharactersGame();
+
+      document.querySelectorAll('.text-segment').forEach(s => s.classList.remove('selected', 'correct-mark', 'wrong-mark'));
+      document.getElementById('seg-count').textContent = '0';
+
+      document.querySelectorAll('.map-zone').forEach(z => z.classList.remove('selected-relig', 'selected-sport'));
+      document.getElementById('relig-count').textContent = '0';
+      document.getElementById('sport-count').textContent = '0';
+      setMapMode('relig');
+
+      document.querySelectorAll('.timeline-cell').forEach(c => c.classList.remove('selected'));
+      document.querySelectorAll('.timeline-marker').forEach(m => m.classList.remove('selected'));
+      document.getElementById('chosen-century-label').textContent = 'Aucun';
+      document.getElementById('chosen-marker-label').textContent = 'Aucun';
+
+      document.querySelectorAll('input[name="q3a"]').forEach(r => (r.checked = false));
+      [0, 1, 2].forEach(i => (document.getElementById(`slot-${i}`).textContent = '......'));
+      document.querySelectorAll('.word-token').forEach(t => t.classList.remove('used'));
+      initOrderBlocks();
+
+      [1, 2, 3].forEach(step => {
+        document.getElementById(`feedback-step-${step}`).className = 'feedback-box';
+        document.getElementById(`btn-validate-step-${step}`).style.display = 'inline-flex';
+        const chip = document.getElementById(`step-chip-${step}`);
+        chip.classList.remove('done', 'active');
+        if (step === 1) chip.classList.add('active');
+      });
+      document.getElementById('btn-next-step-1').style.display = 'none';
+      document.getElementById('btn-next-step-2').style.display = 'none';
+      document.getElementById('btn-finish-survey').style.display = 'none';
+
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-welcome').classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
