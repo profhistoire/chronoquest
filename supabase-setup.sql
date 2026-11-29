@@ -35,6 +35,8 @@ create table if not exists public.hub_games (
   title text not null,
   description text not null default '',
   game_type text not null default 'quiz',
+  subject text not null default 'histoire',
+  topic text not null default 'À classer',
   classrooms text[] not null default array['*']::text[],
   code text,
   url text,
@@ -46,6 +48,8 @@ create table if not exists public.hub_games (
 alter table public.hub_games
   add column if not exists description text not null default '',
   add column if not exists game_type text not null default 'quiz',
+  add column if not exists subject text not null default 'histoire',
+  add column if not exists topic text not null default 'À classer',
   add column if not exists is_hidden boolean not null default false;
 
 alter table public.hub_games enable row level security;

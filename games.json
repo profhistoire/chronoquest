@@ -3,30 +3,40 @@
     "id": "chronoromain",
     "title": "ChronoRomain",
     "description": "Le jeu existant",
+    "subject": "histoire",
+    "topic": "Moment clé 1",
     "folder": "."
   },
   {
     "id": "detective-doc.html",
     "title": "Détective Doc",
     "description": "Jeu de pertinence documentaire et d'analyse de sources",
+    "subject": "histoire",
+    "topic": "Moment clé 1",
     "folder": "jeux/"
   },
   {
     "id": "detective-doc-c2",
     "title": "Détective Doc — Évaluation C2",
     "description": "Analyse 9 documents pour évaluer la pertinence du sujet, de l’époque et du lieu.",
+    "subject": "histoire",
+    "topic": "Moment clé 1",
     "file": "evaluation_c2.htm"
   },
   {
     "id": "identification_trace_travail",
     "title": "Trace ou Travail ?",
     "description": "Distingue les traces du passé des travaux d’historiens.",
+    "subject": "histoire",
+    "topic": "Moment clé 1",
     "file": "identification_trace_travail.htm"
   },
   {
     "id": "capsurlolympe",
     "title": "Les Mystères de l’Olympe",
     "description": "Enquête sur les croyances, les sanctuaires et les Jeux olympiques dans la Grèce antique.",
+    "subject": "histoire",
+    "topic": "Moment clé 1",
     "file": "jeux/capsurlolympe.html"
   }
 ]
