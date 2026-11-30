@@ -5,17 +5,17 @@ L’application enregistre dans `student_responses` les résultats des mini-jeux
 ## Mise en place
 
 1. Crée un projet sur [Supabase](https://supabase.com/).
-2. Dans **SQL Editor**, vérifie que l’adresse de connexion de l’enseignante à la fin de [`supabase-setup.sql`](./supabase-setup.sql) est bien celle du compte Supabase enseignant, puis exécute le script. Il crée ou complète les tables `student_responses`, `student_roster`, `hub_games`, `game_exercises` et `student_answers`, ainsi que leurs règles d’accès et les colonnes de `hub_games`. Le script est additif : il ne supprime pas les tables ni leurs données.
+2. Dans **SQL Editor**, vérifie que l’adresse de connexion de l’administratrice à la fin de [`supabase-setup.sql`](./supabase-setup.sql) est bien celle de son compte Supabase, puis exécute le script. Il crée ou complète les tables, les profils d’accès des enseignants, les règles RLS et les colonnes nécessaires. Le script est additif : il ne supprime pas les tables ni leurs données.
 3. Dans les paramètres API du projet, copie l’URL du projet et sa clé publique `anon`/publishable.
 4. Remplace les deux valeurs d’exemple dans [`supabase-config.js`](./supabase-config.js).
-5. Dans **Authentication → Users**, crée le compte enseignant avec la même adresse que dans le script.
+5. Dans **Authentication → Users**, crée le compte administrateur avec la même adresse que dans le script.
 6. Dans **Authentication → Settings**, désactive les inscriptions publiques. Dans **Authentication → Users**, invite ou crée ensuite un compte Supabase pour chaque élève avec son adresse scolaire. Fais définir à chaque élève son mot de passe ChronoQuest via une invitation si possible; ne lui demande pas son mot de passe scolaire. Supabase ne vérifie pas automatiquement le mot de passe du compte scolaire, sauf si un fournisseur d’identité de l’école a été spécifiquement configuré.
 7. Après avoir choisi l’adresse HTTPS de publication, ajoute-la dans **Authentication → URL Configuration → Redirect URLs**. Le lien de réinitialisation redirige vers la page d’accueil du Hub; cette URL doit être autorisée par Supabase.
 8. Publie `index.html`, `games.json`, `supabase-config.js`, `evaluation_c2.htm`, `jeux/capsurlolympe.html` et les autres fichiers des jeux ensemble sur un hébergement web HTTPS. Pour ChronoRomain, conserve `indexchiffresromains.html` à la racine.
-9. Connecte-toi comme enseignante, puis importe la liste Excel/CSV (`email, nom, classe`) dans **Liste des Élèves**. La liste est alors partagée dans Supabase et chaque élève peut se connecter avec son adresse et son mot de passe ChronoQuest.
+9. Connecte-toi comme administratrice et importe la liste dans **Liste des Élèves**. Le collage Excel attend les colonnes `Nom, Prénom, Classe, E-mail`; le fichier Excel/CSV accepte `email, nom, classe`. L’e-mail scolaire est nécessaire pour rattacher le compte élève et ses résultats.
 10. Dans Supabase, ouvre **Table Editor → student_responses** pour consulter les résultats et **hub_games** pour consulter les missions.
 
-Dans **Espace enseignant**, connecte-toi avec ce compte pour publier, modifier ou supprimer les missions. Le code des jeux fournis par le Hub reste non modifiable; leur matière et leur moment clé/thème peuvent toutefois être réaffectés depuis la liste des missions. Le bouton **Supprimer** les retire du catalogue pour les élèves; leur masquage est mémorisé dans `hub_games.is_hidden`. Le Hub garde aussi une copie locale et retente de synchroniser les modifications en attente au prochain accès enseignant. Chaque mission peut avoir une image de couverture (PNG, JPEG, WebP ou GIF, maximum 500 Ko); elle est intégrée à la mission et suit ses modifications et suppressions. Les missions disponibles sont chargées depuis Supabase pour tous les élèves. Le mini-jeu lui-même reste du HTML/JavaScript saisi dans le formulaire; les fichiers d’un jeu doivent être hébergés avec le Hub.
+Dans **Espace enseignant**, l’administratrice peut créer des comptes collègues et gérer leurs matières autorisées. Les enseignants peuvent ajouter, modifier, publier/masquer et supprimer leurs missions autorisées, avec une URL ou du code HTML/JavaScript, une description, des classes ciblées et un moment clé/thème. Les règles RLS limitent aussi la lecture et la modification des jeux et des résultats aux matières accordées. Les missions masquées ne sont pas accessibles aux élèves; les missions publiées sont filtrées par classe. Le Hub garde une copie locale et retente de synchroniser les modifications en attente au prochain accès enseignant.
 
 ## Catalogue de jeux, exercices et réponses
 
@@ -23,17 +23,18 @@ Le Hub lit [`games.json`](./games.json) pour afficher les jeux dans l’espace �
 
 Le script ajoute les tables suivantes pour une architecture commune à différents types de jeux :
 
-- `hub_games` : catalogue des jeux. Les colonnes `description`, `game_type`, `subject`, `topic` et `is_hidden` sont ajoutées à la table existante; les anciennes colonnes utilisées par le Hub sont conservées. Les missions existantes reçoivent par défaut la matière Histoire et le thème « À classer »; reclasse-les dans le QG enseignant. Les catégories initiales des jeux intégrés se règlent dans `games.json`, puis peuvent être remplacées depuis le QG.
+- `hub_games` : catalogue des jeux. Les colonnes `description`, `game_type`, `subject`, `topic`, `classrooms` et `is_hidden` enregistrent notamment la description, le classement, le ciblage de classe et l’état de publication. Les catégories initiales des jeux intégrés se règlent dans `games.json`, puis peuvent être remplacées depuis le QG.
+- `hub_teacher_access` : accès des enseignants, nom affiché, matières autorisées et rôle administrateur.
 - `game_exercises` : exercices liés à un jeu, avec leur niveau, leur consigne et leurs données propres au format JSONB dans `content`.
 - `student_answers` : une réponse par enregistrement, liée au compte Supabase (`user_id`), au jeu et à l’exercice; `student_response` contient les détails JSONB et `score` le score entier.
 
-Les exercices sont lisibles par les utilisateurs anonymes et authentifiés; seuls les comptes enseignants autorisés peuvent les créer, modifier ou supprimer. Un élève authentifié peut enregistrer et consulter uniquement ses réponses. La politique de sauvegarde vérifie également que l’exercice appartient au jeu indiqué. Les enseignants autorisés peuvent consulter toutes les réponses. Les anciennes politiques et la table `student_responses` restent en place.
+Les exercices sont lisibles par les utilisateurs anonymes et authentifiés; seuls les comptes enseignants autorisés peuvent les créer, modifier ou supprimer. Un élève authentifié peut enregistrer et consulter uniquement ses réponses. La politique de sauvegarde vérifie également que l’exercice appartient au jeu indiqué. Les réponses et résultats de `student_responses` sont limités par matière pour les enseignants.
 
 Comme la lecture de `game_exercises` est publique, ne place pas de corrigé confidentiel ou de réponse attendue secrète dans `content`. De même, un score envoyé directement par un jeu dans le navigateur peut être falsifié; un score nécessitant une garantie devra être calculé ou vérifié côté serveur.
 
 Ces nouvelles tables fournissent le schéma et les permissions, mais les jeux et le code du Hub existants utilisent encore `student_responses`. Pour que les jeux écrivent dans `student_answers` ou chargent les exercices depuis `game_exercises`, leur code devra être adapté à ce nouveau format.
 
-La clé publique `anon` est destinée à être utilisée dans le navigateur. La lecture des missions est publique, mais leur gestion et l’import de la liste des élèves requièrent un utilisateur Supabase authentifié dont l’adresse figure dans `hub_teacher_access`. **N’utilise jamais la clé `service_role` ou une clé secrète dans ce fichier.**
+La clé publique `anon` est destinée à être utilisée dans le navigateur. Les comptes élèves authentifiés ne voient que les missions publiées pour leur classe. La gestion des missions, l’import de la liste et les accès enseignants sont contrôlés par les règles RLS. **N’utilise jamais la clé `service_role` ou une clé secrète dans le code navigateur.**
 
 ## Réinitialisation enseignant des mots de passe
 
@@ -41,7 +42,7 @@ L’onglet **Réinitialisation des mots de passe** contient un formulaire pour c
 
 N’utilise pas un mot de passe commun à toute la classe : chaque élève doit avoir un mot de passe différent. Transmets le mot de passe généré par un canal privé et demande à l’élève de le remplacer.
 
-L’API Admin et la clé `SUPABASE_SERVICE_ROLE_KEY` ne doivent jamais être utilisées dans le navigateur. La fonction serveur exige les secrets `SUPABASE_URL`, `SUPABASE_ANON_KEY` et `SUPABASE_SERVICE_ROLE_KEY`; configure-les dans **Supabase → Edge Functions → Secrets**. Ne colle pas la clé service-role dans un fichier du site, dans le code HTML/JS client ou dans le dépôt Git.
+L’API Admin et la clé `SUPABASE_SERVICE_ROLE_KEY` ne doivent jamais être utilisées dans le navigateur. Les fonctions serveur exigent les secrets `SUPABASE_URL`, `SUPABASE_ANON_KEY` et `SUPABASE_SERVICE_ROLE_KEY`; configure-les dans **Supabase → Edge Functions → Secrets**. Ne colle pas la clé service-role dans un fichier du site, dans le code HTML/JS client ou dans le dépôt Git.
 
 Pour déployer la fonction avec Supabase CLI, depuis le dossier du Hub :
 
@@ -49,7 +50,10 @@ Pour déployer la fonction avec Supabase CLI, depuis le dossier du Hub :
 supabase login
 supabase link --project-ref dpmbygacgygczrnvozjb
 supabase functions deploy reset-student-password
+supabase functions deploy create-hub-teacher
 ```
+
+La création des collègues depuis l’onglet **Administration** appelle `create-hub-teacher`. Cette fonction revérifie le rôle administrateur et crée le compte Auth ainsi que ses matières autorisées sans exposer la clé service-role au navigateur.
 
 Le mot de passe provisoire ne s’expire pas automatiquement. Transmets-le à l’élève par un canal privé et demande-lui de le remplacer.
 
