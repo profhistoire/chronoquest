@@ -25,6 +25,8 @@
       --accent: #ff4757;
       --success: #2ed573;
       --subject-glow: rgba(245, 203, 78, 0.18);
+      --page-top: #21170d;
+      --page-bottom: #13141c;
       --font-title: 'Bangers', cursive;
       --font-body: 'Nunito Sans', sans-serif;
       --shadow: 0 12px 30px rgba(0,0,0,0.45);
@@ -37,7 +39,7 @@
     body {
       background:
         radial-gradient(circle at top, var(--subject-glow), transparent 28%),
-        linear-gradient(180deg, #0f1017 0%, var(--bg) 100%);
+        linear-gradient(180deg, var(--page-top) 0%, var(--page-bottom) 100%);
       color: var(--text);
       font-family: var(--font-body);
       padding: 20px;
@@ -47,9 +49,21 @@
       flex-direction: column;
     }
 
-    body[data-student-subject="geographie"] { --subject-glow: rgba(46, 204, 113, 0.2); }
-    body[data-student-subject="sciences_economiques"] { --subject-glow: rgba(52, 152, 219, 0.22); }
-    body[data-student-subject="histoire"] { --subject-glow: rgba(245, 203, 78, 0.2); }
+    body[data-student-subject="geographie"] {
+      --subject-glow: rgba(46, 204, 113, 0.22);
+      --page-top: #0c2118;
+      --page-bottom: #111a1b;
+    }
+    body[data-student-subject="sciences_economiques"] {
+      --subject-glow: rgba(52, 152, 219, 0.24);
+      --page-top: #0d1c2b;
+      --page-bottom: #151722;
+    }
+    body[data-student-subject="histoire"] {
+      --subject-glow: rgba(245, 203, 78, 0.2);
+      --page-top: #21170d;
+      --page-bottom: #13141c;
+    }
 
     main { flex: 1; max-width: 1100px; margin: 0 auto; width: 100%; }
 
@@ -1183,7 +1197,7 @@
         </nav>
       </div>
       <nav id="student-period-tabs" class="tabs period-tabs" role="tablist"
-        aria-label="Moments clés et thèmes"></nav>
+        aria-label="Moments clés, thèmes et sujets"></nav>
 
       <div id="hub" role="tabpanel" aria-labelledby="tab-histoire" tabindex="0">
         <p id="game-catalog-status" class="results-empty" role="status" aria-live="polite" hidden></p>
@@ -1392,6 +1406,7 @@
               <thead>
                 <tr>
                   <th scope="col">E-mail</th>
+                  <th scope="col">Prénom</th>
                   <th scope="col">Nom</th>
                   <th scope="col">Classe</th>
                 </tr>
@@ -1658,13 +1673,13 @@
         label: 'Géographie',
         sousClassement: 'Thème',
         libelleGroupe: 'Thèmes',
-        sousClassements: Array.from({ length: 3 }, (_, index) => `Thème ${index + 1}`)
+        sousClassements: Array.from({ length: 6 }, (_, index) => `Thème ${index + 1}`)
       },
       sciences_economiques: {
         label: 'Sciences économiques',
-        sousClassement: 'Thème',
-        libelleGroupe: 'Thèmes',
-        sousClassements: []
+        sousClassement: 'Sujet',
+        libelleGroupe: 'Sujets',
+        sousClassements: Array.from({ length: 6 }, (_, index) => `Sujet ${index + 1}`)
       }
     };
     const MATIERE_PAR_DEFAUT = 'histoire';
@@ -1730,7 +1745,8 @@
       const matiere = normaliserMatiere(quete?.subject);
       const sousClassements = MATIERES[matiere].sousClassements;
       if (!valeur || valeur === SOUS_CLASSEMENT_PAR_DEFAUT ||
-          (sousClassements.length > 0 && !sousClassements.includes(valeur))) {
+          (sousClassements.length > 0 &&
+            !sousClassementsPourMatiere(matiere).includes(valeur))) {
         return sousClassements[0] || SOUS_CLASSEMENT_PAR_DEFAUT;
       }
       return valeur;
@@ -1739,12 +1755,14 @@
     function sousClassementsPourMatiere(matiere, quetes = meQuetes) {
       const cle = normaliserMatiere(matiere);
       const fixes = MATIERES[cle].sousClassements;
-      if (fixes.length) return [...fixes];
-      return [...new Set(quetes
+      if (fixes.length && cle !== 'sciences_economiques') return [...fixes];
+      const personnalises = [...new Set(quetes
         .filter(quete => normaliserMatiere(quete.subject) === cle)
         .map(quete => typeof quete.topic === 'string' ? quete.topic.trim() : '')
-        .filter(topic => topic && topic !== SOUS_CLASSEMENT_PAR_DEFAUT))]
+        .filter(topic => topic && topic !== SOUS_CLASSEMENT_PAR_DEFAUT &&
+          !fixes.includes(topic)))]
         .sort((a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' }));
+      return [...fixes, ...personnalises];
     }
 
     async function chargerCatalogueJeux() {
@@ -2354,7 +2372,13 @@
       return Array.from(document.querySelectorAll('#roster-table tbody tr'))
         .map(row => {
           const cells = Array.from(row.cells, cell => cell.textContent.trim());
-          return { email: cells[0] || '', name: cells[1] || '', classroom: cells[2] || '' };
+          return {
+            email: cells[0] || '',
+            prenom: cells[1] || '',
+            nom: cells[2] || '',
+            name: `${cells[1] || ''} ${cells[2] || ''}`.trim(),
+            classroom: cells[3] || ''
+          };
         })
         .filter(eleve => eleve.email && eleve.classroom);
     }
@@ -2363,8 +2387,9 @@
       const corps = document.querySelector('#roster-table tbody');
       corps.replaceChildren();
       eleves.forEach(eleve => {
+        const identite = separerIdentiteEleve(eleve);
         const ligne = document.createElement('tr');
-        [eleve.email, eleve.name, eleve.classroom].forEach(valeur => {
+        [eleve.email, identite.prenom, identite.nom, eleve.classroom].forEach(valeur => {
           const cellule = document.createElement('td');
           cellule.textContent = valeur;
           ligne.appendChild(cellule);
@@ -3068,13 +3093,53 @@
 
     function prenomEleve(eleve) {
       if (!eleve) return '';
+      const identite = separerIdentiteEleve(eleve);
+      if (identite.prenom) return identite.prenom;
       const prenomEmail = prenomDepuisEmail(eleve.email);
-      if (prenomEmail !== '—') return prenomEmail;
+      return prenomEmail !== '—' ? prenomEmail : '';
+    }
 
-      const nom = String(eleve.name || '').trim();
-      if (!nom) return '';
-      const premierMot = nom.split(/\s+/)[0];
-      return premierMot.charAt(0).toLocaleUpperCase('fr') + premierMot.slice(1);
+    function nomEleve(eleve) {
+      if (!eleve) return '';
+      return separerIdentiteEleve(eleve).nom;
+    }
+
+    function separerIdentiteEleve(eleve) {
+      if (!eleve) return { prenom: '', nom: '' };
+      if (eleve.prenom || eleve.nom) {
+        return {
+          prenom: String(eleve.prenom || '').trim(),
+          nom: String(eleve.nom || '').trim()
+        };
+      }
+
+      const name = String(eleve.name || '').trim();
+      if (!name) return { prenom: '', nom: '' };
+
+      if (name.includes(',')) {
+        const [nom, prenom] = name.split(',').map(partie => partie.trim());
+        return { prenom: prenom || '', nom: nom || '' };
+      }
+
+      const mots = name.split(/\s+/).filter(Boolean);
+      if (mots.length < 2) {
+        return { prenom: prenomDepuisEmail(eleve.email) !== '—' ? prenomDepuisEmail(eleve.email) : '', nom: name };
+      }
+
+      const prenomEmail = prenomDepuisEmail(eleve.email);
+      if (prenomEmail !== '—') {
+        const motsPrenomEmail = normaliserTexteRecherche(prenomEmail).split(/\s+/);
+        const indexCorrespondant = mots.findIndex(mot =>
+          motsPrenomEmail.includes(normaliserTexteRecherche(mot))
+        );
+        if (indexCorrespondant >= 0) {
+          const prenom = mots[indexCorrespondant];
+          const nom = mots.filter((_, index) => index !== indexCorrespondant).join(' ');
+          return { prenom, nom };
+        }
+      }
+
+      return { prenom: mots[0], nom: mots.slice(1).join(' ') };
     }
 
     function basculerVueResultatsEnseignant(vue) {
@@ -3229,8 +3294,8 @@
 
       resultatsVisibles.forEach(resultat => {
         const ligne = document.createElement('tr');
-        ajouterCellule(ligne, resultat.name, true);
-        ajouterCellule(ligne, prenomDepuisEmail(resultat.email));
+        ajouterCellule(ligne, nomEleve(resultat) || resultat.name, true);
+        ajouterCellule(ligne, prenomEleve(resultat));
         ajouterCellule(ligne, resultat.classroom);
         ajouterCellule(ligne, resultat.title);
         if (resultat.score === null || resultat.score === undefined) {
@@ -3606,8 +3671,8 @@
     ) {
       const cle = normaliserMatiere(matiere);
       const options = optionsOngletsPeriode(cle);
-      const fixe = MATIERES[cle].sousClassements.length;
-      conteneur.dataset.fixedCount = fixe ? String(fixe) : '';
+      const fixe = options.length === 6 && MATIERES[cle].sousClassements.length === 6;
+      conteneur.dataset.fixedCount = fixe ? '6' : '';
       conteneur.replaceChildren();
       options.forEach(option => {
         const bouton = document.createElement('button');
@@ -3875,12 +3940,7 @@
         champ.value = sousClassementsFixes[0];
       }
 
-      const valeurs = new Set(sousClassementsFixes.length
-        ? sousClassementsFixes
-        : meQuetes
-          .filter(quete => normaliserMatiere(quete.subject) === cle)
-          .map(quete => typeof quete.topic === 'string' ? quete.topic.trim() : '')
-          .filter(valeur => valeur && valeur !== SOUS_CLASSEMENT_PAR_DEFAUT));
+      const valeurs = new Set(sousClassementsPourMatiere(cle));
       const valeurActuelle = champ.value.trim();
       if (valeurActuelle) valeurs.add(valeurActuelle);
       options.replaceChildren();
@@ -4131,7 +4191,8 @@
         return;
       }
       const sousClassementsFixes = MATIERES[subject].sousClassements;
-      if (sousClassementsFixes.length && !sousClassementsFixes.includes(topic)) {
+      if (sousClassementsFixes.length &&
+          !sousClassementsPourMatiere(subject).includes(topic)) {
         document.getElementById('quest-save-status').textContent =
           `Choisis un ${MATIERES[subject].sousClassement.toLocaleLowerCase('fr')} parmi les périodes proposées.`;
         document.getElementById('q-topic').focus();
@@ -4273,7 +4334,8 @@
         return;
       }
       const sousClassementsFixes = MATIERES[subject].sousClassements;
-      if (sousClassementsFixes.length && !sousClassementsFixes.includes(topic)) {
+      if (sousClassementsFixes.length &&
+          !sousClassementsPourMatiere(subject).includes(topic)) {
         document.getElementById('quest-save-status').textContent =
           `Choisis un ${MATIERES[subject].sousClassement.toLocaleLowerCase('fr')} parmi les périodes proposées.`;
         return;
@@ -4724,6 +4786,7 @@
         const entetes = (lignes[0] || []).map(normaliserEntete);
         const indexEmail = entetes.findIndex(entete => ['email', 'courriel'].includes(entete));
         const indexNom = entetes.findIndex(entete => ['nom', 'name'].includes(entete));
+        const indexPrenom = entetes.findIndex(entete => ['prenom', 'firstname'].includes(entete));
         const indexClasse = entetes.findIndex(entete => ['classe', 'class'].includes(entete));
 
         if (indexEmail < 0 || indexNom < 0 || indexClasse < 0) {
@@ -4737,10 +4800,13 @@
           const ligne = lignes[index];
           const email = String(ligne[indexEmail] || '').trim();
           const name = String(ligne[indexNom] || '').trim();
+          const prenom = indexPrenom >= 0 ? String(ligne[indexPrenom] || '').trim() : '';
           const classroom = String(ligne[indexClasse] || '').trim();
           if (!email && !name && !classroom) continue;
 
-          if (!email || !name || !classroom || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          if (!email || !name || !classroom ||
+              (indexPrenom >= 0 && !prenom) ||
+              !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             alert(`La ligne ${index + 1} est incomplète ou contient une adresse e-mail invalide.`);
             return;
           }
@@ -4750,7 +4816,11 @@
             return;
           }
           emails.add(emailNormalise);
-          nouveauxEleves.push({ email, name, classroom });
+          nouveauxEleves.push({
+            email,
+            name: indexPrenom >= 0 ? `${prenom} ${name}` : name,
+            classroom
+          });
         }
 
         if (nouveauxEleves.length === 0) {
