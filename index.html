@@ -3123,20 +3123,12 @@
 
       const mots = name.split(/\s+/).filter(Boolean);
       if (mots.length < 2) {
-        return { prenom: prenomDepuisEmail(eleve.email) !== '—' ? prenomDepuisEmail(eleve.email) : '', nom: name };
-      }
-
-      const prenomEmail = prenomDepuisEmail(eleve.email);
-      if (prenomEmail !== '—') {
-        const motsPrenomEmail = normaliserTexteRecherche(prenomEmail).split(/\s+/);
-        const indexCorrespondant = mots.findIndex(mot =>
-          motsPrenomEmail.includes(normaliserTexteRecherche(mot))
-        );
-        if (indexCorrespondant >= 0) {
-          const prenom = mots[indexCorrespondant];
-          const nom = mots.filter((_, index) => index !== indexCorrespondant).join(' ');
-          return { prenom, nom };
-        }
+        const prenomEmail = prenomDepuisEmail(eleve.email);
+        const prenom = prenomEmail !== '—' &&
+          normaliserTexteRecherche(prenomEmail) !== normaliserTexteRecherche(name)
+          ? prenomEmail
+          : '';
+        return { prenom, nom: name };
       }
 
       return { prenom: mots[0], nom: mots.slice(1).join(' ') };
@@ -3226,6 +3218,18 @@
       const missionChoisie = document.getElementById('teacher-quest-filter')?.value || '';
       const matiereChoisie = document.getElementById('teacher-subject-filter')?.value || '*';
       const periodeChoisie = document.getElementById('teacher-period-filter')?.value || '*';
+      const eleves = lireListeEleves();
+      const elevesParEmail = new Map(eleves.map(eleve => [
+        eleve.email.toLocaleLowerCase('fr'),
+        eleve
+      ]));
+      const identitePourResultat = resultat => {
+        const eleve = elevesParEmail.get(String(resultat.email || '').toLocaleLowerCase('fr'));
+        return {
+          prenom: eleve?.prenom || prenomEleve(resultat),
+          nom: eleve?.nom || nomEleve(resultat)
+        };
+      };
       const resultatsCorrespondants = resultats
         .filter(resultat => {
           const classification = classificationResultat(resultat);
@@ -3241,7 +3245,7 @@
         )
       );
       let resultatsVisibles = [...resultatsCorrespondants];
-      lireListeEleves()
+      eleves
         .filter(eleve => classeChoisie === '*' ||
           normaliserClasse(eleve.classroom) === normaliserClasse(classeChoisie))
         .forEach(eleve => {
@@ -3281,26 +3285,26 @@
         resultatsVisibles = resultatsVisibles.filter(resultat =>
           normaliserTexteRecherche([
             resultat.name,
-            prenomDepuisEmail(resultat.email),
-            prenomEleve(resultat),
-            nomEleve(resultat),
+            identitePourResultat(resultat).prenom,
+            identitePourResultat(resultat).nom,
             resultat.email
           ].join(' ')).includes(recherche)
         );
       }
       resultatsVisibles.sort((a, b) =>
         String(a.classroom || '').localeCompare(String(b.classroom || ''), 'fr', { numeric: true, sensitivity: 'base' }) ||
-        prenomEleve(a).localeCompare(prenomEleve(b), 'fr', { sensitivity: 'base' }) ||
-        nomEleve(a).localeCompare(nomEleve(b), 'fr', { sensitivity: 'base' }) ||
+        identitePourResultat(a).prenom.localeCompare(identitePourResultat(b).prenom, 'fr', { sensitivity: 'base' }) ||
+        identitePourResultat(a).nom.localeCompare(identitePourResultat(b).nom, 'fr', { sensitivity: 'base' }) ||
         String(a.title || '').localeCompare(String(b.title || ''), 'fr', { sensitivity: 'base' })
       );
 
       resultatsVisibles.forEach(resultat => {
         const ligne = document.createElement('tr');
         const prenom = document.createElement('strong');
-        prenom.textContent = prenomEleve(resultat) || '—';
+        const identite = identitePourResultat(resultat);
+        prenom.textContent = identite.prenom || '—';
         ajouterCellule(ligne, prenom);
-        ajouterCellule(ligne, nomEleve(resultat) || '—');
+        ajouterCellule(ligne, identite.nom || '—');
         ajouterCellule(ligne, resultat.classroom);
         ajouterCellule(ligne, resultat.title);
         if (resultat.score === null || resultat.score === undefined) {
