@@ -1578,8 +1578,8 @@
                 <caption class="visually-hidden">Derniers résultats par élève, filtrables par mission et classe, avec le détail des compétences</caption>
                 <thead>
                   <tr>
-                    <th scope="col">Élève</th>
                     <th scope="col">Prénom</th>
+                    <th scope="col">Nom</th>
                     <th scope="col">Classe</th>
                     <th scope="col">Mission</th>
                     <th scope="col">Score</th>
@@ -3282,20 +3282,25 @@
           normaliserTexteRecherche([
             resultat.name,
             prenomDepuisEmail(resultat.email),
+            prenomEleve(resultat),
+            nomEleve(resultat),
             resultat.email
           ].join(' ')).includes(recherche)
         );
       }
       resultatsVisibles.sort((a, b) =>
         String(a.classroom || '').localeCompare(String(b.classroom || ''), 'fr', { numeric: true, sensitivity: 'base' }) ||
-        String(a.name || '').localeCompare(String(b.name || ''), 'fr', { sensitivity: 'base' }) ||
+        prenomEleve(a).localeCompare(prenomEleve(b), 'fr', { sensitivity: 'base' }) ||
+        nomEleve(a).localeCompare(nomEleve(b), 'fr', { sensitivity: 'base' }) ||
         String(a.title || '').localeCompare(String(b.title || ''), 'fr', { sensitivity: 'base' })
       );
 
       resultatsVisibles.forEach(resultat => {
         const ligne = document.createElement('tr');
-        ajouterCellule(ligne, nomEleve(resultat) || resultat.name, true);
-        ajouterCellule(ligne, prenomEleve(resultat));
+        const prenom = document.createElement('strong');
+        prenom.textContent = prenomEleve(resultat) || '—';
+        ajouterCellule(ligne, prenom);
+        ajouterCellule(ligne, nomEleve(resultat) || '—');
         ajouterCellule(ligne, resultat.classroom);
         ajouterCellule(ligne, resultat.title);
         if (resultat.score === null || resultat.score === undefined) {
