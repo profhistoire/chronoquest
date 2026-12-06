@@ -4723,10 +4723,14 @@
         const normaliserEntete = valeur => String(valeur).trim().toLowerCase()
           .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
         const entetes = (lignes[0] || []).map(normaliserEntete);
-        const indexNom = entetes.findIndex(valeur => ['nom', 'name'].includes(valeur));
-        const indexPrenom = entetes.findIndex(valeur => ['prenom', 'firstname'].includes(valeur));
+        const indexNom = entetes.findIndex(valeur =>
+          ['nom', 'name', 'nomdefamille', 'lastname', 'surname'].includes(valeur));
+        const indexPrenom = entetes.findIndex(valeur =>
+          ['prenom', 'firstname', 'prenoms'].includes(valeur));
         const indexClasse = entetes.findIndex(valeur => ['classe', 'class'].includes(valeur));
-        const indexEmail = entetes.findIndex(valeur => ['email', 'courriel', 'mail'].includes(valeur));
+        const indexEmail = entetes.findIndex(valeur =>
+          ['email', 'courriel', 'mail', 'adressemail', 'adresseemail', 'adresseelectronique']
+            .includes(valeur));
         const avecEntetes = indexNom >= 0 && indexPrenom >= 0 &&
           indexClasse >= 0 && indexEmail >= 0;
         const indices = avecEntetes
@@ -4793,9 +4797,13 @@
         const normaliserEntete = valeur => String(valeur).trim().toLowerCase()
           .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
         const entetes = (lignes[0] || []).map(normaliserEntete);
-        const indexEmail = entetes.findIndex(entete => ['email', 'courriel'].includes(entete));
-        const indexNom = entetes.findIndex(entete => ['nom', 'name'].includes(entete));
-        const indexPrenom = entetes.findIndex(entete => ['prenom', 'firstname'].includes(entete));
+        const indexEmail = entetes.findIndex(entete =>
+          ['email', 'courriel', 'mail', 'adressemail', 'adresseemail', 'adresseelectronique']
+            .includes(entete));
+        const indexNom = entetes.findIndex(entete =>
+          ['nom', 'name', 'nomdefamille', 'lastname', 'surname'].includes(entete));
+        const indexPrenom = entetes.findIndex(entete =>
+          ['prenom', 'firstname', 'prenoms'].includes(entete));
         const indexClasse = entetes.findIndex(entete => ['classe', 'class'].includes(entete));
 
         if (indexEmail < 0 || indexNom < 0 || indexClasse < 0) {
