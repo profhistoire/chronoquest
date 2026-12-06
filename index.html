@@ -1390,7 +1390,7 @@
       <div id="roster" role="tabpanel" aria-labelledby="t-tab-roster" tabindex="0" hidden>
         <article class="paper">
           <h2>Importer la liste officielle des élèves</h2>
-          <p style="color: var(--text-muted); margin-bottom: 15px;">Colle les colonnes copiées depuis Excel, dans cet ordre : <strong>Nom, Prénom, Classe, E-mail</strong>. L'e-mail est indispensable pour associer les comptes et les résultats. Les imports par fichier Excel/CSV existants restent disponibles.</p>
+          <p style="color: var(--text-muted); margin-bottom: 15px;">Pour coller des lignes sans en-têtes, utilise cet ordre : <strong>Nom, Prénom, Classe, E-mail</strong>. Pour un fichier Excel/CSV, la première ligne doit contenir les en-têtes <strong>Nom de famille, Prénom, adresse mail, classe</strong> ; l’ordre des colonnes est libre. Garde une colonne « Prénom » distincte pour afficher les prénoms dans les résultats. L’e-mail est indispensable pour associer les comptes et les résultats.</p>
           <label for="roster-paste">Coller les élèves (Nom · Prénom · Classe · E-mail)</label>
           <textarea id="roster-paste" rows="8" placeholder="Dupont&#9;Alice&#9;1A&#9;alice.dupont@ecole.be"></textarea>
           <button class="primary" type="button" onclick="importerElevesColles()">Importer les élèves collés</button>
