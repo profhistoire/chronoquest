@@ -28,12 +28,12 @@ Le script ajoute les tables suivantes pour une architecture commune à différen
 - `game_exercises` : exercices liés à un jeu, avec leur niveau, leur consigne et leurs données propres au format JSONB dans `content`.
 - `student_answers` : une réponse par enregistrement, liée au compte Supabase (`user_id`), au jeu et à l’exercice; `student_response` contient les détails JSONB et `score` le score entier.
 - `assessment_expectations` : catalogue des micro-attendus rattachés à une matière, un moment clé/thème et un critère C1–C4.
-- `student_assessment_events` : historique append-only des niveaux obtenus à chaque tentative et des corrections manuelles.
-- `hub_assessment_settings` : réglage partagé entre la dernière tentative et la meilleure note.
+- `student_assessment_events` : historique append-only des niveaux, scores et missions à chaque tentative, ainsi que des corrections manuelles.
+- `hub_assessment_settings` : réglage partagé entre la moyenne, la dernière tentative et la meilleure note.
 
 ## Carnet d’évaluation par critères
 
-Dans l’éditeur de mission, l’enseignant choisit les micro-attendus réellement évalués. À chaque nouveau résultat, Supabase conserve séparément les preuves C1, C2, C3 et C4, ainsi que les niveaux des micro-attendus sélectionnés. Les pourcentages sont convertis en niveaux A (≥ 90 %), B (≥ 75 %), C (≥ 60 %) et D (< 60 %). Il n’y a pas de moyenne entre les critères. L’enseignant peut filtrer le carnet par classe ou consulter un élève, puis enregistrer une correction historisée; une correction manuelle prévaut sur les tentatives automatiques. Les anciens résultats restent intacts et ne sont pas convertis en micro-attendus. La couleur de bulletin en histoire reste désactivée en attendant une matrice officielle complète.
+Dans l’éditeur de mission, l’enseignant choisit les micro-attendus réellement évalués. À chaque nouveau résultat, Supabase conserve séparément le pourcentage de C1, C2, C3 et C4, ainsi que le score associé aux micro-attendus sélectionnés. La synthèse calcule la moyenne des résultats disponibles pour chaque critère et chaque micro-attendu, sans moyenne globale entre C1–C4. Les pourcentages sont convertis en niveaux A (≥ 90 %), B (≥ 75 %), C (≥ 60 %) et D (< 60 %). L’élève voit sa grille et le détail des scores par jeu; l’enseignant peut consulter une classe ou un élève. Une correction manuelle historisée prévaut sur la moyenne. Les anciens résultats restent intacts et ne sont pas convertis en micro-attendus. La couleur de bulletin en histoire reste désactivée en attendant une matrice officielle complète.
 
 Les exercices sont lisibles par les utilisateurs anonymes et authentifiés; seuls les comptes enseignants autorisés peuvent les créer, modifier ou supprimer. Un élève authentifié peut enregistrer et consulter uniquement ses réponses. La politique de sauvegarde vérifie également que l’exercice appartient au jeu indiqué. Les réponses et résultats de `student_responses` sont limités par matière pour les enseignants.
 

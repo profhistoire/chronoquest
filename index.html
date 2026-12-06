@@ -534,6 +534,14 @@
     }
     .assessment-grade-row:last-child { border-bottom: 0; }
     .assessment-grade-row select { width: auto; min-width: 90px; margin: 0; }
+    .assessment-result {
+      display: inline-flex;
+      align-items: center;
+      justify-self: start;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .assessment-score { font-weight: 800; font-variant-numeric: tabular-nums; }
     .assessment-evidence-history { margin: 8px 0 12px 18px; color: var(--text-muted); }
     .assessment-evidence-history li + li { margin-top: 4px; }
     .assessment-controls { margin: 14px 0; }
@@ -1309,7 +1317,7 @@
           </div>
           <section aria-labelledby="student-assessment-title">
             <h3 id="student-assessment-title">Suivi par moment clé et micro-attendu</h3>
-            <p>Les notes C1 à C4 restent séparées. Ouvre un moment ou une thématique pour consulter les attendus associés et leur historique.</p>
+            <p>La moyenne évolue avec les jeux effectués et reste séparée pour chaque critère C1 à C4. La grille ouverte présente les micro-attendus et le résultat de chaque jeu.</p>
             <p id="student-assessment-status" class="results-empty" role="status" aria-live="polite"></p>
             <div id="student-assessment-content"></div>
           </section>
@@ -1753,7 +1761,7 @@
           </section>
           <section id="teacher-assessment-book" aria-labelledby="teacher-assessment-title">
             <h3 id="teacher-assessment-title">Carnet d’évaluation par attendus</h3>
-            <p>Les niveaux sont conservés à chaque tentative. Les modifications manuelles sont historisées et priment sur les notes automatiques pour l’attendu modifié.</p>
+            <p>La synthèse affiche la moyenne des résultats disponibles pour chaque critère et micro-attendu, séparément. Ouvre un élève pour consulter la grille et le détail de chaque jeu. Les corrections manuelles sont historisées et priment sur la moyenne.</p>
             <div class="result-fields assessment-controls">
               <div class="result-field">
                 <label for="teacher-assessment-class">Classe</label>
@@ -1782,8 +1790,9 @@
                 </select>
               </div>
               <div class="result-field">
-                <label for="teacher-assessment-mode">Choix entre tentatives</label>
+                <label for="teacher-assessment-mode">Calcul de la synthèse</label>
                 <select id="teacher-assessment-mode" onchange="enregistrerModeAgregationEvaluation()">
+                  <option value="average">Moyenne des tentatives</option>
                   <option value="latest">Dernière évaluation</option>
                   <option value="best">Meilleure note</option>
                 </select>
@@ -1930,7 +1939,7 @@
     let modeReinitialisationMotDePasse = false;
     let resultats = [];
     let evaluationsDetaillees = [];
-    let modeAgregationEvaluation = 'latest';
+    let modeAgregationEvaluation = 'average';
     let queteEnCours = null;
     let supabaseClient = null;
     let enseignantConnecte = false;
@@ -2998,7 +3007,9 @@
         return;
       }
 
-      modeAgregationEvaluation = data?.aggregation_mode === 'best' ? 'best' : 'latest';
+      modeAgregationEvaluation = ['average', 'latest', 'best'].includes(data?.aggregation_mode)
+        ? data.aggregation_mode
+        : 'average';
       const selecteur = document.getElementById('teacher-assessment-mode');
       if (selecteur) selecteur.value = modeAgregationEvaluation;
       rendreCarnetEleve();
@@ -3008,7 +3019,7 @@
     async function chargerEvaluationsEleve() {
       if (!supabaseClient || !eleveConnecte) return;
       const { data, error } = await supabaseClient.from('student_assessment_events')
-        .select('id,student_id,student_email,student_name,classroom,subject,topic,criterion,expectation_id,level,source,source_response_id,created_by,created_at')
+        .select('id,student_id,student_email,student_name,classroom,subject,topic,criterion,expectation_id,level,mission_title,score_percent,source,source_response_id,created_by,created_at')
         .eq('student_id', eleveConnecte.id)
         .order('created_at', { ascending: false });
       if (error) {
@@ -3027,7 +3038,7 @@
       const taillePage = 1000;
       for (let debut = 0; ; debut += taillePage) {
         const { data, error } = await supabaseClient.from('student_assessment_events')
-          .select('id,student_id,student_email,student_name,classroom,subject,topic,criterion,expectation_id,level,source,source_response_id,created_by,created_at')
+          .select('id,student_id,student_email,student_name,classroom,subject,topic,criterion,expectation_id,level,mission_title,score_percent,source,source_response_id,created_by,created_at')
           .order('created_at', { ascending: false })
           .range(debut, debut + taillePage - 1);
         if (error) {
@@ -3053,7 +3064,7 @@
         return;
       }
       const mode = document.getElementById('teacher-assessment-mode').value;
-      if (!['latest', 'best'].includes(mode)) {
+      if (!['average', 'latest', 'best'].includes(mode)) {
         statut.textContent = 'Mode de calcul invalide.';
         return;
       }
@@ -3071,9 +3082,11 @@
         return;
       }
       modeAgregationEvaluation = mode;
-      statut.textContent = mode === 'best'
-        ? 'Le carnet retient maintenant la meilleure note par critère ou micro-attendu.'
-        : 'Le carnet retient maintenant la dernière évaluation par critère ou micro-attendu.';
+      statut.textContent = mode === 'average'
+        ? 'La synthèse affiche maintenant la moyenne par critère et par micro-attendu.'
+        : mode === 'best'
+          ? 'Le carnet retient maintenant la meilleure note par critère ou micro-attendu.'
+          : 'Le carnet retient maintenant la dernière évaluation par critère ou micro-attendu.';
       rendreCarnetEnseignant();
       rendreCarnetEleve();
     }
@@ -3373,6 +3386,14 @@
       return badge;
     }
 
+    function pourcentageEvaluation(evaluation) {
+      const valeur = evaluation?.score_percent;
+      return typeof valeur === 'number' && Number.isFinite(valeur) &&
+        valeur >= 0 && valeur <= 100
+        ? valeur
+        : null;
+    }
+
     function choisirEvaluationEffective(evaluations) {
       if (!evaluations.length) return null;
       const dateRecente = (a, b) =>
@@ -3382,6 +3403,22 @@
         .filter(evaluation => evaluation.source === 'override')
         .sort(dateRecente);
       if (correctionsManuelles.length) return correctionsManuelles[0];
+      if (modeAgregationEvaluation === 'average') {
+        const evaluationsAvecScore = evaluations
+          .map(evaluation => ({ evaluation, score: pourcentageEvaluation(evaluation) }))
+          .filter(item => item.score !== null);
+        if (evaluationsAvecScore.length) {
+          const scoreMoyen = evaluationsAvecScore.reduce(
+            (total, item) => total + item.score, 0
+          ) / evaluationsAvecScore.length;
+          return {
+            level: niveauEvaluationDepuisPourcentage(scoreMoyen),
+            score_percent: scoreMoyen,
+            average_count: evaluationsAvecScore.length,
+            source: 'average'
+          };
+        }
+      }
       if (modeAgregationEvaluation === 'best') {
         return [...evaluations].sort((a, b) =>
           pointsNiveauEvaluation(b.level) - pointsNiveauEvaluation(a.level) ||
@@ -3389,6 +3426,25 @@
         )[0];
       }
       return [...evaluations].sort(dateRecente)[0];
+    }
+
+    function afficherResultatEvaluation(evaluation) {
+      const resultat = document.createElement('span');
+      resultat.className = 'assessment-result';
+      const pourcentage = pourcentageEvaluation(evaluation);
+      if (pourcentage !== null) {
+        const score = document.createElement('span');
+        score.className = 'assessment-score';
+        score.textContent = `${new Intl.NumberFormat('fr-BE', {
+          maximumFractionDigits: 1
+        }).format(pourcentage)} %`;
+        if (evaluation.average_count) {
+          score.title = `Moyenne de ${evaluation.average_count} résultats`;
+        }
+        resultat.appendChild(score);
+      }
+      resultat.appendChild(badgeNiveauEvaluation(evaluation?.level));
+      return resultat;
     }
 
     function libelleSourceEvaluation(source) {
@@ -3412,8 +3468,13 @@
           const dateTexte = Number.isNaN(date.getTime())
             ? 'date inconnue'
             : date.toLocaleString('fr-BE');
+          const mission = evaluation.mission_title || libelleSourceEvaluation(evaluation.source);
+          const score = pourcentageEvaluation(evaluation);
+          const scoreTexte = score === null
+            ? ''
+            : ` · ${new Intl.NumberFormat('fr-BE', { maximumFractionDigits: 1 }).format(score)} %`;
           item.textContent =
-            `${evaluation.level} — ${libelleSourceEvaluation(evaluation.source)} — ${dateTexte}`;
+            `${mission} · ${evaluation.level}${scoreTexte} — ${libelleSourceEvaluation(evaluation.source)} — ${dateTexte}`;
           liste.appendChild(item);
         });
       details.append(summary, liste);
@@ -3445,9 +3506,12 @@
       return select;
     }
 
-    function creerGroupeCarnetEvaluation(subject, topic, email, editable = false) {
+    function creerGroupeCarnetEvaluation(
+      subject, topic, email, editable = false, openByDefault = false
+    ) {
       const groupe = document.createElement('details');
       groupe.className = 'assessment-book-group';
+      groupe.open = openByDefault;
       const lignes = evaluationsDetaillees.filter(evaluation =>
         evaluation.student_email.toLocaleLowerCase('fr') === email.toLocaleLowerCase('fr') &&
         evaluation.subject === subject &&
@@ -3462,7 +3526,7 @@
         const evidence = choisirEvaluationEffective(lignes.filter(item =>
           item.criterion === criterion && item.expectation_id === null
         ));
-        summary.appendChild(badgeNiveauEvaluation(evidence?.level));
+        summary.appendChild(afficherResultatEvaluation(evidence));
       });
       groupe.appendChild(summary);
 
@@ -3476,7 +3540,7 @@
         row.className = 'assessment-grade-row';
         const label = document.createElement('span');
         label.textContent = `${criterion} — ${CRITERES_EVALUATION[criterion]}`;
-        row.append(label, badgeNiveauEvaluation(evidence?.level));
+        row.append(label, afficherResultatEvaluation(evidence));
         if (editable) {
           row.appendChild(creerSelecteurNiveau(evidence, {
             email,
@@ -3499,6 +3563,7 @@
       const summaryAttendus = document.createElement('summary');
       summaryAttendus.textContent = `Micro-attendus (${attendusPourTopic(subject, topic).length})`;
       detailsAttendus.appendChild(summaryAttendus);
+      detailsAttendus.open = openByDefault;
       attendusPourTopic(subject, topic).forEach(attendu => {
         const preuves = lignes.filter(item => item.expectation_id === attendu.id);
         const evaluation = choisirEvaluationEffective(preuves);
@@ -3506,7 +3571,7 @@
         row.className = 'assessment-grade-row';
         const label = document.createElement('span');
         label.textContent = `${attendu.criterion} — ${attendu.label}`;
-        row.append(label, badgeNiveauEvaluation(evaluation?.level));
+        row.append(label, afficherResultatEvaluation(evaluation));
         if (editable) {
           row.appendChild(creerSelecteurNiveau(evaluation, {
             email,
@@ -3543,7 +3608,9 @@
         return;
       }
       document.getElementById('student-assessment-status').textContent =
-        modeAgregationEvaluation === 'best'
+        modeAgregationEvaluation === 'average'
+          ? 'La moyenne des résultats disponibles est affichée séparément pour chaque critère et micro-attendu. Ouvre l’historique pour voir les jeux et scores individuels.'
+          : modeAgregationEvaluation === 'best'
           ? 'Pour chaque critère ou attendu, le carnet affiche la meilleure note conservée.'
           : 'Pour chaque critère ou attendu, le carnet affiche la dernière note conservée.';
       sujets
@@ -3551,7 +3618,7 @@
         .sort((a, b) => a[0].localeCompare(b[0], 'fr') || a[1].localeCompare(b[1], 'fr'))
         .forEach(([subject, topic]) => {
           container.appendChild(creerGroupeCarnetEvaluation(
-            subject, topic, eleveConnecte.email
+            subject, topic, eleveConnecte.email, false, true
           ));
         });
     }
@@ -3669,11 +3736,13 @@
           details.className = 'assessment-student-group';
           const summary = document.createElement('summary');
           summary.textContent = `${eleve.name} — ${eleve.classroom}`;
-          details.append(summary, creerGroupeCarnetEvaluation(subject, topic, eleve.email, true));
+          details.append(summary, creerGroupeCarnetEvaluation(subject, topic, eleve.email, true, false));
           container.appendChild(details);
         });
       } else {
-        container.appendChild(creerGroupeCarnetEvaluation(subject, topic, eleves[0].email, true));
+        container.appendChild(creerGroupeCarnetEvaluation(
+          subject, topic, eleves[0].email, true, true
+        ));
       }
       if (subject === 'histoire') {
         document.getElementById('teacher-assessment-status').textContent =
@@ -3708,6 +3777,8 @@
         criterion: selecteur.dataset.criterion,
         expectation_id: selecteur.dataset.expectationId || null,
         level: selecteur.value,
+        mission_title: 'Correction enseignante',
+        score_percent: null,
         source: 'override'
       });
       selecteur.disabled = false;

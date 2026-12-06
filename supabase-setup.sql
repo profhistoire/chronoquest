@@ -538,11 +538,23 @@ create table if not exists public.student_assessment_events (
   criterion text not null check (criterion in ('C1', 'C2', 'C3', 'C4')),
   expectation_id text references public.assessment_expectations(id) on delete restrict,
   level text not null check (level in ('A', 'B', 'C', 'D')),
+  mission_title text not null default '',
+  score_percent numeric,
   source text not null check (source in ('game', 'teacher', 'override')),
   source_response_id uuid references public.student_responses(id) on delete set null,
   created_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now()
 );
+
+alter table public.student_assessment_events
+  add column if not exists mission_title text not null default '',
+  add column if not exists score_percent numeric;
+
+alter table public.student_assessment_events
+  drop constraint if exists student_assessment_events_score_percent_check;
+alter table public.student_assessment_events
+  add constraint student_assessment_events_score_percent_check
+  check (score_percent is null or score_percent between 0 and 100);
 
 create index if not exists student_assessment_events_student_topic_idx
   on public.student_assessment_events (student_email, subject, topic, created_at desc);
@@ -581,14 +593,23 @@ create policy "Teachers can add assessment overrides"
 
 create table if not exists public.hub_assessment_settings (
   setting_key text primary key check (setting_key = 'aggregation_mode'),
-  aggregation_mode text not null check (aggregation_mode in ('latest', 'best')),
+  aggregation_mode text not null check (aggregation_mode in ('average', 'latest', 'best')),
   updated_by uuid references auth.users(id) on delete set null,
   updated_at timestamptz not null default now()
 );
 
+alter table public.hub_assessment_settings
+  drop constraint if exists hub_assessment_settings_aggregation_mode_check;
+alter table public.hub_assessment_settings
+  add constraint hub_assessment_settings_aggregation_mode_check
+  check (aggregation_mode in ('average', 'latest', 'best'));
+
 insert into public.hub_assessment_settings (setting_key, aggregation_mode)
-values ('aggregation_mode', 'latest')
-on conflict (setting_key) do nothing;
+values ('aggregation_mode', 'average')
+on conflict (setting_key) do update
+set aggregation_mode = excluded.aggregation_mode,
+    updated_at = now()
+where hub_assessment_settings.updated_by is null;
 
 alter table public.hub_assessment_settings enable row level security;
 revoke all on table public.hub_assessment_settings from public, anon, authenticated;
@@ -708,10 +729,12 @@ begin
       criterion_level := public.assessment_level_from_percent(criterion_percent);
       insert into public.student_assessment_events (
         student_id, student_email, student_name, classroom, subject, topic,
-        criterion, expectation_id, level, source, source_response_id, created_by
+        criterion, expectation_id, level, mission_title, score_percent,
+        source, source_response_id, created_by
       ) values (
         new.student_id, new.student_email, new.student_name, new.classroom, new.subject,
-        mission_topic, criterion_key, null, criterion_level, new.source, new.id, auth.uid()
+        mission_topic, criterion_key, null, criterion_level, new.quest_title,
+        criterion_percent, new.source, new.id, auth.uid()
       );
     end if;
   end loop;
@@ -734,13 +757,14 @@ begin
 
     insert into public.student_assessment_events (
       student_id, student_email, student_name, classroom, subject, topic,
-      criterion, expectation_id, level, source, source_response_id, created_by
+      criterion, expectation_id, level, mission_title, score_percent,
+      source, source_response_id, created_by
     ) values (
       new.student_id, new.student_email, new.student_name, new.classroom, new.subject,
       mission_topic, expectation_criterion,
       expectation_key,
       public.assessment_level_from_percent(criterion_percent),
-      new.source, new.id, auth.uid()
+      new.quest_title, criterion_percent, new.source, new.id, auth.uid()
     );
   end loop;
 
