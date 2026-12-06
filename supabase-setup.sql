@@ -39,6 +39,7 @@ create table if not exists public.hub_games (
   game_type text not null default 'quiz',
   subject text not null default 'histoire',
   topic text not null default 'À classer',
+  assessment_expectations text[] not null default array[]::text[],
   classrooms text[] not null default array['*']::text[],
   code text,
   url text,
@@ -52,6 +53,7 @@ alter table public.hub_games
   add column if not exists game_type text not null default 'quiz',
   add column if not exists subject text not null default 'histoire',
   add column if not exists topic text not null default 'À classer',
+  add column if not exists assessment_expectations text[] not null default array[]::text[],
   add column if not exists is_hidden boolean not null default false;
 
 alter table public.hub_games enable row level security;
@@ -465,3 +467,291 @@ insert into public.hub_teacher_access (email, display_name, is_admin)
 values ('droeven.jennifer@thillorrain.be', 'Administratrice ChronoQuest', true)
 on conflict (email) do update
 set is_admin = true;
+
+create table if not exists public.assessment_expectations (
+  id text primary key,
+  subject text not null check (subject in ('histoire', 'geographie', 'sciences_economiques')),
+  topic text not null,
+  criterion text not null check (criterion in ('C1', 'C2', 'C3', 'C4')),
+  label text not null
+);
+
+insert into public.assessment_expectations (id, subject, topic, criterion, label) values
+  ('hist-m1-c1-polytheisme', 'histoire', 'Moment clé 1', 'C1', 'Identifier les caractéristiques d’un polythéisme antique.'),
+  ('hist-m1-c1-chronologie', 'histoire', 'Moment clé 1', 'C1', 'Situer chronologiquement les civilisations antiques étudiées.'),
+  ('hist-m1-c2-traces', 'histoire', 'Moment clé 1', 'C2', 'Exploiter des traces et documents historiques sur les polythéismes antiques.'),
+  ('hist-m1-c3-pouvoirs', 'histoire', 'Moment clé 1', 'C3', 'Expliquer les liens entre pouvoir politique et pouvoir religieux.'),
+  ('hist-m1-c4-reponse', 'histoire', 'Moment clé 1', 'C4', 'Structurer une réponse cohérente sur les polythéismes antiques.'),
+  ('hist-m2-c1-reperes', 'histoire', 'Moment clé 2', 'C1', 'Dater l’apparition des monothéismes et nommer leurs textes et lieux de culte.'),
+  ('hist-m2-c2-traces', 'histoire', 'Moment clé 2', 'C2', 'Exploiter des traces et documents historiques sur les monothéismes.'),
+  ('hist-m2-c3-expansion', 'histoire', 'Moment clé 2', 'C3', 'Caractériser l’expansion en Méditerranée et expliquer les contacts, échanges ou conflits.'),
+  ('hist-m2-c4-reponse', 'histoire', 'Moment clé 2', 'C4', 'Structurer une réponse cohérente sur l’expansion des monothéismes.'),
+  ('hist-m3-c1-reperes', 'histoire', 'Moment clé 3', 'C1', 'Mobiliser les repères relatifs à la Réforme du XVIe siècle et à l’essor du protestantisme.'),
+  ('hist-m3-c2-traces', 'histoire', 'Moment clé 3', 'C2', 'Exploiter des traces et documents historiques sur la Réforme.'),
+  ('hist-m3-c3-causes-impacts', 'histoire', 'Moment clé 3', 'C3', 'Expliquer les causes de la scission et ses impacts politiques et sociaux.'),
+  ('hist-m3-c4-reponse', 'histoire', 'Moment clé 3', 'C4', 'Structurer une réponse cohérente sur les divisions de la chrétienté.'),
+  ('hist-m4-c1-reperes', 'histoire', 'Moment clé 4', 'C1', 'Mobiliser les repères sur les Lumières, la Constitution belge et les libertés.'),
+  ('hist-m4-c2-traces', 'histoire', 'Moment clé 4', 'C2', 'Exploiter des traces et documents sur les Lumières et les libertés.'),
+  ('hist-m4-c3-evolution', 'histoire', 'Moment clé 4', 'C3', 'Expliquer l’évolution des rapports entre État, société et religions.'),
+  ('hist-m4-c4-libertes', 'histoire', 'Moment clé 4', 'C4', 'Présenter de façon cohérente les fondements de la liberté de conscience et de culte.'),
+  ('geo-t1-c1-reperes', 'geographie', 'Thème 1', 'C1', 'Identifier les foyers de forte densité et les grandes agglomérations.'),
+  ('geo-t1-c2-cartes', 'geographie', 'Thème 1', 'C2', 'Exploiter des documents cartographiques pour décrire l’occupation du sol.'),
+  ('geo-t1-c3-localisation', 'geographie', 'Thème 1', 'C3', 'Expliquer les facteurs naturels et humains de localisation des villes et du peuplement.'),
+  ('geo-t1-c4-demarche', 'geographie', 'Thème 1', 'C4', 'Analyser avec rigueur la structure centre, banlieue et périphérie.'),
+  ('geo-t2-c1-massifs', 'geographie', 'Thème 2', 'C1', 'Localiser les principaux massifs forestiers boréaux et tropicaux menacés.'),
+  ('geo-t2-c2-documents', 'geographie', 'Thème 2', 'C2', 'Exploiter des documents cartographiques, paysagers ou statistiques sur les forêts.'),
+  ('geo-t2-c3-causes-effets', 'geographie', 'Thème 2', 'C3', 'Expliquer les causes humaines et les répercussions environnementales et socio-économiques de la déforestation.'),
+  ('geo-t2-c4-demarche', 'geographie', 'Thème 2', 'C4', 'Structurer une analyse géographique rigoureuse de la déforestation.'),
+  ('geo-t3-c1-reperes', 'geographie', 'Thème 3', 'C1', 'Distinguer agriculture vivrière, productiviste et intensive.'),
+  ('geo-t3-c2-documents', 'geographie', 'Thème 3', 'C2', 'Exploiter des documents sur les paysages ruraux et les usages des sols.'),
+  ('geo-t3-c3-mutations', 'geographie', 'Thème 3', 'C3', 'Expliquer les transformations des paysages et évaluer leurs impacts environnementaux et sociaux.'),
+  ('geo-t3-c4-demarche', 'geographie', 'Thème 3', 'C4', 'Structurer une analyse géographique cohérente des mutations agricoles.'),
+  ('ses-t1-c1-concepts', 'sciences_economiques', 'Sujet 1', 'C1', 'Distinguer commerce traditionnel et e-commerce, décrire la consommation collaborative et les notions d’offre, de demande et de prix.'),
+  ('ses-t1-c2-informations', 'sciences_economiques', 'Sujet 1', 'C2', 'Exploiter des informations économiques, sociales et numériques.'),
+  ('ses-t1-c3-analyse', 'sciences_economiques', 'Sujet 1', 'C3', 'Analyser identité et traces numériques, protection des données, cyberharcèlement, fracture numérique et algorithmes.'),
+  ('ses-t1-c4-argumentation', 'sciences_economiques', 'Sujet 1', 'C4', 'Construire une argumentation cohérente et un avis critique sur les échanges numériques.')
+on conflict (id) do update
+set subject = excluded.subject,
+    topic = excluded.topic,
+    criterion = excluded.criterion,
+    label = excluded.label;
+
+alter table public.assessment_expectations enable row level security;
+revoke all on table public.assessment_expectations from public, anon, authenticated;
+grant select on table public.assessment_expectations to authenticated;
+
+drop policy if exists "Authenticated users can read assessment expectations" on public.assessment_expectations;
+create policy "Authenticated users can read assessment expectations"
+  on public.assessment_expectations
+  for select
+  to authenticated
+  using (true);
+
+create table if not exists public.student_assessment_events (
+  id bigint generated by default as identity primary key,
+  student_id uuid references auth.users(id) on delete set null,
+  student_email text not null,
+  student_name text not null default '',
+  classroom text not null default '',
+  subject text not null check (subject in ('histoire', 'geographie', 'sciences_economiques')),
+  topic text not null,
+  criterion text not null check (criterion in ('C1', 'C2', 'C3', 'C4')),
+  expectation_id text references public.assessment_expectations(id) on delete restrict,
+  level text not null check (level in ('A', 'B', 'C', 'D')),
+  source text not null check (source in ('game', 'teacher', 'override')),
+  source_response_id uuid references public.student_responses(id) on delete set null,
+  created_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists student_assessment_events_student_topic_idx
+  on public.student_assessment_events (student_email, subject, topic, created_at desc);
+create index if not exists student_assessment_events_expectation_idx
+  on public.student_assessment_events (expectation_id, created_at desc);
+
+alter table public.student_assessment_events enable row level security;
+revoke all on table public.student_assessment_events from public, anon, authenticated;
+grant select, insert on table public.student_assessment_events to authenticated;
+grant usage, select on sequence public.student_assessment_events_id_seq to authenticated;
+
+drop policy if exists "Students and teachers can read assessment evidence" on public.student_assessment_events;
+create policy "Students and teachers can read assessment evidence"
+  on public.student_assessment_events
+  for select
+  to authenticated
+  using (
+    student_id = (select auth.uid())
+    or (
+      public.is_hub_teacher()
+      and public.hub_teacher_can_access_subject(subject)
+    )
+  );
+
+drop policy if exists "Teachers can add assessment overrides" on public.student_assessment_events;
+create policy "Teachers can add assessment overrides"
+  on public.student_assessment_events
+  for insert
+  to authenticated
+  with check (
+    source = 'override'
+    and created_by = (select auth.uid())
+    and public.is_hub_teacher()
+    and public.hub_teacher_can_access_subject(subject)
+  );
+
+create table if not exists public.hub_assessment_settings (
+  setting_key text primary key check (setting_key = 'aggregation_mode'),
+  aggregation_mode text not null check (aggregation_mode in ('latest', 'best')),
+  updated_by uuid references auth.users(id) on delete set null,
+  updated_at timestamptz not null default now()
+);
+
+insert into public.hub_assessment_settings (setting_key, aggregation_mode)
+values ('aggregation_mode', 'latest')
+on conflict (setting_key) do nothing;
+
+alter table public.hub_assessment_settings enable row level security;
+revoke all on table public.hub_assessment_settings from public, anon, authenticated;
+grant select, insert, update on table public.hub_assessment_settings to authenticated;
+
+drop policy if exists "Authenticated users can read assessment settings" on public.hub_assessment_settings;
+create policy "Authenticated users can read assessment settings"
+  on public.hub_assessment_settings
+  for select
+  to authenticated
+  using (true);
+
+drop policy if exists "Teachers can update assessment settings" on public.hub_assessment_settings;
+create policy "Teachers can update assessment settings"
+  on public.hub_assessment_settings
+  for all
+  to authenticated
+  using (public.is_hub_teacher())
+  with check (public.is_hub_teacher());
+
+create or replace function public.assessment_level_from_percent(p_percent numeric)
+returns text
+language sql
+immutable
+set search_path = ''
+as $$
+  select case
+    when p_percent >= 90 then 'A'
+    when p_percent >= 75 then 'B'
+    when p_percent >= 60 then 'C'
+    else 'D'
+  end;
+$$;
+
+revoke all on function public.assessment_level_from_percent(numeric) from public, anon, authenticated;
+
+create or replace function public.link_assessment_student_account()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.expectation_id is not null and not exists (
+    select 1
+    from public.assessment_expectations as expectations
+    where expectations.id = new.expectation_id
+      and expectations.subject = new.subject
+      and expectations.topic = new.topic
+      and expectations.criterion = new.criterion
+  ) then
+    raise exception 'The assessment expectation does not match the subject, topic, and criterion.';
+  end if;
+
+  if new.student_id is null then
+    select users.id
+      into new.student_id
+      from auth.users as users
+      where lower(users.email) = lower(new.student_email)
+      order by users.created_at
+      limit 1;
+  end if;
+  if new.created_by is null then
+    new.created_by := auth.uid();
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function public.link_assessment_student_account() from public, anon, authenticated;
+
+drop trigger if exists student_assessment_events_link_accounts on public.student_assessment_events;
+create trigger student_assessment_events_link_accounts
+  before insert on public.student_assessment_events
+  for each row
+  execute function public.link_assessment_student_account();
+
+create or replace function public.record_assessment_evidence_from_response()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  mission_topic text;
+  selected_expectations text[];
+  criterion_key text;
+  expectation_key text;
+  expectation_criterion text;
+  criterion_percent numeric;
+  criterion_level text;
+begin
+  select games.topic, games.assessment_expectations
+    into mission_topic, selected_expectations
+    from public.hub_games as games
+    where games.id = new.quest_id;
+
+  if not found then
+    return new;
+  end if;
+
+  selected_expectations := coalesce(selected_expectations, array[]::text[]);
+  foreach criterion_key in array array['C1', 'C2', 'C3', 'C4'] loop
+    criterion_percent := nullif(new.competencies ->> criterion_key, '')::numeric;
+    if criterion_percent is null and exists (
+      select 1
+      from public.assessment_expectations as expectations
+      where expectations.id = any(selected_expectations)
+        and expectations.subject = new.subject
+        and expectations.topic = mission_topic
+        and expectations.criterion = criterion_key
+    ) then
+      criterion_percent := new.score_percent;
+    end if;
+
+    if criterion_percent is not null then
+      criterion_level := public.assessment_level_from_percent(criterion_percent);
+      insert into public.student_assessment_events (
+        student_id, student_email, student_name, classroom, subject, topic,
+        criterion, expectation_id, level, source, source_response_id, created_by
+      ) values (
+        new.student_id, new.student_email, new.student_name, new.classroom, new.subject,
+        mission_topic, criterion_key, null, criterion_level, new.source, new.id, auth.uid()
+      );
+    end if;
+  end loop;
+
+  foreach expectation_key in array selected_expectations loop
+    select expectations.criterion
+      into expectation_criterion
+      from public.assessment_expectations as expectations
+      where expectations.id = expectation_key
+        and expectations.subject = new.subject
+        and expectations.topic = mission_topic;
+    if not found then
+      continue;
+    end if;
+
+    criterion_percent := nullif(new.competencies ->> expectation_criterion, '')::numeric;
+    if criterion_percent is null then
+      criterion_percent := new.score_percent;
+    end if;
+
+    insert into public.student_assessment_events (
+      student_id, student_email, student_name, classroom, subject, topic,
+      criterion, expectation_id, level, source, source_response_id, created_by
+    ) values (
+      new.student_id, new.student_email, new.student_name, new.classroom, new.subject,
+      mission_topic, expectation_criterion,
+      expectation_key,
+      public.assessment_level_from_percent(criterion_percent),
+      new.source, new.id, auth.uid()
+    );
+  end loop;
+
+  return new;
+end;
+$$;
+
+revoke all on function public.record_assessment_evidence_from_response() from public, anon, authenticated;
+
+drop trigger if exists student_responses_record_assessment_evidence on public.student_responses;
+create trigger student_responses_record_assessment_evidence
+  after insert on public.student_responses
+  for each row
+  execute function public.record_assessment_evidence_from_response();

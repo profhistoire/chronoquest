@@ -470,6 +470,82 @@
     .teacher-permission-list label { display: flex; align-items: center; gap: 8px; }
     .teacher-row { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
     .quest-status-label { font-weight: 700; }
+    .admin-layout {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+    .admin-layout > .paper { min-width: 0; }
+    .roster-entry-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .roster-entry-table { min-width: 720px; table-layout: fixed; }
+    .roster-entry-table th { width: 25%; }
+    .roster-entry-table td { padding: 6px; }
+    .roster-entry-table input { width: 100%; min-width: 0; margin: 0; }
+    .roster-entry-status { min-height: 1.5em; }
+    .result-table { table-layout: fixed; }
+    .result-table th, .result-table td {
+      vertical-align: middle;
+      overflow-wrap: anywhere;
+      text-align: center;
+    }
+    .result-table th:first-child, .result-table td:first-child { text-align: left; }
+    .student-result-table { min-width: 680px; }
+    .student-result-table th:first-child { width: 28%; }
+    .teacher-result-table { min-width: 980px; }
+    .teacher-result-table th:nth-child(1),
+    .teacher-result-table th:nth-child(2) { width: 13%; }
+    .teacher-result-table th:nth-child(3) { width: 10%; }
+    .teacher-result-table th:nth-child(4) { width: 20%; }
+    .teacher-history-table { min-width: 880px; }
+    .teacher-history-table th:nth-child(1) { width: 16%; }
+    .teacher-history-table th:nth-child(2) { width: 22%; }
+    .teacher-history-table th:nth-child(3) { width: 12%; }
+    .assessment-outcomes-list { display: grid; gap: 12px; margin-top: 10px; }
+    .assessment-criterion-group {
+      margin: 0;
+      padding: 12px;
+      border: 1px solid rgba(37,43,58,0.2);
+      border-radius: 10px;
+    }
+    .assessment-criterion-group legend { padding: 0 6px; font-weight: 900; }
+    .assessment-outcome-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin: 8px 0;
+    }
+    .assessment-outcome-option input { margin-top: 4px; }
+    .assessment-book-group {
+      margin: 16px 0;
+      padding: 14px;
+      border: 1px solid rgba(37,43,58,0.2);
+      border-radius: 12px;
+      background: rgba(245,189,53,0.08);
+    }
+    .assessment-book-group > summary { cursor: pointer; font-weight: 900; }
+    .assessment-grade-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(37,43,58,0.14);
+    }
+    .assessment-grade-row:last-child { border-bottom: 0; }
+    .assessment-grade-row select { width: auto; min-width: 90px; margin: 0; }
+    .assessment-evidence-history { margin: 8px 0 12px 18px; color: var(--text-muted); }
+    .assessment-evidence-history li + li { margin-top: 4px; }
+    .assessment-controls { margin: 14px 0; }
+    .assessment-student-group {
+      margin: 12px 0;
+      padding: 10px 14px;
+      border: 1px solid rgba(37,43,58,0.2);
+      border-radius: 12px;
+      background: rgba(37,43,58,0.04);
+    }
+    .assessment-student-group > summary { cursor: pointer; font-weight: 800; }
+    .assessment-student-group .assessment-book-group { margin-bottom: 4px; }
 
     .quest-card:hover {
       transform: translateY(-4px);
@@ -927,6 +1003,10 @@
       .subject-tabs { grid-template-columns: minmax(0, 1fr); }
       .period-tabs[data-fixed-count="6"],
       .period-tabs[data-fixed-count="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .roster-entry-actions { flex-direction: column; }
+      .roster-entry-actions button { width: 100%; }
+      .assessment-grade-row { grid-template-columns: minmax(0, 1fr) auto; }
+      .assessment-grade-row select { grid-column: 1 / -1; width: 100%; }
     }
 
     .tabs button {
@@ -1189,7 +1269,7 @@
         <nav id="student-subject-tabs" class="tabs subject-tabs" role="tablist" aria-label="Matières">
           <button id="tab-histoire" class="selected" type="button" role="tab" aria-selected="true" aria-controls="hub" onclick="basculerOngletEleve('histoire')">Histoire</button>
           <button id="tab-geographie" type="button" role="tab" aria-selected="false" aria-controls="hub" tabindex="-1" onclick="basculerOngletEleve('geographie')">Géographie</button>
-          <button id="tab-sciences-economiques" type="button" role="tab" aria-selected="false" aria-controls="hub" tabindex="-1" onclick="basculerOngletEleve('sciences_economiques')">Sciences économiques</button>
+          <button id="tab-sciences-economiques" type="button" role="tab" aria-selected="false" aria-controls="hub" tabindex="-1" onclick="basculerOngletEleve('sciences_economiques')">Sciences économiques et sociales</button>
         </nav>
         <nav class="tabs report-tabs" role="tablist" aria-label="Bilan élève">
           <button id="tab-report" type="button" role="tab" aria-selected="false"
@@ -1210,7 +1290,7 @@
         <div class="paper">
           <h2>Ton bilan des compétences</h2>
           <div class="table-wrap">
-            <table>
+            <table class="result-table student-result-table">
               <caption class="visually-hidden">Bilan des compétences de l’élève par mission</caption>
               <thead>
                 <tr>
@@ -1227,6 +1307,12 @@
             <p id="student-results-empty" class="results-empty">Tes résultats apparaîtront ici après une mission.</p>
             <p class="grade-legend"><strong>Repères :</strong> A ≥ 90 % · B ≥ 75 % · C ≥ 60 % · D ≥ 50 % · E &lt; 50 %</p>
           </div>
+          <section aria-labelledby="student-assessment-title">
+            <h3 id="student-assessment-title">Suivi par moment clé et micro-attendu</h3>
+            <p>Les notes C1 à C4 restent séparées. Ouvre un moment ou une thématique pour consulter les attendus associés et leur historique.</p>
+            <p id="student-assessment-status" class="results-empty" role="status" aria-live="polite"></p>
+            <div id="student-assessment-content"></div>
+          </section>
         </div>
       </div>
     </section>
@@ -1308,11 +1394,17 @@
               <select id="q-subject" required onchange="changerMatiereMission()">
                 <option value="histoire">Histoire</option>
                 <option value="geographie">Géographie</option>
-                <option value="sciences_economiques">Sciences économiques</option>
+                <option value="sciences_economiques">Sciences économiques et sociales</option>
               </select>
               <label id="q-topic-label" for="q-topic">Moment clé</label>
-              <input id="q-topic" list="q-topic-options" required maxlength="100" placeholder="Choisir ou saisir un moment clé">
+              <input id="q-topic" list="q-topic-options" required maxlength="100" placeholder="Choisir ou saisir un moment clé"
+                onchange="actualiserAttendusMission()">
               <datalist id="q-topic-options"></datalist>
+              <fieldset>
+                <legend>Micro-attendus évalués par cette mission</legend>
+                <p>Choisis les attendus réellement évalués par le jeu. Les résultats C1–C4 du jeu seront associés à ces attendus; l’enseignant pourra les ajuster ensuite.</p>
+                <div id="q-assessment-outcomes" class="assessment-outcomes-list"></div>
+              </fieldset>
 
               <fieldset class="class-targets">
                 <legend>Diffuser le jeu aux classes</legend>
@@ -1375,7 +1467,7 @@
                 onclick="basculerMatiereGestion('geographie')">Géographie</button>
               <button id="teacher-subject-sciences_economiques" type="button" role="tab"
                 aria-selected="false" aria-controls="teacher-quests-list" tabindex="-1"
-                onclick="basculerMatiereGestion('sciences_economiques')">Sciences économiques</button>
+                onclick="basculerMatiereGestion('sciences_economiques')">Sciences économiques et sociales</button>
             </nav>
             <nav id="teacher-period-tabs" class="tabs period-tabs" role="tablist"
               aria-label="Périodes et thèmes des missions"></nav>
@@ -1389,12 +1481,11 @@
       <!-- ONGLET IMPORTATION EXCEL -->
       <div id="roster" role="tabpanel" aria-labelledby="t-tab-roster" tabindex="0" hidden>
         <article class="paper">
-          <h2>Importer la liste officielle des élèves</h2>
-          <p style="color: var(--text-muted); margin-bottom: 15px;">Pour coller directement depuis Excel, copie la ligne d’en-têtes avec les élèves et colle tout le tableau dans le champ ci-dessous ; l’ordre des colonnes est libre. Sans en-têtes, utilise cet ordre : <strong>Nom, Prénom, Classe, E-mail</strong>. Pour un fichier Excel/CSV, garde une colonne « Prénom » distincte pour afficher les prénoms dans les résultats. L’e-mail est indispensable pour associer les comptes et les résultats.</p>
-          <p>Pour préparer ton fichier Excel, copie cette ligne et colle-la en cellule A1. Ajoute ensuite les élèves sous chaque en-tête.</p>
+          <h2>Ajouter des élèves depuis Excel</h2>
+          <p style="color: var(--text-muted); margin-bottom: 15px;">Copie les cellules d’Excel, puis clique dans la première cellule du tableau et colle avec Ctrl+V. Les colonnes sont fixes : Nom de famille, Prénom, adresse mail, classe. L’adresse e-mail est indispensable pour associer les comptes et les résultats. Les lignes importées mettent à jour l’élève ayant la même adresse e-mail, sans effacer ses résultats.</p>
           <div class="table-wrap">
-            <table>
-              <caption>En-têtes à utiliser dans le fichier Excel</caption>
+            <table id="roster-entry-table" class="roster-entry-table" onpaste="traiterCollageTableauEleves(event)">
+              <caption>Tableau de saisie des élèves à importer</caption>
               <thead>
                 <tr>
                   <th scope="col">Nom de famille</th>
@@ -1403,20 +1494,29 @@
                   <th scope="col">classe</th>
                 </tr>
               </thead>
+              <tbody id="roster-entry-body"></tbody>
             </table>
           </div>
-          <button class="quiet" type="button" onclick="copierEntetesModeleEleves()">Copier les en-têtes</button>
+          <div class="roster-entry-actions">
+            <button class="quiet" type="button" onclick="ajouterLigneSaisieEleves()">Ajouter une ligne</button>
+            <button class="quiet" type="button" onclick="viderTableauSaisieEleves()">Vider le tableau</button>
+            <button class="primary" type="button" onclick="enregistrerElevesTable()">Enregistrer les élèves</button>
+            <button class="quiet" type="button" onclick="copierEntetesModeleEleves()">Copier les en-têtes</button>
+          </div>
+          <p id="roster-entry-status" class="roster-entry-status" role="status" aria-live="polite"></p>
           <textarea id="roster-header-copy-fallback" rows="1" readonly hidden
             aria-label="En-têtes Excel à copier">Nom de famille&#9;Prénom&#9;adresse mail&#9;classe</textarea>
           <p id="roster-header-copy-status" role="status" aria-live="polite"></p>
-          <label for="roster-paste">Coller les élèves (Nom · Prénom · Classe · E-mail)</label>
-          <textarea id="roster-paste" rows="8" placeholder="Dupont&#9;Alice&#9;1A&#9;alice.dupont@ecole.be"></textarea>
-          <button class="primary" type="button" onclick="importerElevesColles()">Importer les élèves collés</button>
-          
-          <label for="excel-file">Fichier de la liste des élèves</label>
-          <input type="file" id="excel-file" accept=".xlsx, .xls, .csv">
-          <button class="primary" type="button" onclick="chargerFichierExcel()">Vérifier et importer la liste</button>
-          
+          <details>
+            <summary>Autres options : coller un tableau texte ou importer un fichier</summary>
+            <label for="roster-paste">Coller des lignes (Nom · Prénom · Classe · E-mail, ou avec en-têtes)</label>
+            <textarea id="roster-paste" rows="6" placeholder="Dupont&#9;Alice&#9;1A&#9;alice.dupont@ecole.be"></textarea>
+            <button class="quiet" type="button" onclick="importerElevesColles()">Importer les lignes collées</button>
+            <label for="excel-file">Fichier Excel ou CSV</label>
+            <input type="file" id="excel-file" accept=".xlsx, .xls, .csv">
+            <button class="quiet" type="button" onclick="chargerFichierExcel()">Vérifier et importer le fichier</button>
+          </details>
+
           <div class="table-wrap" style="margin-top:20px;">
             <h3>Élèves enregistrés</h3>
             <table id="roster-table">
@@ -1436,23 +1536,28 @@
       </div>
 
       <div id="teacher-admin" role="tabpanel" aria-labelledby="t-tab-admin" tabindex="0" hidden>
-        <article class="paper">
-          <h2>Gérer les collègues et leurs accès</h2>
-          <p>Les collègues se connectent avec leur adresse e-mail et le mot de passe initial ci-dessous. La création passe par une fonction Supabase sécurisée ; aucune clé d’administration n’est exposée dans le navigateur.</p>
-          <form id="teacher-create-form" class="quest-auth-form" onsubmit="ajouterCollegue(event)">
-            <label for="colleague-name">Nom du collègue<input id="colleague-name" required maxlength="120"></label>
-            <label for="colleague-email">Identifiant (adresse e-mail)<input id="colleague-email" type="email" required autocomplete="off"></label>
-            <label for="colleague-password">Mot de passe initial<input id="colleague-password" type="password" required minlength="12" maxlength="128" autocomplete="new-password"></label>
-            <fieldset>
-              <legend>Matières autorisées</legend>
-              <div id="colleague-subject-options" class="teacher-permission-list"></div>
-            </fieldset>
-            <button class="primary" type="submit">Créer le compte collègue</button>
-          </form>
-          <p id="teacher-admin-status" role="status" aria-live="polite"></p>
-          <h3>Collègues enregistrés</h3>
-          <div id="teacher-colleague-list" aria-live="polite"></div>
-        </article>
+        <div class="admin-layout">
+          <article class="paper">
+            <h2>Créer un accès collègue</h2>
+            <p>Les collègues se connectent avec leur adresse e-mail et le mot de passe initial. La création passe par une fonction Supabase sécurisée ; aucune clé d’administration n’est exposée dans le navigateur.</p>
+            <form id="teacher-create-form" class="quest-auth-form" onsubmit="ajouterCollegue(event)">
+              <label for="colleague-name">Nom du collègue<input id="colleague-name" required maxlength="120"></label>
+              <label for="colleague-email">Identifiant (adresse e-mail)<input id="colleague-email" type="email" required autocomplete="off"></label>
+              <label for="colleague-password">Mot de passe initial<input id="colleague-password" type="password" required minlength="12" maxlength="128" autocomplete="new-password"></label>
+              <fieldset>
+                <legend>Matières autorisées</legend>
+                <div id="colleague-subject-options" class="teacher-permission-list"></div>
+              </fieldset>
+              <button class="primary" type="submit">Créer le compte collègue</button>
+            </form>
+            <p id="teacher-admin-status" role="status" aria-live="polite"></p>
+          </article>
+          <article class="paper">
+            <h2>Accès collègues existants</h2>
+            <p>Consulte ici les comptes et leurs matières autorisées.</p>
+            <div id="teacher-colleague-list" aria-live="polite"></div>
+          </article>
+        </div>
       </div>
 
       <!-- ONGLET RÉINITIALISATION DES MOTS DE PASSE -->
@@ -1592,7 +1697,7 @@
             </div>
             <p id="teacher-results-summary" class="results-empty" role="status" aria-live="polite"></p>
             <div class="table-wrap">
-              <table>
+              <table class="result-table teacher-result-table">
                 <caption class="visually-hidden">Derniers résultats par élève, filtrables par mission et classe, avec le détail des compétences</caption>
                 <thead>
                   <tr>
@@ -1628,7 +1733,7 @@
               Choisis un élève pour afficher l’historique complet de ses missions.
             </p>
             <div class="table-wrap">
-              <table>
+              <table class="result-table teacher-history-table">
                 <caption class="visually-hidden">Historique complet des résultats de l’élève choisi</caption>
                 <thead>
                   <tr>
@@ -1645,6 +1750,47 @@
                 <tbody id="teacher-history-body"></tbody>
               </table>
             </div>
+          </section>
+          <section id="teacher-assessment-book" aria-labelledby="teacher-assessment-title">
+            <h3 id="teacher-assessment-title">Carnet d’évaluation par attendus</h3>
+            <p>Les niveaux sont conservés à chaque tentative. Les modifications manuelles sont historisées et priment sur les notes automatiques pour l’attendu modifié.</p>
+            <div class="result-fields assessment-controls">
+              <div class="result-field">
+                <label for="teacher-assessment-class">Classe</label>
+                <select id="teacher-assessment-class" onchange="actualiserSelecteurElevesCarnet()">
+                  <option value="*">Toutes les classes</option>
+                </select>
+              </div>
+              <div class="result-field">
+                <label for="teacher-assessment-student">Élève</label>
+                <select id="teacher-assessment-student" onchange="rendreCarnetEnseignant()">
+                  <option value="">Choisir un élève</option>
+                </select>
+              </div>
+              <div class="result-field">
+                <label for="teacher-assessment-subject">Matière</label>
+                <select id="teacher-assessment-subject" onchange="actualiserTopicsCarnetEnseignant()">
+                  <option value="histoire">Histoire</option>
+                  <option value="geographie">Géographie</option>
+                  <option value="sciences_economiques">Sciences économiques et sociales</option>
+                </select>
+              </div>
+              <div class="result-field">
+                <label for="teacher-assessment-topic">Moment clé / thématique</label>
+                <select id="teacher-assessment-topic" onchange="rendreCarnetEnseignant()">
+                  <option value="">Choisir un moment ou une thématique</option>
+                </select>
+              </div>
+              <div class="result-field">
+                <label for="teacher-assessment-mode">Choix entre tentatives</label>
+                <select id="teacher-assessment-mode" onchange="enregistrerModeAgregationEvaluation()">
+                  <option value="latest">Dernière évaluation</option>
+                  <option value="best">Meilleure note</option>
+                </select>
+              </div>
+            </div>
+            <p id="teacher-assessment-status" class="results-empty" role="status" aria-live="polite"></p>
+            <div id="teacher-assessment-content"></div>
           </section>
         </article>
       </div>
@@ -1694,12 +1840,69 @@
         sousClassements: Array.from({ length: 6 }, (_, index) => `Thème ${index + 1}`)
       },
       sciences_economiques: {
-        label: 'Sciences économiques',
+        label: 'Sciences économiques et sociales',
         sousClassement: 'Sujet',
         libelleGroupe: 'Sujets',
         sousClassements: Array.from({ length: 6 }, (_, index) => `Sujet ${index + 1}`)
       }
     };
+    const CRITERES_EVALUATION = {
+      C1: 'Savoirs',
+      C2: 'Savoir-faire',
+      C3: 'Pertinence',
+      C4: 'Cohérence'
+    };
+    const LIBELLES_TOPICS_EVALUATION = {
+      histoire: {
+        'Moment clé 1': 'Moment clé 1 — Les polythéismes antiques',
+        'Moment clé 2': 'Moment clé 2 — L’apparition et l’expansion des monothéismes',
+        'Moment clé 3': 'Moment clé 3 — La Réforme et les divisions de la chrétienté',
+        'Moment clé 4': 'Moment clé 4 — Les Lumières et la liberté de conscience'
+      },
+      geographie: {
+        'Thème 1': 'Thématique 1 — L’urbanisation et la croissance démographique',
+        'Thème 2': 'Thématique 2 — La déforestation',
+        'Thème 3': 'Thématique 3 — Les mutations du secteur agricole'
+      },
+      sciences_economiques: {
+        'Sujet 1': 'Thématique — L’espace numérique, lieu d’échanges économiques et sociaux'
+      }
+    };
+    const MICRO_ATTENDUS_EVALUATION = [
+      { id: 'hist-m1-c1-polytheisme', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C1', label: 'Identifier les caractéristiques d’un polythéisme antique.' },
+      { id: 'hist-m1-c1-chronologie', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C1', label: 'Situer chronologiquement les civilisations antiques étudiées.' },
+      { id: 'hist-m1-c2-traces', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C2', label: 'Exploiter des traces et documents historiques sur les polythéismes antiques.' },
+      { id: 'hist-m1-c3-pouvoirs', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C3', label: 'Expliquer les liens entre pouvoir politique et pouvoir religieux.' },
+      { id: 'hist-m1-c4-reponse', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C4', label: 'Structurer une réponse cohérente sur les polythéismes antiques.' },
+      { id: 'hist-m2-c1-reperes', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C1', label: 'Dater l’apparition des monothéismes et nommer leurs textes et lieux de culte.' },
+      { id: 'hist-m2-c2-traces', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C2', label: 'Exploiter des traces et documents historiques sur les monothéismes.' },
+      { id: 'hist-m2-c3-expansion', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C3', label: 'Caractériser l’expansion en Méditerranée et expliquer les contacts, échanges ou conflits.' },
+      { id: 'hist-m2-c4-reponse', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C4', label: 'Structurer une réponse cohérente sur l’expansion des monothéismes.' },
+      { id: 'hist-m3-c1-reperes', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C1', label: 'Mobiliser les repères relatifs à la Réforme du XVIe siècle et à l’essor du protestantisme.' },
+      { id: 'hist-m3-c2-traces', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C2', label: 'Exploiter des traces et documents historiques sur la Réforme.' },
+      { id: 'hist-m3-c3-causes-impacts', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C3', label: 'Expliquer les causes de la scission et ses impacts politiques et sociaux.' },
+      { id: 'hist-m3-c4-reponse', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C4', label: 'Structurer une réponse cohérente sur les divisions de la chrétienté.' },
+      { id: 'hist-m4-c1-reperes', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C1', label: 'Mobiliser les repères sur les Lumières, la Constitution belge et les libertés.' },
+      { id: 'hist-m4-c2-traces', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C2', label: 'Exploiter des traces et documents sur les Lumières et les libertés.' },
+      { id: 'hist-m4-c3-evolution', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C3', label: 'Expliquer l’évolution des rapports entre État, société et religions.' },
+      { id: 'hist-m4-c4-libertes', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C4', label: 'Présenter de façon cohérente les fondements de la liberté de conscience et de culte.' },
+      { id: 'geo-t1-c1-reperes', subject: 'geographie', topic: 'Thème 1', criterion: 'C1', label: 'Identifier les foyers de forte densité et les grandes agglomérations.' },
+      { id: 'geo-t1-c2-cartes', subject: 'geographie', topic: 'Thème 1', criterion: 'C2', label: 'Exploiter des documents cartographiques pour décrire l’occupation du sol.' },
+      { id: 'geo-t1-c3-localisation', subject: 'geographie', topic: 'Thème 1', criterion: 'C3', label: 'Expliquer les facteurs naturels et humains de localisation des villes et du peuplement.' },
+      { id: 'geo-t1-c4-demarche', subject: 'geographie', topic: 'Thème 1', criterion: 'C4', label: 'Analyser avec rigueur la structure centre, banlieue et périphérie.' },
+      { id: 'geo-t2-c1-massifs', subject: 'geographie', topic: 'Thème 2', criterion: 'C1', label: 'Localiser les principaux massifs forestiers boréaux et tropicaux menacés.' },
+      { id: 'geo-t2-c2-documents', subject: 'geographie', topic: 'Thème 2', criterion: 'C2', label: 'Exploiter des documents cartographiques, paysagers ou statistiques sur les forêts.' },
+      { id: 'geo-t2-c3-causes-effets', subject: 'geographie', topic: 'Thème 2', criterion: 'C3', label: 'Expliquer les causes humaines et les répercussions environnementales et socio-économiques de la déforestation.' },
+      { id: 'geo-t2-c4-demarche', subject: 'geographie', topic: 'Thème 2', criterion: 'C4', label: 'Structurer une analyse géographique rigoureuse de la déforestation.' },
+      { id: 'geo-t3-c1-reperes', subject: 'geographie', topic: 'Thème 3', criterion: 'C1', label: 'Distinguer agriculture vivrière, productiviste et intensive.' },
+      { id: 'geo-t3-c2-documents', subject: 'geographie', topic: 'Thème 3', criterion: 'C2', label: 'Exploiter des documents sur les paysages ruraux et les usages des sols.' },
+      { id: 'geo-t3-c3-mutations', subject: 'geographie', topic: 'Thème 3', criterion: 'C3', label: 'Expliquer les transformations des paysages et évaluer leurs impacts environnementaux et sociaux.' },
+      { id: 'geo-t3-c4-demarche', subject: 'geographie', topic: 'Thème 3', criterion: 'C4', label: 'Structurer une analyse géographique cohérente des mutations agricoles.' },
+      { id: 'ses-t1-c1-concepts', subject: 'sciences_economiques', topic: 'Sujet 1', criterion: 'C1', label: 'Distinguer commerce traditionnel et e-commerce, décrire la consommation collaborative et les notions d’offre, de demande et de prix.' },
+      { id: 'ses-t1-c2-informations', subject: 'sciences_economiques', topic: 'Sujet 1', criterion: 'C2', label: 'Exploiter des informations économiques, sociales et numériques.' },
+      { id: 'ses-t1-c3-analyse', subject: 'sciences_economiques', topic: 'Sujet 1', criterion: 'C3', label: 'Analyser identité et traces numériques, protection des données, cyberharcèlement, fracture numérique et algorithmes.' },
+      { id: 'ses-t1-c4-argumentation', subject: 'sciences_economiques', topic: 'Sujet 1', criterion: 'C4', label: 'Construire une argumentation cohérente et un avis critique sur les échanges numériques.' }
+    ];
     const MATIERE_PAR_DEFAUT = 'histoire';
     const SOUS_CLASSEMENT_PAR_DEFAUT = 'À classer';
     const ANCIENNES_COMPETENCES = {
@@ -1726,9 +1929,12 @@
     let modeApercuEnseignant = false;
     let modeReinitialisationMotDePasse = false;
     let resultats = [];
+    let evaluationsDetaillees = [];
+    let modeAgregationEvaluation = 'latest';
     let queteEnCours = null;
     let supabaseClient = null;
     let enseignantConnecte = false;
+    let enseignantId = null;
     let droitsEnseignant = { isAdmin: false, subjects: [] };
     let ongletEnseignantActif = 'account';
     let idQueteEnModification = null;
@@ -1966,6 +2172,7 @@
 
     async function actualiserSessionEnseignant(session) {
       enseignantConnecte = false;
+      enseignantId = null;
       droitsEnseignant = { isAdmin: false, subjects: [] };
       document.getElementById('test-navigation').hidden = true;
       modeApercuEnseignant = false;
@@ -1974,9 +2181,11 @@
         basculerOngletEnseignant('account');
         eleveConnecte = null;
         resultats = [];
+        evaluationsDetaillees = [];
         document.getElementById('student-auth-status').textContent = '';
         document.getElementById('student-space').hidden = true;
         rendreTableauResultats();
+        rendreCarnetEleve();
         afficherEtatAuthentification(null);
         return;
       }
@@ -1992,6 +2201,7 @@
           if (!profil || !Array.isArray(profil.subjects)) {
             throw new Error('Le profil enseignant ne contient pas de matières autorisées.');
           }
+          enseignantId = session.user.id;
           droitsEnseignant = {
             isAdmin: profil.is_admin === true,
             subjects: profil.subjects.filter(subject =>
@@ -2006,6 +2216,7 @@
           if (!matiereAutorisee(ongletEleveActif)) {
             ongletEleveActif = droitsEnseignant.subjects[0] || MATIERE_PAR_DEFAUT;
           }
+          actualiserMatieresCarnetEnseignant();
           document.getElementById('test-navigation').hidden = false;
           eleveConnecte = null;
           resultats = [];
@@ -2019,10 +2230,15 @@
             chargerResultatsEnseignant(),
             droitsEnseignant.isAdmin ? chargerColleguesDistant() : Promise.resolve()
           ]);
+          await Promise.all([
+            chargerModeAgregationEvaluation(),
+            chargerEvaluationsEnseignant()
+          ]);
         } else {
           basculerOngletEnseignant('account');
           eleveConnecte = null;
           resultats = [];
+          evaluationsDetaillees = [];
           document.getElementById('student-space').hidden = true;
           rendreTableauResultats();
           afficherEtatAuthentification(
@@ -2033,6 +2249,7 @@
         }
       } catch (error) {
         enseignantConnecte = false;
+        enseignantId = null;
         droitsEnseignant = { isAdmin: false, subjects: [] };
         basculerOngletEnseignant('account');
         eleveConnecte = null;
@@ -2334,6 +2551,90 @@
       return JSON.parse(json);
     }
 
+    function niveauEvaluationDepuisPourcentage(pourcentage) {
+      if (typeof pourcentage !== 'number' || !Number.isFinite(pourcentage)) return null;
+      if (pourcentage >= 90) return 'A';
+      if (pourcentage >= 75) return 'B';
+      if (pourcentage >= 60) return 'C';
+      return 'D';
+    }
+
+    function pointsNiveauEvaluation(niveau) {
+      return ({ A: 4, B: 3, C: 2, D: 1 })[niveau] || 0;
+    }
+
+    function sujetsEvaluation() {
+      return Object.keys(LIBELLES_TOPICS_EVALUATION);
+    }
+
+    function topicsEvaluation(matiere) {
+      return Object.keys(LIBELLES_TOPICS_EVALUATION[normaliserMatiere(matiere)] || {});
+    }
+
+    function attendusPourTopic(matiere, topic) {
+      const sujet = normaliserMatiere(matiere);
+      return MICRO_ATTENDUS_EVALUATION.filter(attendu =>
+        attendu.subject === sujet && attendu.topic === topic
+      );
+    }
+
+    function afficherAttendusMission(selection = []) {
+      const container = document.getElementById('q-assessment-outcomes');
+      if (!container) return;
+      const subject = normaliserMatiere(document.getElementById('q-subject').value);
+      const topic = document.getElementById('q-topic').value.trim();
+      const attendus = attendusPourTopic(subject, topic);
+      container.replaceChildren();
+
+      if (!attendus.length) {
+        const message = document.createElement('p');
+        message.className = 'results-empty';
+        message.textContent = 'Aucun micro-attendu prédéfini pour ce classement. Les résultats C1–C4 resteront disponibles.';
+        container.appendChild(message);
+        return;
+      }
+
+      const selectionValide = new Set(selection);
+      COMPETENCE_KEYS.forEach(critere => {
+        const groupeAttendus = attendus.filter(attendu => attendu.criterion === critere);
+        if (!groupeAttendus.length) return;
+        const fieldset = document.createElement('fieldset');
+        fieldset.className = 'assessment-criterion-group';
+        const legend = document.createElement('legend');
+        legend.textContent = `${critere} — ${CRITERES_EVALUATION[critere]}`;
+        fieldset.appendChild(legend);
+
+        groupeAttendus.forEach(attendu => {
+          const label = document.createElement('label');
+          label.className = 'assessment-outcome-option';
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.value = attendu.id;
+          checkbox.checked = selectionValide.has(attendu.id);
+          const texte = document.createElement('span');
+          texte.textContent = attendu.label;
+          label.append(checkbox, texte);
+          fieldset.appendChild(label);
+        });
+        container.appendChild(fieldset);
+      });
+    }
+
+    function actualiserAttendusMission(selection) {
+      const selectionActuelle = selection || Array.from(
+        document.querySelectorAll('#q-assessment-outcomes input:checked'),
+        input => input.value
+      );
+      afficherAttendusMission(selectionActuelle);
+    }
+
+    function selectionnerAttendusMission() {
+      return Array.from(
+        document.querySelectorAll('#q-assessment-outcomes input:checked'),
+        input => input.value
+      );
+    }
+
     function normaliserCompetences(donnees = {}) {
       const competences = {};
       COMPETENCE_KEYS.forEach(cle => {
@@ -2420,6 +2721,7 @@
       actualiserFiltreClasseResultats();
       actualiserFiltreMissionResultats();
       actualiserSelecteurHistoriqueEleves();
+      actualiserSelecteurElevesCarnet();
       rendreTableauEnseignant();
     }
 
@@ -2633,6 +2935,10 @@
         competencies: ligne.competencies || {}
       }));
       rendreTableauResultats();
+      await Promise.all([
+        chargerModeAgregationEvaluation(),
+        chargerEvaluationsEleve()
+      ]);
     }
 
     async function chargerResultatsEnseignant() {
@@ -2677,6 +2983,99 @@
       actualiserFiltreMissionResultats();
       actualiserSelecteurHistoriqueEleves();
       rendreTableauEnseignant();
+    }
+
+    async function chargerModeAgregationEvaluation() {
+      if (!supabaseClient) return;
+      const { data, error } = await supabaseClient.from('hub_assessment_settings')
+        .select('aggregation_mode')
+        .eq('setting_key', 'aggregation_mode')
+        .maybeSingle();
+      if (error) {
+        const detail = `Réglage du carnet indisponible : ${detailErreur(error)}.`;
+        document.getElementById('teacher-assessment-status').textContent = detail;
+        document.getElementById('student-assessment-status').textContent = detail;
+        return;
+      }
+
+      modeAgregationEvaluation = data?.aggregation_mode === 'best' ? 'best' : 'latest';
+      const selecteur = document.getElementById('teacher-assessment-mode');
+      if (selecteur) selecteur.value = modeAgregationEvaluation;
+      rendreCarnetEleve();
+      rendreCarnetEnseignant();
+    }
+
+    async function chargerEvaluationsEleve() {
+      if (!supabaseClient || !eleveConnecte) return;
+      const { data, error } = await supabaseClient.from('student_assessment_events')
+        .select('id,student_id,student_email,student_name,classroom,subject,topic,criterion,expectation_id,level,source,source_response_id,created_by,created_at')
+        .eq('student_id', eleveConnecte.id)
+        .order('created_at', { ascending: false });
+      if (error) {
+        document.getElementById('student-assessment-status').textContent =
+          `Impossible de charger le suivi détaillé. Vérifie que le schéma d’évaluation est installé dans Supabase : ${detailErreur(error)}`;
+        return;
+      }
+      evaluationsDetaillees = data || [];
+      document.getElementById('student-assessment-status').textContent = '';
+      rendreCarnetEleve();
+    }
+
+    async function chargerEvaluationsEnseignant() {
+      if (!supabaseClient || !enseignantConnecte) return;
+      const toutesLesEvaluations = [];
+      const taillePage = 1000;
+      for (let debut = 0; ; debut += taillePage) {
+        const { data, error } = await supabaseClient.from('student_assessment_events')
+          .select('id,student_id,student_email,student_name,classroom,subject,topic,criterion,expectation_id,level,source,source_response_id,created_by,created_at')
+          .order('created_at', { ascending: false })
+          .range(debut, debut + taillePage - 1);
+        if (error) {
+          document.getElementById('teacher-assessment-status').textContent =
+            `Impossible de charger le carnet détaillé. Vérifie que le schéma d’évaluation est installé dans Supabase : ${detailErreur(error)}`;
+          return;
+        }
+        const page = data || [];
+        toutesLesEvaluations.push(...page);
+        if (page.length < taillePage) break;
+      }
+      evaluationsDetaillees = toutesLesEvaluations;
+      document.getElementById('teacher-assessment-status').textContent = '';
+      actualiserSelecteurElevesCarnet();
+      actualiserTopicsCarnetEnseignant();
+      rendreCarnetEnseignant();
+    }
+
+    async function enregistrerModeAgregationEvaluation() {
+      const statut = document.getElementById('teacher-assessment-status');
+      if (!enseignantConnecte || !supabaseClient) {
+        statut.textContent = 'Connecte-toi comme enseignant pour modifier ce réglage.';
+        return;
+      }
+      const mode = document.getElementById('teacher-assessment-mode').value;
+      if (!['latest', 'best'].includes(mode)) {
+        statut.textContent = 'Mode de calcul invalide.';
+        return;
+      }
+
+      const { error } = await supabaseClient.from('hub_assessment_settings')
+        .upsert({
+          setting_key: 'aggregation_mode',
+          aggregation_mode: mode,
+          updated_by: enseignantId,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'setting_key' });
+      if (error) {
+        statut.textContent = `Impossible d’enregistrer le réglage : ${detailErreur(error)}`;
+        document.getElementById('teacher-assessment-mode').value = modeAgregationEvaluation;
+        return;
+      }
+      modeAgregationEvaluation = mode;
+      statut.textContent = mode === 'best'
+        ? 'Le carnet retient maintenant la meilleure note par critère ou micro-attendu.'
+        : 'Le carnet retient maintenant la dernière évaluation par critère ou micro-attendu.';
+      rendreCarnetEnseignant();
+      rendreCarnetEleve();
     }
 
     function actualiserFiltreClasseResultats() {
@@ -2960,6 +3359,373 @@
       return badge;
     }
 
+    function badgeNiveauEvaluation(niveau) {
+      const badge = document.createElement('span');
+      if (!['A', 'B', 'C', 'D'].includes(niveau)) {
+        badge.className = 'grade-badge grade-missing';
+        badge.textContent = '—';
+        badge.setAttribute('aria-label', 'Pas encore évalué');
+        return badge;
+      }
+      badge.className = `grade-badge grade-${niveau.toLowerCase()}`;
+      badge.textContent = niveau;
+      badge.setAttribute('aria-label', `Niveau ${niveau}`);
+      return badge;
+    }
+
+    function choisirEvaluationEffective(evaluations) {
+      if (!evaluations.length) return null;
+      const dateRecente = (a, b) =>
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime() ||
+        Number(b.id) - Number(a.id);
+      const correctionsManuelles = evaluations
+        .filter(evaluation => evaluation.source === 'override')
+        .sort(dateRecente);
+      if (correctionsManuelles.length) return correctionsManuelles[0];
+      if (modeAgregationEvaluation === 'best') {
+        return [...evaluations].sort((a, b) =>
+          pointsNiveauEvaluation(b.level) - pointsNiveauEvaluation(a.level) ||
+          dateRecente(a, b)
+        )[0];
+      }
+      return [...evaluations].sort(dateRecente)[0];
+    }
+
+    function libelleSourceEvaluation(source) {
+      return source === 'override'
+        ? 'Correction enseignante'
+        : source === 'teacher' ? 'Saisie enseignante' : 'Mini-jeu';
+    }
+
+    function ajouterHistoriqueEvaluation(parent, evaluations) {
+      if (!evaluations.length) return;
+      const details = document.createElement('details');
+      const summary = document.createElement('summary');
+      summary.textContent = `Historique (${evaluations.length})`;
+      const liste = document.createElement('ul');
+      liste.className = 'assessment-evidence-history';
+      [...evaluations]
+        .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+        .forEach(evaluation => {
+          const item = document.createElement('li');
+          const date = new Date(evaluation.created_at);
+          const dateTexte = Number.isNaN(date.getTime())
+            ? 'date inconnue'
+            : date.toLocaleString('fr-BE');
+          item.textContent =
+            `${evaluation.level} — ${libelleSourceEvaluation(evaluation.source)} — ${dateTexte}`;
+          liste.appendChild(item);
+        });
+      details.append(summary, liste);
+      parent.appendChild(details);
+    }
+
+    function creerSelecteurNiveau(evaluation, details) {
+      const select = document.createElement('select');
+      select.setAttribute('aria-label', `Modifier ${details.label}`);
+      const optionVide = document.createElement('option');
+      optionVide.value = '';
+      optionVide.textContent = '—';
+      select.appendChild(optionVide);
+      ['A', 'B', 'C', 'D'].forEach(niveau => {
+        const option = document.createElement('option');
+        option.value = niveau;
+        option.textContent = niveau;
+        select.appendChild(option);
+      });
+      select.value = evaluation?.level || '';
+      select.dataset.studentEmail = details.email;
+      select.dataset.subject = details.subject;
+      select.dataset.topic = details.topic;
+      select.dataset.criterion = details.criterion;
+      select.dataset.expectationId = details.expectationId || '';
+      select.addEventListener('change', () => {
+        if (select.value) void enregistrerCorrectionEvaluation(select);
+      });
+      return select;
+    }
+
+    function creerGroupeCarnetEvaluation(subject, topic, email, editable = false) {
+      const groupe = document.createElement('details');
+      groupe.className = 'assessment-book-group';
+      const lignes = evaluationsDetaillees.filter(evaluation =>
+        evaluation.student_email.toLocaleLowerCase('fr') === email.toLocaleLowerCase('fr') &&
+        evaluation.subject === subject &&
+        evaluation.topic === topic
+      );
+      const summary = document.createElement('summary');
+      const labelTopic = LIBELLES_TOPICS_EVALUATION[subject]?.[topic] || topic;
+      summary.append(`${MATIERES[subject]?.label || subject} — ${labelTopic} · `);
+      COMPETENCE_KEYS.forEach((criterion, index) => {
+        if (index) summary.append(' ');
+        summary.append(`${criterion} `);
+        const evidence = choisirEvaluationEffective(lignes.filter(item =>
+          item.criterion === criterion && item.expectation_id === null
+        ));
+        summary.appendChild(badgeNiveauEvaluation(evidence?.level));
+      });
+      groupe.appendChild(summary);
+
+      const criteres = document.createElement('div');
+      criteres.className = 'assessment-criterion-summaries';
+      COMPETENCE_KEYS.forEach(criterion => {
+        const evidence = choisirEvaluationEffective(lignes.filter(item =>
+          item.criterion === criterion && item.expectation_id === null
+        ));
+        const row = document.createElement('div');
+        row.className = 'assessment-grade-row';
+        const label = document.createElement('span');
+        label.textContent = `${criterion} — ${CRITERES_EVALUATION[criterion]}`;
+        row.append(label, badgeNiveauEvaluation(evidence?.level));
+        if (editable) {
+          row.appendChild(creerSelecteurNiveau(evidence, {
+            email,
+            subject,
+            topic,
+            criterion,
+            expectationId: '',
+            label: `${criterion} ${labelTopic}`
+          }));
+        } else if (evidence) {
+          ajouterHistoriqueEvaluation(row, lignes.filter(item =>
+            item.criterion === criterion && item.expectation_id === null
+          ));
+        }
+        criteres.appendChild(row);
+      });
+      groupe.appendChild(criteres);
+
+      const detailsAttendus = document.createElement('details');
+      const summaryAttendus = document.createElement('summary');
+      summaryAttendus.textContent = `Micro-attendus (${attendusPourTopic(subject, topic).length})`;
+      detailsAttendus.appendChild(summaryAttendus);
+      attendusPourTopic(subject, topic).forEach(attendu => {
+        const preuves = lignes.filter(item => item.expectation_id === attendu.id);
+        const evaluation = choisirEvaluationEffective(preuves);
+        const row = document.createElement('div');
+        row.className = 'assessment-grade-row';
+        const label = document.createElement('span');
+        label.textContent = `${attendu.criterion} — ${attendu.label}`;
+        row.append(label, badgeNiveauEvaluation(evaluation?.level));
+        if (editable) {
+          row.appendChild(creerSelecteurNiveau(evaluation, {
+            email,
+            subject,
+            topic,
+            criterion: attendu.criterion,
+            expectationId: attendu.id,
+            label: attendu.label
+          }));
+        } else {
+          ajouterHistoriqueEvaluation(row, preuves);
+        }
+        detailsAttendus.appendChild(row);
+      });
+      groupe.appendChild(detailsAttendus);
+      return groupe;
+    }
+
+    function rendreCarnetEleve() {
+      const container = document.getElementById('student-assessment-content');
+      if (!container) return;
+      container.replaceChildren();
+      if (!eleveConnecte) return;
+
+      const evaluationsEleve = evaluationsDetaillees.filter(evaluation =>
+        evaluation.student_email.toLocaleLowerCase('fr') === eleveConnecte.email.toLocaleLowerCase('fr')
+      );
+      const sujets = [...new Set(evaluationsEleve.map(evaluation =>
+        `${evaluation.subject}\t${evaluation.topic}`
+      ))];
+      if (!sujets.length) {
+        document.getElementById('student-assessment-status').textContent =
+          'Aucun résultat par critère ou micro-attendu n’est encore enregistré pour tes missions.';
+        return;
+      }
+      document.getElementById('student-assessment-status').textContent =
+        modeAgregationEvaluation === 'best'
+          ? 'Pour chaque critère ou attendu, le carnet affiche la meilleure note conservée.'
+          : 'Pour chaque critère ou attendu, le carnet affiche la dernière note conservée.';
+      sujets
+        .map(valeur => valeur.split('\t'))
+        .sort((a, b) => a[0].localeCompare(b[0], 'fr') || a[1].localeCompare(b[1], 'fr'))
+        .forEach(([subject, topic]) => {
+          container.appendChild(creerGroupeCarnetEvaluation(
+            subject, topic, eleveConnecte.email
+          ));
+        });
+    }
+
+    function actualiserSelecteurElevesCarnet() {
+      const selecteur = document.getElementById('teacher-assessment-student');
+      const selecteurClasse = document.getElementById('teacher-assessment-class');
+      if (!selecteur || !selecteurClasse) return;
+      const valeurActuelle = selecteur.value;
+      const classeActuelle = selecteurClasse.value || '*';
+      const eleves = lireListeEleves();
+
+      selecteurClasse.replaceChildren();
+      const toutesLesClasses = document.createElement('option');
+      toutesLesClasses.value = '*';
+      toutesLesClasses.textContent = 'Toutes les classes';
+      selecteurClasse.appendChild(toutesLesClasses);
+      [...new Set(eleves.map(eleve => eleve.classroom))]
+        .sort((a, b) => a.localeCompare(b, 'fr', { numeric: true, sensitivity: 'base' }))
+        .forEach(classe => {
+          const option = document.createElement('option');
+          option.value = classe;
+          option.textContent = classe;
+          selecteurClasse.appendChild(option);
+        });
+      selecteurClasse.value = [...selecteurClasse.options].some(option => option.value === classeActuelle)
+        ? classeActuelle
+        : '*';
+
+      selecteur.replaceChildren();
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = 'Choisir un élève';
+      selecteur.appendChild(placeholder);
+      eleves
+        .filter(eleve => selecteurClasse.value === '*' || eleve.classroom === selecteurClasse.value)
+        .sort((a, b) => a.name.localeCompare(b.name, 'fr'))
+        .forEach(eleve => {
+          const option = document.createElement('option');
+          option.value = eleve.email;
+          option.textContent = `${eleve.name} — ${eleve.classroom}`;
+          selecteur.appendChild(option);
+        });
+      if ([...selecteur.options].some(option => option.value === valeurActuelle)) {
+        selecteur.value = valeurActuelle;
+      }
+      rendreCarnetEnseignant();
+    }
+
+    function actualiserMatieresCarnetEnseignant() {
+      const selecteur = document.getElementById('teacher-assessment-subject');
+      if (!selecteur) return;
+      const ancienneMatiere = selecteur.value;
+      selecteur.replaceChildren();
+      Object.entries(MATIERES)
+        .filter(([subject]) => matiereAutorisee(subject))
+        .forEach(([subject, matiere]) => {
+          const option = document.createElement('option');
+          option.value = subject;
+          option.textContent = matiere.label;
+          selecteur.appendChild(option);
+        });
+      if ([...selecteur.options].some(option => option.value === ancienneMatiere)) {
+        selecteur.value = ancienneMatiere;
+      }
+    }
+
+    function actualiserTopicsCarnetEnseignant() {
+      const subject = document.getElementById('teacher-assessment-subject').value;
+      const selecteur = document.getElementById('teacher-assessment-topic');
+      const ancienTopic = selecteur.value;
+      const topics = new Set(topicsEvaluation(subject));
+      evaluationsDetaillees
+        .filter(evaluation => evaluation.subject === subject)
+        .forEach(evaluation => topics.add(evaluation.topic));
+      selecteur.replaceChildren();
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = 'Choisir un moment ou une thématique';
+      selecteur.appendChild(placeholder);
+      [...topics].sort((a, b) => a.localeCompare(b, 'fr')).forEach(topic => {
+        const option = document.createElement('option');
+        option.value = topic;
+        option.textContent = LIBELLES_TOPICS_EVALUATION[subject]?.[topic] || topic;
+        selecteur.appendChild(option);
+      });
+      if ([...selecteur.options].some(option => option.value === ancienTopic)) {
+        selecteur.value = ancienTopic;
+      }
+      rendreCarnetEnseignant();
+    }
+
+    function rendreCarnetEnseignant() {
+      const container = document.getElementById('teacher-assessment-content');
+      if (!container) return;
+      container.replaceChildren();
+      const email = document.getElementById('teacher-assessment-student').value;
+      const classe = document.getElementById('teacher-assessment-class').value;
+      const subject = document.getElementById('teacher-assessment-subject').value;
+      const topic = document.getElementById('teacher-assessment-topic').value;
+      if (!subject || !topic) return;
+      const eleves = lireListeEleves().filter(eleve =>
+        email
+          ? eleve.email.toLocaleLowerCase('fr') === email.toLocaleLowerCase('fr')
+          : classe !== '*' && eleve.classroom === classe
+      );
+      if (!eleves.length) {
+        document.getElementById('teacher-assessment-status').textContent =
+          'Choisis un élève ou une classe pour afficher le carnet détaillé.';
+        return;
+      }
+      if (!email && eleves.length > 1) {
+        eleves.forEach(eleve => {
+          const details = document.createElement('details');
+          details.className = 'assessment-student-group';
+          const summary = document.createElement('summary');
+          summary.textContent = `${eleve.name} — ${eleve.classroom}`;
+          details.append(summary, creerGroupeCarnetEvaluation(subject, topic, eleve.email, true));
+          container.appendChild(details);
+        });
+      } else {
+        container.appendChild(creerGroupeCarnetEvaluation(subject, topic, eleves[0].email, true));
+      }
+      if (subject === 'histoire') {
+        document.getElementById('teacher-assessment-status').textContent =
+          'La couleur du bulletin est suspendue jusqu’à validation de la matrice officielle complète.';
+      } else {
+        document.getElementById('teacher-assessment-status').textContent = '';
+      }
+    }
+
+    async function enregistrerCorrectionEvaluation(selecteur) {
+      if (!enseignantConnecte || !supabaseClient) {
+        document.getElementById('teacher-assessment-status').textContent =
+          'Connecte-toi comme enseignant pour modifier une note.';
+        return;
+      }
+      const email = selecteur.dataset.studentEmail;
+      const eleve = lireListeEleves().find(item =>
+        item.email.toLocaleLowerCase('fr') === email.toLocaleLowerCase('fr')
+      );
+      if (!eleve) {
+        document.getElementById('teacher-assessment-status').textContent =
+          'Cet élève n’est plus présent dans la liste partagée.';
+        return;
+      }
+      selecteur.disabled = true;
+      const { error } = await supabaseClient.from('student_assessment_events').insert({
+        student_email: eleve.email,
+        student_name: eleve.name,
+        classroom: eleve.classroom,
+        subject: selecteur.dataset.subject,
+        topic: selecteur.dataset.topic,
+        criterion: selecteur.dataset.criterion,
+        expectation_id: selecteur.dataset.expectationId || null,
+        level: selecteur.value,
+        source: 'override'
+      });
+      selecteur.disabled = false;
+      if (error) {
+        document.getElementById('teacher-assessment-status').textContent =
+          `Correction non enregistrée : ${detailErreur(error)}`;
+        return;
+      }
+      await chargerEvaluationsEnseignant();
+      document.getElementById('teacher-assessment-student').value = email;
+      document.getElementById('teacher-assessment-subject').value = selecteur.dataset.subject;
+      actualiserTopicsCarnetEnseignant();
+      document.getElementById('teacher-assessment-topic').value = selecteur.dataset.topic;
+      rendreCarnetEnseignant();
+      document.getElementById('teacher-assessment-status').textContent =
+        `Note ${selecteur.value} enregistrée avec son historique.`;
+    }
+
     function ajouterCellule(ligne, contenu, entete = false) {
       const cellule = document.createElement(entete ? 'th' : 'td');
       if (entete) cellule.scope = 'row';
@@ -3079,6 +3845,7 @@
       enregistrerResultat(resultat);
       const sauvegarde = await enregistrerDansSupabase(resultat, null, 'teacher');
       const emailHistorique = document.getElementById('teacher-history-student').value;
+      if (sauvegarde.enregistre) await chargerEvaluationsEnseignant();
       if (sauvegarde.enregistre &&
           emailHistorique.toLocaleLowerCase('fr') === eleve.email.toLocaleLowerCase('fr')) {
         await chargerHistoriqueEleveEnseignant();
@@ -3433,6 +4200,7 @@
         };
         enregistrerResultat(resultat);
         const sauvegarde = await enregistrerDansSupabase(resultat, answers, 'game');
+        if (sauvegarde.enregistre) await chargerEvaluationsEleve();
         statut.textContent = sauvegarde.enregistre
           ? `Réponse ${data.questionNumber} du niveau ${data.level} enregistrée pour ${eleveConnecte.name || 'l’élève'}.`
           : `Réponse ChronoRomain non sauvegardée. ${sauvegarde.erreur}`;
@@ -3507,6 +4275,7 @@
       };
       enregistrerResultat(resultat);
       const sauvegarde = await enregistrerDansSupabase(resultat, answers, 'game');
+      if (sauvegarde.enregistre) await chargerEvaluationsEleve();
       statut.textContent = sauvegarde.enregistre
         ? `Résultat et réponses enregistrés dans Supabase pour ${eleveConnecte.name || 'l’élève'}.`
         : `Résultat visible dans le bilan de cette session, mais non sauvegardé dans Supabase. ${sauvegarde.erreur}`;
@@ -3955,6 +4724,7 @@
       const champ = document.getElementById('q-topic');
       document.getElementById('q-topic-label').textContent = etiquette;
       actualiserOptionsSousClassement(matiere, champ, document.getElementById('q-topic-options'));
+      actualiserAttendusMission();
     }
 
     function actualiserOptionsSousClassement(matiere, champ, options) {
@@ -4011,6 +4781,9 @@
         description: typeof ligne.description === 'string' ? ligne.description : '',
         subject: normaliserMatiere(ligne.subject),
         topic: sousClassementQuete(ligne),
+        assessmentOutcomes: Array.isArray(ligne.assessment_expectations)
+          ? ligne.assessment_expectations.filter(id => typeof id === 'string')
+          : [],
         classrooms: Array.isArray(ligne.classrooms) ? ligne.classrooms : ['*'],
         code: typeof ligne.code === 'string' ? ligne.code : '',
         url: typeof ligne.url === 'string' ? ligne.url : '',
@@ -4026,6 +4799,9 @@
         description: quete.description || '',
         subject: normaliserMatiere(quete.subject),
         topic: sousClassementQuete(quete),
+        assessment_expectations: Array.isArray(quete.assessmentOutcomes)
+          ? quete.assessmentOutcomes
+          : [],
         classrooms: classesCibles(quete),
         code: quete.code || null,
         url: quete.url || null,
@@ -4057,7 +4833,7 @@
       if (!supabaseClient) return;
       try {
         let { data, error } = await supabaseClient.from('hub_games')
-          .select('id,title,description,subject,topic,classrooms,code,url,image_data,is_hidden');
+          .select('id,title,description,subject,topic,assessment_expectations,classrooms,code,url,image_data,is_hidden');
         if (error) throw error;
 
         if (enseignantConnecte && changementsQuetesEnAttente.length > 0) {
@@ -4271,6 +5047,7 @@
         description,
         subject,
         topic,
+        assessmentOutcomes: selectionnerAttendusMission(),
         classrooms,
         code,
         url,
@@ -4368,7 +5145,16 @@
         return;
       }
 
-      const missionMiseAJour = { ...quete, subject, topic };
+      const attendusAutorises = new Set(
+        attendusPourTopic(subject, topic).map(attendu => attendu.id)
+      );
+      const missionMiseAJour = {
+        ...quete,
+        subject,
+        topic,
+        assessmentOutcomes: (quete.assessmentOutcomes || [])
+          .filter(id => attendusAutorises.has(id))
+      };
       const changement = {
         id: String(quete.id),
         type: 'upsert',
@@ -4396,6 +5182,7 @@
       document.getElementById('q-subject').value = normaliserMatiere(quete.subject);
       document.getElementById('q-topic').value = sousClassementQuete(quete);
       actualiserLibelleSousClassement();
+      actualiserAttendusMission(quete.assessmentOutcomes || []);
       document.getElementById('q-code').value = quete.code || '';
       document.getElementById('q-url').value = quete.url || '';
       document.getElementById('q-hidden').checked = quete.hidden === true;
@@ -4427,6 +5214,7 @@
       document.querySelector('#quest-form button[type="submit"]').textContent = 'Publier la mission ↗';
       actualiserChoixClasses(['*']);
       actualiserLibelleSousClassement();
+      actualiserAttendusMission([]);
     }
 
     function annulerModificationQuete() {
@@ -4743,6 +5531,158 @@
       );
     }
 
+    function creerLigneTableauEleves(index) {
+      const ligne = document.createElement('tr');
+      const colonnes = [
+        { cle: 'nom', etiquette: 'Nom de famille' },
+        { cle: 'prenom', etiquette: 'Prénom' },
+        { cle: 'email', etiquette: 'Adresse mail' },
+        { cle: 'classe', etiquette: 'Classe' }
+      ];
+
+      colonnes.forEach((colonne, indexColonne) => {
+        const cellule = document.createElement('td');
+        const champ = document.createElement('input');
+        champ.type = colonne.cle === 'email' ? 'email' : 'text';
+        champ.autocomplete = 'off';
+        champ.dataset.row = String(index);
+        champ.dataset.column = String(indexColonne);
+        champ.setAttribute('aria-label', `${colonne.etiquette}, ligne ${index + 1}`);
+        cellule.appendChild(champ);
+        ligne.appendChild(cellule);
+      });
+
+      return ligne;
+    }
+
+    function assurerLignesTableauEleves(nombre) {
+      const corps = document.getElementById('roster-entry-body');
+      while (corps.rows.length < nombre) {
+        corps.appendChild(creerLigneTableauEleves(corps.rows.length));
+      }
+    }
+
+    function ajouterLigneSaisieEleves() {
+      const corps = document.getElementById('roster-entry-body');
+      corps.appendChild(creerLigneTableauEleves(corps.rows.length));
+      corps.lastElementChild.querySelector('input').focus();
+    }
+
+    function viderTableauSaisieEleves() {
+      const corps = document.getElementById('roster-entry-body');
+      corps.replaceChildren();
+      assurerLignesTableauEleves(6);
+      document.getElementById('roster-entry-status').textContent = 'Le tableau a été vidé.';
+    }
+
+    function traiterCollageTableauEleves(event) {
+      const champDepart = event.target instanceof Element
+        ? event.target.closest('#roster-entry-table input[data-row][data-column]')
+        : null;
+      const texte = event.clipboardData?.getData('text/plain') || '';
+      if (!champDepart || !/[\t\r\n]/.test(texte)) return;
+
+      event.preventDefault();
+      const statut = document.getElementById('roster-entry-status');
+      try {
+        const lignesTexte = texte.replace(/\r\n/g, '\n').split('\n');
+        if (lignesTexte[lignesTexte.length - 1] === '') lignesTexte.pop();
+        const separateur = lignesTexte[0].includes('\t')
+          ? '\t'
+          : lignesTexte[0].includes(';') ? ';' : ',';
+        const lignes = lignesTexte.map(ligne => lireLigneCollee(ligne, separateur));
+        const entetes = (lignes[0] || []).map(normaliserEnteteListeEleves);
+        const indexNom = trouverIndexEnteteListeEleves(entetes, 'nom');
+        const indexPrenom = trouverIndexEnteteListeEleves(entetes, 'prenom');
+        const indexEmail = trouverIndexEnteteListeEleves(entetes, 'email');
+        const indexClasse = trouverIndexEnteteListeEleves(entetes, 'classe');
+        const avecEntetes = indexNom >= 0 && indexPrenom >= 0 &&
+          indexEmail >= 0 && indexClasse >= 0;
+        const debut = avecEntetes ? 1 : 0;
+        const indexDepart = Number(champDepart.dataset.row);
+        const colonneDepart = Number(champDepart.dataset.column);
+        const correspondance = avecEntetes
+          ? [indexNom, indexPrenom, indexEmail, indexClasse]
+          : null;
+
+        if (!avecEntetes && lignes.some(ligne => ligne.length + colonneDepart > 4)) {
+          throw new Error('Le collage dépasse les colonnes du tableau. Commence en « Nom de famille » pour coller quatre colonnes.');
+        }
+
+        const lignesDonnees = lignes.slice(debut);
+        assurerLignesTableauEleves(indexDepart + lignesDonnees.length);
+        lignesDonnees.forEach((ligneDonnee, indexLigne) => {
+          const ligneCible = document.getElementById('roster-entry-body').rows[indexDepart + indexLigne];
+          const valeurs = avecEntetes
+            ? correspondance.map(indexColonne => ligneDonnee[indexColonne] || '')
+            : ligneDonnee.map(valeur => valeur || '');
+          const colonneCibleDepart = avecEntetes ? 0 : colonneDepart;
+          valeurs.forEach((valeur, indexColonne) => {
+            const champ = ligneCible.cells[colonneCibleDepart + indexColonne]?.querySelector('input');
+            if (champ) champ.value = valeur;
+          });
+        });
+
+        statut.textContent = avecEntetes
+          ? `${lignesDonnees.length} ligne(s) collée(s); les colonnes ont été reconnues grâce aux en-têtes.`
+          : `${lignesDonnees.length} ligne(s) collée(s) dans le tableau. Vérifie les données avant l’enregistrement.`;
+      } catch (error) {
+        statut.textContent = `Collage impossible : ${detailErreur(error)}`;
+      }
+    }
+
+    async function enregistrerElevesTable() {
+      const statut = document.getElementById('roster-entry-status');
+      if (!supabaseClient || !enseignantConnecte) {
+        statut.textContent = 'Connecte-toi avec le compte enseignant autorisé avant d’enregistrer la liste.';
+        return;
+      }
+
+      const eleves = [];
+      const emails = new Set();
+      const lignes = document.getElementById('roster-entry-body').rows;
+      for (let index = 0; index < lignes.length; index += 1) {
+        const valeurs = Array.from(lignes[index].querySelectorAll('input'), champ => champ.value.trim());
+        const [nom, prenom, emailBrut, classroom] = valeurs;
+        if (!nom && !prenom && !emailBrut && !classroom) continue;
+
+        const email = emailBrut.toLocaleLowerCase('fr');
+        if (!nom || !prenom || !classroom || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          statut.textContent = `La ligne ${index + 1} doit contenir le nom, le prénom, la classe et une adresse e-mail valide.`;
+          return;
+        }
+        if (emails.has(email)) {
+          statut.textContent = `L’adresse ${email} apparaît plusieurs fois dans le tableau.`;
+          return;
+        }
+        emails.add(email);
+        eleves.push({ email, name: `${prenom} ${nom}`, classroom });
+      }
+
+      if (!eleves.length) {
+        statut.textContent = 'Aucun élève à enregistrer. Remplis le tableau ou colle des cellules depuis Excel.';
+        return;
+      }
+
+      const bouton = document.querySelector('.roster-entry-actions button.primary');
+      bouton.disabled = true;
+      statut.textContent = `Enregistrement de ${eleves.length} élève(s)…`;
+      try {
+        const { error } = await supabaseClient.from('student_roster')
+          .upsert(eleves, { onConflict: 'email' });
+        if (error) throw error;
+        await chargerListeElevesDistant();
+        rafraichirQuetes();
+        mettreAJourSelecteurResultats();
+        viderTableauSaisieEleves();
+        statut.textContent = `${eleves.length} élève(s) enregistré(s) ou mis à jour. Les résultats existants sont conservés.`;
+      } catch (error) {
+        statut.textContent = `Enregistrement impossible : ${detailErreur(error)}`;
+      } finally {
+        bouton.disabled = false;
+      }
+    }
+
     async function copierEntetesModeleEleves() {
       const entetes = 'Nom de famille\tPrénom\tadresse mail\tclasse';
       const statut = document.getElementById('roster-header-copy-status');
@@ -4919,6 +5859,7 @@
 
     // Initialisation
     initialiserChoixMatieresCollegue();
+    assurerLignesTableauEleves(6);
     chargerCacheQuetes();
     actualiserChoixClasses();
     mettreAJourSelecteurResultats();
