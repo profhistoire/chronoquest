@@ -3226,8 +3226,8 @@
       const identitePourResultat = resultat => {
         const eleve = elevesParEmail.get(String(resultat.email || '').toLocaleLowerCase('fr'));
         return {
-          prenom: eleve?.prenom || prenomEleve(resultat),
-          nom: eleve?.nom || nomEleve(resultat)
+          prenom: prenomEleve(eleve) || prenomEleve(resultat),
+          nom: nomEleve(eleve) || nomEleve(resultat)
         };
       };
       const resultatsCorrespondants = resultats
