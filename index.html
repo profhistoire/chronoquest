@@ -4807,7 +4807,10 @@
         const indexClasse = entetes.findIndex(entete => ['classe', 'class'].includes(entete));
 
         if (indexEmail < 0 || indexNom < 0 || indexClasse < 0) {
-          alert('Colonnes manquantes : le fichier doit contenir les en-têtes email, nom et classe.');
+          const entetesLues = (lignes[0] || [])
+            .map(valeur => String(valeur).trim())
+            .filter(Boolean);
+          alert(`Colonnes obligatoires introuvables. La première ligne doit contenir « Nom de famille », « adresse mail » et « classe ». Pour afficher les prénoms, ajoute une colonne « Prénom ». En-têtes détectés : ${entetesLues.join(' | ') || 'aucun'}.`);
           return;
         }
 
