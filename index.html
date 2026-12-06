@@ -1391,6 +1391,24 @@
         <article class="paper">
           <h2>Importer la liste officielle des élèves</h2>
           <p style="color: var(--text-muted); margin-bottom: 15px;">Pour coller des lignes sans en-têtes, utilise cet ordre : <strong>Nom, Prénom, Classe, E-mail</strong>. Pour un fichier Excel/CSV, la première ligne doit contenir les en-têtes <strong>Nom de famille, Prénom, adresse mail, classe</strong> ; l’ordre des colonnes est libre. Garde une colonne « Prénom » distincte pour afficher les prénoms dans les résultats. L’e-mail est indispensable pour associer les comptes et les résultats.</p>
+          <p>Pour préparer ton fichier Excel, copie cette ligne et colle-la en cellule A1. Ajoute ensuite les élèves sous chaque en-tête.</p>
+          <div class="table-wrap">
+            <table>
+              <caption>En-têtes à utiliser dans le fichier Excel</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Nom de famille</th>
+                  <th scope="col">Prénom</th>
+                  <th scope="col">adresse mail</th>
+                  <th scope="col">classe</th>
+                </tr>
+              </thead>
+            </table>
+          </div>
+          <button class="quiet" type="button" onclick="copierEntetesModeleEleves()">Copier les en-têtes</button>
+          <textarea id="roster-header-copy-fallback" rows="1" readonly hidden
+            aria-label="En-têtes Excel à copier">Nom de famille&#9;Prénom&#9;adresse mail&#9;classe</textarea>
+          <p id="roster-header-copy-status" role="status" aria-live="polite"></p>
           <label for="roster-paste">Coller les élèves (Nom · Prénom · Classe · E-mail)</label>
           <textarea id="roster-paste" rows="8" placeholder="Dupont&#9;Alice&#9;1A&#9;alice.dupont@ecole.be"></textarea>
           <button class="primary" type="button" onclick="importerElevesColles()">Importer les élèves collés</button>
@@ -4702,6 +4720,27 @@
       if (entreGuillemets) throw new Error('Une cellule contient un guillemet non fermé.');
       cellules.push(cellule.trim());
       return cellules;
+    }
+
+    async function copierEntetesModeleEleves() {
+      const entetes = 'Nom de famille\tPrénom\tadresse mail\tclasse';
+      const statut = document.getElementById('roster-header-copy-status');
+      try {
+        if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+          throw new Error('La copie automatique n’est pas disponible dans ce navigateur.');
+        }
+        await navigator.clipboard.writeText(entetes);
+        statut.textContent = 'En-têtes copiés. Colle-les en cellule A1 de ton fichier Excel.';
+      } catch (error) {
+        const secours = document.getElementById('roster-header-copy-fallback');
+        secours.hidden = false;
+        secours.value = entetes;
+        secours.focus();
+        secours.select();
+        const detail = error instanceof Error ? error.message : String(error);
+        statut.textContent =
+          `Copie automatique impossible : ${detail}. Les en-têtes sont sélectionnés ; appuie sur Ctrl+C.`;
+      }
     }
 
     async function importerElevesColles() {
