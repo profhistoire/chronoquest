@@ -77,6 +77,18 @@ Deno.serve(async (request: Request) => {
     return jsonResponse(400, { success: false, error: "Le mot de passe doit contenir entre 12 et 128 caractères." });
   }
 
+  const { data: accesEleve, error: erreurAccesEleve } =
+    await enseignantClient.rpc("hub_teacher_can_access_student", {
+      requested_email: email,
+    });
+  if (erreurAccesEleve) {
+    console.error("Student access check failed.");
+    return jsonResponse(500, { success: false, error: "Vérification des droits sur cet élève impossible." });
+  }
+  if (accesEleve !== true) {
+    return jsonResponse(403, { success: false, error: "Cet élève n’est pas attribué à votre compte enseignant." });
+  }
+
   const { data: eleve, error: erreurListe } = await enseignantClient
     .from("student_roster")
     .select("email")

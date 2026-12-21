@@ -29,6 +29,9 @@ alter table public.student_responses enable row level security;
 revoke all on table public.student_responses from public, anon, authenticated;
 grant select, insert on table public.student_responses to authenticated;
 
+drop policy if exists "Teachers can read all responses" on public.student_responses;
+drop policy if exists "Teachers can read responses for permitted subjects" on public.student_responses;
+drop policy if exists "Teachers can submit responses" on public.student_responses;
 drop policy if exists "Allow anonymous response submissions" on public.student_responses;
 drop policy if exists "Allow authenticated response submissions" on public.student_responses;
 
@@ -232,11 +235,6 @@ create policy "Students can read their own answers"
   using (user_id = (select auth.uid()));
 
 drop policy if exists "Teachers can read all student answers" on public.student_answers;
-create policy "Teachers can read all student answers"
-  on public.student_answers
-  for select
-  to authenticated
-  using (public.is_hub_teacher());
 
 drop policy if exists "Students can save their own answers" on public.student_answers;
 create policy "Students can save their own answers"
@@ -262,7 +260,159 @@ create table if not exists public.student_roster (
 
 alter table public.student_roster enable row level security;
 revoke all on table public.student_roster from public, anon, authenticated;
-grant select, insert, update on table public.student_roster to authenticated;
+grant select on table public.student_roster to authenticated;
+drop policy if exists "Students and teachers can read authorized roster rows" on public.student_roster;
+drop policy if exists "Teachers can add roster rows" on public.student_roster;
+drop policy if exists "Teachers can update roster rows" on public.student_roster;
+
+create table if not exists public.hub_teacher_students (
+  teacher_email text not null references public.hub_teacher_access(email) on delete cascade,
+  student_email text not null references public.student_roster(email) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (teacher_email, student_email)
+);
+
+create index if not exists hub_teacher_students_student_email_idx
+  on public.hub_teacher_students (student_email);
+
+alter table public.hub_teacher_students enable row level security;
+revoke all on table public.hub_teacher_students from public, anon, authenticated;
+grant select, insert, update, delete on public.hub_teacher_students to authenticated;
+
+drop policy if exists "Teachers can read their own student assignments" on public.hub_teacher_students;
+create policy "Teachers can read their own student assignments"
+  on public.hub_teacher_students
+  for select
+  to authenticated
+  using (
+    lower(teacher_email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+    or public.is_hub_admin()
+  );
+
+drop policy if exists "Admins can manage student assignments" on public.hub_teacher_students;
+create policy "Admins can manage student assignments"
+  on public.hub_teacher_students
+  for all
+  to authenticated
+  using (public.is_hub_admin())
+  with check (public.is_hub_admin());
+
+create or replace function public.hub_teacher_can_access_student(requested_email text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select public.is_hub_admin() or exists (
+    select 1
+    from public.hub_teacher_students as assignments
+    where lower(assignments.teacher_email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+      and lower(assignments.student_email) = lower(coalesce(requested_email, ''))
+  );
+$$;
+
+create or replace function public.hub_teacher_can_access_student_user(requested_user_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select public.is_hub_admin() or exists (
+    select 1
+    from auth.users as users
+    join public.hub_teacher_students as assignments
+      on lower(assignments.student_email) = lower(users.email)
+    where users.id = requested_user_id
+      and lower(assignments.teacher_email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+  );
+$$;
+
+revoke all on function public.hub_teacher_can_access_student(text) from public, anon;
+revoke all on function public.hub_teacher_can_access_student_user(uuid) from public, anon;
+grant execute on function public.hub_teacher_can_access_student(text) to authenticated;
+grant execute on function public.hub_teacher_can_access_student_user(uuid) to authenticated;
+
+create or replace function public.register_hub_students(student_rows jsonb)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  current_teacher_email text := lower(coalesce(auth.jwt() ->> 'email', ''));
+  current_is_admin boolean := public.is_hub_admin();
+  student_row jsonb;
+  student_email text;
+  student_name text;
+  student_classroom text;
+begin
+  if not public.is_hub_teacher() then
+    raise exception 'Action réservée au compte enseignant autorisé.';
+  end if;
+  if jsonb_typeof(student_rows) <> 'array' or jsonb_array_length(student_rows) = 0 then
+    raise exception 'La liste des élèves doit être un tableau non vide.';
+  end if;
+
+  for student_row in select value from jsonb_array_elements(student_rows)
+  loop
+    student_email := lower(trim(coalesce(student_row ->> 'email', '')));
+    student_name := trim(coalesce(student_row ->> 'name', ''));
+    student_classroom := trim(coalesce(student_row ->> 'classroom', ''));
+
+    if student_email !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$'
+      or student_name = ''
+      or student_classroom = '' then
+      raise exception 'Chaque élève doit avoir un nom, une classe et une adresse e-mail valide.';
+    end if;
+
+    perform pg_catalog.pg_advisory_xact_lock(
+      pg_catalog.hashtextextended(student_email, 0)
+    );
+
+    if not current_is_admin
+      and exists (
+        select 1 from public.student_roster as roster
+        where roster.email = student_email
+      )
+      and not exists (
+        select 1
+        from public.hub_teacher_students as assignments
+        where assignments.teacher_email = current_teacher_email
+          and assignments.student_email = student_email
+      ) then
+      raise exception 'Cet élève est déjà enregistré ou doit être attribué par l’administratrice.';
+    end if;
+
+    insert into public.student_roster (email, name, classroom)
+    values (student_email, student_name, student_classroom)
+    on conflict (email) do update
+      set name = excluded.name,
+          classroom = excluded.classroom,
+          updated_at = now();
+
+    if not current_is_admin then
+      insert into public.hub_teacher_students (teacher_email, student_email)
+      values (current_teacher_email, student_email)
+      on conflict (teacher_email, student_email) do nothing;
+    end if;
+  end loop;
+end;
+$$;
+
+revoke all on function public.register_hub_students(jsonb) from public, anon;
+grant execute on function public.register_hub_students(jsonb) to authenticated;
+
+drop policy if exists "Teachers can read all student answers" on public.student_answers;
+create policy "Teachers can read assigned student answers"
+  on public.student_answers
+  for select
+  to authenticated
+  using (
+    public.is_hub_teacher()
+    and public.hub_teacher_can_access_student_user(user_id)
+  );
 
 drop policy if exists "Students and teachers can read authorized roster rows" on public.student_roster;
 create policy "Students and teachers can read authorized roster rows"
@@ -270,24 +420,9 @@ create policy "Students and teachers can read authorized roster rows"
   for select
   to authenticated
   using (
-    public.is_hub_teacher()
+    public.hub_teacher_can_access_student(email)
     or lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
   );
-
-drop policy if exists "Teachers can add roster rows" on public.student_roster;
-create policy "Teachers can add roster rows"
-  on public.student_roster
-  for insert
-  to authenticated
-  with check (public.is_hub_teacher());
-
-drop policy if exists "Teachers can update roster rows" on public.student_roster;
-create policy "Teachers can update roster rows"
-  on public.student_roster
-  for update
-  to authenticated
-  using (public.is_hub_teacher())
-  with check (public.is_hub_teacher());
 
 create or replace function public.get_hub_unavailable_game_ids()
 returns text[]
@@ -363,6 +498,7 @@ create policy "Teachers can read responses for permitted subjects"
   using (
     public.is_hub_teacher()
     and public.hub_teacher_can_access_subject(subject)
+    and public.hub_teacher_can_access_student(student_email)
   );
 
 drop policy if exists "Students can submit their own game responses" on public.student_responses;
@@ -389,6 +525,7 @@ create policy "Teachers can submit responses"
   with check (
     public.is_hub_teacher()
     and public.hub_teacher_can_access_subject(subject)
+    and public.hub_teacher_can_access_student(student_email)
   );
 
 update public.student_responses as responses
@@ -567,7 +704,8 @@ grant select, insert on table public.student_assessment_events to authenticated;
 grant usage, select on sequence public.student_assessment_events_id_seq to authenticated;
 
 drop policy if exists "Students and teachers can read assessment evidence" on public.student_assessment_events;
-create policy "Students and teachers can read assessment evidence"
+drop policy if exists "Students and teachers can read assigned assessment evidence" on public.student_assessment_events;
+create policy "Students and teachers can read assigned assessment evidence"
   on public.student_assessment_events
   for select
   to authenticated
@@ -576,6 +714,7 @@ create policy "Students and teachers can read assessment evidence"
     or (
       public.is_hub_teacher()
       and public.hub_teacher_can_access_subject(subject)
+      and public.hub_teacher_can_access_student(student_email)
     )
   );
 
@@ -589,6 +728,7 @@ create policy "Teachers can add assessment overrides"
     and created_by = (select auth.uid())
     and public.is_hub_teacher()
     and public.hub_teacher_can_access_subject(subject)
+    and public.hub_teacher_can_access_student(student_email)
   );
 
 create table if not exists public.hub_assessment_settings (

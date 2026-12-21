@@ -1944,6 +1944,7 @@
     let supabaseClient = null;
     let enseignantConnecte = false;
     let enseignantId = null;
+    let sessionRevision = 0;
     let droitsEnseignant = { isAdmin: false, subjects: [] };
     let ongletEnseignantActif = 'account';
     let idQueteEnModification = null;
@@ -2180,6 +2181,15 @@
     }
 
     async function actualiserSessionEnseignant(session) {
+      const revision = ++sessionRevision;
+      const sessionUserId = session?.user?.id || null;
+      if (enseignantId !== sessionUserId) {
+        resultats = [];
+        evaluationsDetaillees = [];
+        eleveConnecte = null;
+        document.getElementById('student-space').hidden = true;
+        afficherListeEleves([]);
+      }
       enseignantConnecte = false;
       enseignantId = null;
       droitsEnseignant = { isAdmin: false, subjects: [] };
@@ -2201,11 +2211,13 @@
 
       try {
         const { data, error } = await supabaseClient.rpc('is_hub_teacher');
+        if (revision !== sessionRevision) return;
         if (error) throw error;
         enseignantConnecte = data === true;
         if (enseignantConnecte) {
           const { data: profil, error: profilError } =
             await supabaseClient.rpc('get_hub_teacher_profile');
+          if (revision !== sessionRevision) return;
           if (profilError) throw profilError;
           if (!profil || !Array.isArray(profil.subjects)) {
             throw new Error('Le profil enseignant ne contient pas de matières autorisées.');
@@ -2243,11 +2255,13 @@
             chargerModeAgregationEvaluation(),
             chargerEvaluationsEnseignant()
           ]);
+          if (revision !== sessionRevision) return;
         } else {
           basculerOngletEnseignant('account');
           eleveConnecte = null;
           resultats = [];
           evaluationsDetaillees = [];
+          afficherListeEleves([]);
           document.getElementById('student-space').hidden = true;
           rendreTableauResultats();
           afficherEtatAuthentification(
@@ -2257,12 +2271,15 @@
           await chargerProfilEleve(session);
         }
       } catch (error) {
+        if (revision !== sessionRevision) return;
         enseignantConnecte = false;
         enseignantId = null;
         droitsEnseignant = { isAdmin: false, subjects: [] };
         basculerOngletEnseignant('account');
         eleveConnecte = null;
         resultats = [];
+        evaluationsDetaillees = [];
+        afficherListeEleves([]);
         document.getElementById('student-space').hidden = true;
         rendreTableauResultats();
         const detail = detailErreur(error);
@@ -2758,15 +2775,24 @@
 
     async function chargerListeElevesDistant() {
       if (!supabaseClient || !enseignantConnecte) return;
+      const revision = sessionRevision;
       const { data, error } = await supabaseClient.from('student_roster')
         .select('email,name,classroom')
         .order('email');
+      if (revision !== sessionRevision) return;
       if (error) {
         document.getElementById('teacher-auth-status').textContent =
           `Impossible de charger la liste des élèves : ${detailErreur(error)}`;
         return;
       }
       afficherListeEleves(data || []);
+    }
+
+    async function enregistrerElevesResponsables(eleves) {
+      const { error } = await supabaseClient.rpc('register_hub_students', {
+        student_rows: eleves
+      });
+      if (error) throw error;
     }
 
     function effacerMotDePasseTemporaire() {
@@ -2876,6 +2902,7 @@
     }
 
     async function chargerProfilEleve(session) {
+      const revision = sessionRevision;
       const statut = document.getElementById('student-auth-status');
       const email = session.user.email?.trim().toLocaleLowerCase('fr');
       if (!email) {
@@ -2888,6 +2915,7 @@
         .select('email,name,classroom')
         .eq('email', email)
         .maybeSingle();
+      if (revision !== sessionRevision) return;
       if (error) {
         eleveConnecte = null;
         statut.textContent = `Impossible de charger ton profil élève : ${detailErreur(error)}`;
@@ -2916,10 +2944,12 @@
 
     async function chargerResultatsEleve() {
       if (!supabaseClient || !eleveConnecte) return;
+      const revision = sessionRevision;
       const { data, error } = await supabaseClient.from('student_responses')
         .select('student_email,student_name,classroom,quest_id,quest_title,subject,score,max_score,score_percent,competencies,created_at')
         .eq('student_id', eleveConnecte.id)
         .order('created_at', { ascending: false });
+      if (revision !== sessionRevision) return;
       if (error) {
         document.getElementById('student-auth-status').textContent =
           `Impossible de charger ton bilan : ${detailErreur(error)}`;
@@ -2952,6 +2982,7 @@
 
     async function chargerResultatsEnseignant() {
       if (!supabaseClient || !enseignantConnecte) return;
+      const revision = sessionRevision;
       const toutesLesLignes = [];
       const taillePage = 1000;
       for (let debut = 0; ; debut += taillePage) {
@@ -2959,6 +2990,7 @@
           .select('student_email,student_name,classroom,quest_id,quest_title,subject,score,max_score,score_percent,competencies,created_at')
           .order('created_at', { ascending: false })
           .range(debut, debut + taillePage - 1);
+        if (revision !== sessionRevision) return;
         if (error) {
           document.getElementById('teacher-auth-status').textContent =
             `Impossible de charger les résultats : ${detailErreur(error)}`;
@@ -3018,10 +3050,12 @@
 
     async function chargerEvaluationsEleve() {
       if (!supabaseClient || !eleveConnecte) return;
+      const revision = sessionRevision;
       const { data, error } = await supabaseClient.from('student_assessment_events')
         .select('id,student_id,student_email,student_name,classroom,subject,topic,criterion,expectation_id,level,mission_title,score_percent,source,source_response_id,created_by,created_at')
         .eq('student_id', eleveConnecte.id)
         .order('created_at', { ascending: false });
+      if (revision !== sessionRevision) return;
       if (error) {
         document.getElementById('student-assessment-status').textContent =
           `Impossible de charger le suivi détaillé. Vérifie que le schéma d’évaluation est installé dans Supabase : ${detailErreur(error)}`;
@@ -3034,6 +3068,7 @@
 
     async function chargerEvaluationsEnseignant() {
       if (!supabaseClient || !enseignantConnecte) return;
+      const revision = sessionRevision;
       const toutesLesEvaluations = [];
       const taillePage = 1000;
       for (let debut = 0; ; debut += taillePage) {
@@ -3041,6 +3076,7 @@
           .select('id,student_id,student_email,student_name,classroom,subject,topic,criterion,expectation_id,level,mission_title,score_percent,source,source_response_id,created_by,created_at')
           .order('created_at', { ascending: false })
           .range(debut, debut + taillePage - 1);
+        if (revision !== sessionRevision) return;
         if (error) {
           document.getElementById('teacher-assessment-status').textContent =
             `Impossible de charger le carnet détaillé. Vérifie que le schéma d’évaluation est installé dans Supabase : ${detailErreur(error)}`;
@@ -3764,7 +3800,7 @@
       );
       if (!eleve) {
         document.getElementById('teacher-assessment-status').textContent =
-          'Cet élève n’est plus présent dans la liste partagée.';
+          'Cet élève n’est pas présent dans ta liste.';
         return;
       }
       selecteur.disabled = true;
@@ -4007,6 +4043,7 @@
       const corps = document.getElementById('teacher-history-body');
       const resume = document.getElementById('teacher-history-summary');
       const email = selecteur.value;
+      const revision = sessionRevision;
       corps.replaceChildren();
       if (!email) {
         resume.textContent = 'Choisis un élève pour afficher l’historique complet de ses missions.';
@@ -4026,6 +4063,7 @@
           .eq('student_email', email)
           .order('created_at', { ascending: false })
           .range(debut, debut + taillePage - 1);
+        if (revision !== sessionRevision) return;
         if (selecteur.value !== email) return;
         if (error) {
           resume.textContent = `Impossible de charger l’historique : ${detailErreur(error)}`;
@@ -5739,14 +5777,12 @@
       bouton.disabled = true;
       statut.textContent = `Enregistrement de ${eleves.length} élève(s)…`;
       try {
-        const { error } = await supabaseClient.from('student_roster')
-          .upsert(eleves, { onConflict: 'email' });
-        if (error) throw error;
+        await enregistrerElevesResponsables(eleves);
         await chargerListeElevesDistant();
         rafraichirQuetes();
         mettreAJourSelecteurResultats();
         viderTableauSaisieEleves();
-        statut.textContent = `${eleves.length} élève(s) enregistré(s) ou mis à jour. Les résultats existants sont conservés.`;
+        statut.textContent = `${eleves.length} élève(s) enregistré(s) ou mis à jour et rattaché(s) à ton compte. Les résultats existants sont conservés.`;
       } catch (error) {
         statut.textContent = `Enregistrement impossible : ${detailErreur(error)}`;
       } finally {
@@ -5822,12 +5858,10 @@
         }
         if (!eleves.length) throw new Error('Aucun élève à importer n’a été trouvé.');
 
-        const { error } = await supabaseClient.from('student_roster')
-          .upsert(eleves, { onConflict: 'email' });
-        if (error) throw error;
+        await enregistrerElevesResponsables(eleves);
         await chargerListeElevesDistant();
         document.getElementById('roster-paste').value = '';
-        alert(`${eleves.length} élève(s) importé(s) ou mis à jour dans la liste partagée de Supabase.`);
+        alert(`${eleves.length} élève(s) importé(s) ou mis à jour et rattaché(s) à ton compte.`);
       } catch (error) {
         alert(`Import impossible : ${detailErreur(error)}`);
       }
@@ -5907,21 +5941,19 @@
           return;
         }
 
-        const { error } = await supabaseClient.from('student_roster').upsert(
-          nouveauxEleves.map(eleve => ({
+        try {
+          await enregistrerElevesResponsables(nouveauxEleves.map(eleve => ({
             ...eleve,
             email: eleve.email.toLocaleLowerCase('fr')
-          })),
-          { onConflict: 'email' }
-        );
-        if (error) {
+          })));
+        } catch (error) {
           alert(`La liste n’a pas été enregistrée dans Supabase : ${detailErreur(error)}`);
           return;
         }
         await chargerListeElevesDistant();
         rafraichirQuetes();
         mettreAJourSelecteurResultats();
-        alert(`${nouveauxEleves.length} élève(s) importé(s) ou mis à jour dans la liste partagée de Supabase.`);
+        alert(`${nouveauxEleves.length} élève(s) importé(s) ou mis à jour et rattaché(s) à ton compte.`);
       } catch (error) {
         const detail = error instanceof Error ? ` ${error.message}` : '';
         alert(`Impossible de lire le fichier sélectionné.${detail}`);
