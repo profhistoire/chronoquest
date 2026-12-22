@@ -36,6 +36,14 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    [hidden] { display: none !important; }
+
+    body.dedicated-view > .masthead,
+    body.dedicated-view > footer,
+    body.dedicated-view > #test-navigation {
+      display: none !important;
+    }
+
     body {
       background:
         radial-gradient(circle at top, var(--subject-glow), transparent 28%),
@@ -954,6 +962,26 @@
     }
 
     .result-actions button { min-height: 46px; }
+    .result-export-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 14px 0;
+    }
+
+    .result-export-actions p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .result-export-actions button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+      transform: none;
+    }
+
     .result-entry-hint {
       max-width: 760px;
       margin: -4px 0 20px;
@@ -1262,6 +1290,147 @@
         animation-iteration-count: 1 !important;
       }
     }
+
+    .admin-subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 18px;
+    }
+
+    @media (max-width: 760px) {
+      .admin-subtabs {
+        flex-wrap: wrap;
+      }
+    }
+
+    .page-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+      gap: 16px;
+      width: 100%;
+      margin: 16px 0 24px;
+    }
+
+    .page-choice-grid button,
+    .page-choice-grid .tabs button {
+      display: flex;
+      width: 100%;
+      min-height: 132px;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 8px;
+      padding: 22px;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      background: var(--card-bg);
+      color: var(--text);
+      font-size: 1.15rem;
+      font-weight: 800;
+      text-align: left;
+      white-space: normal;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.16);
+    }
+
+    .page-choice-grid button:hover,
+    .page-choice-grid .tabs button:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .page-choice-grid button::after {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    .page-choice-grid button:focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 3px;
+    }
+
+    .page-choice-grid button span {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    .page-back {
+      margin: 0 0 16px;
+      font-weight: 800;
+    }
+
+    .page-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .teacher-session-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .teacher-session-toolbar p {
+      margin: 0;
+      color: var(--text-muted);
+    }
+
+    .page-view-title {
+      margin: 8px 0 16px;
+    }
+
+    #student-navigation.page-choice-grid,
+    #teacher-subject-tabs.page-choice-grid,
+    #teacher-period-tabs.page-choice-grid,
+    #teacher-admin-tabs.page-choice-grid {
+      margin-top: 16px;
+    }
+
+    #student-navigation {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    #student-navigation .report-tabs {
+      margin-left: 0;
+    }
+
+    #teacher-subject-tabs.page-choice-grid,
+    #teacher-period-tabs.page-choice-grid,
+    #teacher-admin-tabs.page-choice-grid {
+      margin-bottom: 0;
+    }
+
+    #teacher-admin-tabs.page-choice-grid button[hidden],
+    #teacher-subject-tabs.page-choice-grid button[hidden] {
+      display: none;
+    }
+
+    @media (max-width: 760px) {
+      .page-choice-grid {
+        gap: 12px;
+      }
+
+      .page-choice-grid button,
+      .page-choice-grid .tabs button {
+        min-height: 104px;
+        padding: 16px;
+      }
+
+      .period-tabs.page-choice-grid button {
+        min-height: 76px;
+        padding: 12px;
+      }
+    }
   </style>
 </head>
 <body data-student-subject="histoire">
@@ -1318,6 +1487,8 @@
 
     <!-- ESPACE ÉLÈVE -->
     <section id="student-space" data-subject="histoire" hidden>
+      <button id="student-view-back" class="quiet page-back" type="button"
+        onclick="retourNavigationEleve()" hidden>← Retour</button>
       <div class="paper" style="display:flex; justify-content:space-between; align-items:center;">
         <div>
           <span class="eyebrow">TON QUARTIER GÉNÉRAL</span>
@@ -1331,21 +1502,21 @@
         </div>
       </div>
 
-      <div class="student-navigation">
-        <nav id="student-subject-tabs" class="tabs subject-tabs" role="tablist" aria-label="Matières">
+      <div id="student-navigation" class="student-navigation">
+        <nav id="student-subject-tabs" class="tabs subject-tabs page-choice-grid" role="tablist" aria-label="Matières">
           <button id="tab-histoire" class="selected" type="button" role="tab" aria-selected="true" aria-controls="hub" onclick="basculerOngletEleve('histoire')">Histoire</button>
           <button id="tab-geographie" type="button" role="tab" aria-selected="false" aria-controls="hub" tabindex="-1" onclick="basculerOngletEleve('geographie')">Géographie</button>
           <button id="tab-sciences-economiques" type="button" role="tab" aria-selected="false" aria-controls="hub" tabindex="-1" onclick="basculerOngletEleve('sciences_economiques')">Sciences économiques et sociales</button>
         </nav>
-        <nav class="tabs report-tabs" role="tablist" aria-label="Bilan élève">
+        <nav class="tabs report-tabs page-choice-grid" role="tablist" aria-label="Bilan élève">
           <button id="tab-report" type="button" role="tab" aria-selected="false"
             aria-controls="report" tabindex="-1" onclick="basculerOngletEleve('report')">Mon Bilan</button>
         </nav>
       </div>
       <nav id="student-period-tabs" class="tabs period-tabs" role="tablist"
-        aria-label="Moments clés, thèmes et sujets"></nav>
+        aria-label="Moments clés, thèmes et sujets" hidden></nav>
 
-      <div id="hub" role="tabpanel" aria-labelledby="tab-histoire" tabindex="0">
+      <div id="hub" role="tabpanel" aria-labelledby="tab-histoire" tabindex="0" hidden>
         <p id="game-catalog-status" class="results-empty" role="status" aria-live="polite" hidden></p>
         <div class="quest-grid" id="student-quest-list" aria-live="polite">
           <!-- Les quêtes s'afficheront ici -->
@@ -1385,24 +1556,42 @@
 
     <!-- ESPACE ENSEIGNANT -->
     <section id="teacher-space" hidden>
-      <div class="paper" style="display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;">
+      <div id="teacher-space-heading" class="paper" style="display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;">
         <div>
           <span class="eyebrow">DANS LES COULISSES DE L’AVENTURE</span>
           <h1 tabindex="-1">Le QG enseignant</h1>
           <p style="color: var(--text-muted);">Gérez vos quêtes et leurs images. Les missions sont sauvegardées dans Supabase et conservées sur cet appareil comme copie de secours.</p>
         </div>
-        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-          <button id="teacher-add-quest" class="primary" type="button" onclick="ouvrirCreationMission()" hidden>+ Ajouter une mission</button>
+      </div>
+
+      <section id="teacher-home-menu" aria-labelledby="teacher-home-title" hidden>
+        <h1 id="teacher-home-title" class="page-view-title" tabindex="-1">Espace enseignant</h1>
+        <div class="page-choice-grid" aria-label="Sections de l’espace enseignant">
+          <button class="primary" type="button" onclick="basculerOngletEnseignant('manage')">
+            Missions<span>Créer et organiser les jeux</span>
+          </button>
+          <button class="primary" type="button" onclick="basculerOngletEnseignant('preview')">
+            Vue élève<span>Explorer l’espace des élèves</span>
+          </button>
+          <button class="primary" type="button" onclick="basculerOngletEnseignant('admin')">
+            Administration<span>Gérer les accès et les listes</span>
+          </button>
         </div>
-        <p id="supabase-storage-status" role="status" aria-live="polite" style="flex-basis:100%; color: var(--text-muted); margin-top: 10px;"></p>
+      </section>
+
+      <div id="teacher-page-toolbar" class="page-toolbar" hidden>
+        <button id="teacher-page-back" class="quiet page-back" type="button"
+          onclick="retourNavigationEnseignant()" hidden>← Retour</button>
+        <div id="teacher-session" class="teacher-session-toolbar" hidden>
+          <p id="teacher-session-email"></p>
+          <button class="quiet" type="button" onclick="deconnecterEnseignant()">Se déconnecter</button>
+        </div>
       </div>
 
       <nav class="tabs" role="tablist" aria-label="Espace enseignant" hidden>
         <button id="t-tab-account" class="selected" type="button" role="tab" aria-selected="true" aria-controls="teacher-account" onclick="basculerOngletEnseignant('account')">Compte enseignant</button>
         <button id="t-tab-manage" type="button" role="tab" aria-selected="false" aria-controls="manage" tabindex="-1" onclick="basculerOngletEnseignant('manage')">Missions</button>
         <button id="t-tab-preview" type="button" role="tab" aria-selected="false" aria-controls="student-space" tabindex="-1" onclick="basculerOngletEnseignant('preview')">Vue Élève</button>
-        <button id="t-tab-roster" type="button" role="tab" aria-selected="false" aria-controls="roster" tabindex="-1" onclick="basculerOngletEnseignant('roster')">Liste des Élèves (Excel)</button>
-        <button id="t-tab-passwords" type="button" role="tab" aria-selected="false" aria-controls="passwords" tabindex="-1" onclick="basculerOngletEnseignant('passwords')">Réinitialisation des mots de passe</button>
         <button id="t-tab-tracking" type="button" role="tab" aria-selected="false" aria-controls="tracking" tabindex="-1" onclick="basculerOngletEnseignant('tracking')">Résultats</button>
         <button id="t-tab-admin" type="button" role="tab" aria-selected="false" aria-controls="teacher-admin" tabindex="-1" onclick="basculerOngletEnseignant('admin')" hidden>Administration</button>
       </nav>
@@ -1422,20 +1611,35 @@
             <button class="primary" type="submit">Se connecter</button>
             <button class="quiet" type="button" onclick="envoyerLienReinitialisationEnseignant()">Demander un lien de réinitialisation par e-mail</button>
           </form>
-          <div id="teacher-session" hidden>
-            <p id="teacher-session-email"></p>
-            <button class="quiet" type="button" onclick="deconnecterEnseignant()">Se déconnecter</button>
-          </div>
           <p id="teacher-auth-status" class="quest-auth-status" role="status" aria-live="polite">Connexion Supabase en cours…</p>
         </article>
       </div>
 
       <!-- ONGLET GESTION DU CODE DES JEUX -->
       <div id="manage" role="tabpanel" aria-labelledby="t-tab-manage" tabindex="0" hidden>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+        <p id="supabase-storage-status" role="status" aria-live="polite"
+          style="color: var(--text-muted); margin: 0 0 14px;"></p>
+        <section id="teacher-manage-menu" aria-labelledby="teacher-manage-title" hidden>
+          <h2 id="teacher-manage-title" class="page-view-title" tabindex="-1">Missions</h2>
+          <div class="page-choice-grid" aria-label="Options des missions">
+            <button class="primary" type="button" onclick="ouvrirVueMissionsEnseignant('create')">
+              Créer une mission<span>Ajouter un jeu à une matière</span>
+            </button>
+            <button class="primary" type="button" onclick="ouvrirVueMissionsEnseignant('subjects')">
+              Missions gérées<span>Choisir une matière puis un moment clé</span>
+            </button>
+            <button class="primary" type="button" onclick="basculerOngletEnseignant('tracking')">
+              Résultats<span>Consulter et analyser les résultats</span>
+            </button>
+          </div>
+        </section>
+
+        <div id="teacher-manage-workspace" hidden>
           
           <!-- Formulaire de création -->
-          <article class="paper">
+          <article id="teacher-manage-create-panel" class="paper" hidden>
+            <button id="teacher-add-quest" class="primary" type="button"
+              onclick="ouvrirCreationMission()" hidden>+ Ajouter une mission</button>
             <h2>Ajouter une quête (Code jeu)</h2>
             <form id="quest-form" onsubmit="ajouterQuete(event)">
               <input id="q-id" type="hidden">
@@ -1520,10 +1724,10 @@
           </article>
 
           <!-- Liste des jeux actifs avec option de suppression -->
-          <article class="paper">
-            <h2>Missions gérées (<span id="quest-count" aria-live="polite">0</span>)</h2>
-            <p class="results-empty">Choisis une matière puis une période. Pour un jeu intégré, tu peux modifier ici son classement sans changer son code.</p>
-            <nav id="teacher-subject-tabs" class="tabs subject-tabs" role="tablist"
+          <section id="teacher-manage-list-panel" hidden>
+            <div id="teacher-manage-subject-choice" hidden>
+              <h2 class="page-view-title">Choisir une matière</h2>
+              <nav id="teacher-subject-tabs" class="tabs subject-tabs page-choice-grid" role="tablist"
               aria-label="Matières des missions">
               <button id="teacher-subject-histoire" class="selected" type="button" role="tab"
                 aria-selected="true" aria-controls="teacher-quests-list"
@@ -1534,75 +1738,55 @@
               <button id="teacher-subject-sciences_economiques" type="button" role="tab"
                 aria-selected="false" aria-controls="teacher-quests-list" tabindex="-1"
                 onclick="basculerMatiereGestion('sciences_economiques')">Sciences économiques et sociales</button>
-            </nav>
-            <nav id="teacher-period-tabs" class="tabs period-tabs" role="tablist"
-              aria-label="Périodes et thèmes des missions"></nav>
-            <div id="teacher-quests-list" aria-live="polite">
-              <!-- Liste générée dynamiquement -->
+              </nav>
             </div>
-          </article>
+
+            <div id="teacher-manage-period-choice" hidden>
+              <h2 class="page-view-title">Choisir un moment clé ou un thème</h2>
+              <nav id="teacher-period-tabs" class="tabs period-tabs page-choice-grid" role="tablist"
+                aria-label="Périodes et thèmes des missions"></nav>
+            </div>
+
+            <article id="teacher-manage-quests-panel" class="paper" hidden>
+              <h2>Missions gérées (<span id="quest-count" aria-live="polite">0</span>)</h2>
+              <p class="results-empty">Pour un jeu intégré, tu peux modifier ici son classement sans changer son code.</p>
+              <div id="teacher-quests-list" aria-live="polite">
+                <!-- Liste générée dynamiquement -->
+              </div>
+            </article>
+          </section>
         </div>
       </div>
 
-      <!-- ONGLET IMPORTATION EXCEL -->
-      <div id="roster" role="tabpanel" aria-labelledby="t-tab-roster" tabindex="0" hidden>
-        <article class="paper">
-          <h2>Ajouter des élèves depuis Excel</h2>
-          <p style="color: var(--text-muted); margin-bottom: 15px;">Copie les cellules d’Excel, puis clique dans la première cellule du tableau et colle avec Ctrl+V. Les colonnes sont fixes : Nom de famille, Prénom, adresse mail, classe. L’adresse e-mail est indispensable pour associer les comptes et les résultats. Les lignes importées mettent à jour l’élève ayant la même adresse e-mail, sans effacer ses résultats.</p>
-          <div class="table-wrap">
-            <table id="roster-entry-table" class="roster-entry-table" onpaste="traiterCollageTableauEleves(event)">
-              <caption>Tableau de saisie des élèves à importer</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Nom de famille</th>
-                  <th scope="col">Prénom</th>
-                  <th scope="col">adresse mail</th>
-                  <th scope="col">classe</th>
-                </tr>
-              </thead>
-              <tbody id="roster-entry-body"></tbody>
-            </table>
-          </div>
-          <div class="roster-entry-actions">
-            <button class="quiet" type="button" onclick="ajouterLigneSaisieEleves()">Ajouter une ligne</button>
-            <button class="quiet" type="button" onclick="viderTableauSaisieEleves()">Vider le tableau</button>
-            <button class="primary" type="button" onclick="enregistrerElevesTable()">Enregistrer les élèves</button>
-            <button class="quiet" type="button" onclick="copierEntetesModeleEleves()">Copier les en-têtes</button>
-          </div>
-          <p id="roster-entry-status" class="roster-entry-status" role="status" aria-live="polite"></p>
-          <textarea id="roster-header-copy-fallback" rows="1" readonly hidden
-            aria-label="En-têtes Excel à copier">Nom de famille&#9;Prénom&#9;adresse mail&#9;classe</textarea>
-          <p id="roster-header-copy-status" role="status" aria-live="polite"></p>
-          <details>
-            <summary>Autres options : coller un tableau texte ou importer un fichier</summary>
-            <label for="roster-paste">Coller des lignes (Nom · Prénom · Classe · E-mail, ou avec en-têtes)</label>
-            <textarea id="roster-paste" rows="6" placeholder="Dupont&#9;Alice&#9;1A&#9;alice.dupont@ecole.be"></textarea>
-            <button class="quiet" type="button" onclick="importerElevesColles()">Importer les lignes collées</button>
-            <label for="excel-file">Fichier Excel ou CSV</label>
-            <input type="file" id="excel-file" accept=".xlsx, .xls, .csv">
-            <button class="quiet" type="button" onclick="chargerFichierExcel()">Vérifier et importer le fichier</button>
-          </details>
-
-          <div class="table-wrap" style="margin-top:20px;">
-            <h3>Élèves enregistrés</h3>
-            <table id="roster-table">
-              <caption class="visually-hidden">Liste des élèves enregistrés</caption>
-              <thead>
-                <tr>
-                  <th scope="col">E-mail</th>
-                  <th scope="col">Prénom</th>
-                  <th scope="col">Nom</th>
-                  <th scope="col">Classe</th>
-                </tr>
-              </thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </article>
-      </div>
-
       <div id="teacher-admin" role="tabpanel" aria-labelledby="t-tab-admin" tabindex="0" hidden>
-        <div class="admin-layout">
+        <h2 id="teacher-admin-menu-title" class="page-view-title" tabindex="-1">Administration</h2>
+        <nav id="teacher-admin-tabs" class="tabs admin-subtabs page-choice-grid" role="tablist"
+          aria-label="Onglets d’administration">
+          <button id="t-admin-tab-overview" class="selected" type="button" role="tab"
+            aria-selected="true" aria-controls="teacher-admin-overview"
+            onclick="basculerSousOngletAdministration('overview')">Accès professeurs</button>
+          <button id="t-tab-passwords" type="button" role="tab" aria-selected="false"
+            aria-controls="passwords" tabindex="-1"
+            onclick="basculerOngletEnseignant('passwords')">Réinitialisation de mot de passe</button>
+          <button id="t-admin-tab-colleagues" type="button" role="tab" aria-selected="false"
+            aria-controls="teacher-admin-colleagues" tabindex="-1" hidden
+            onclick="basculerSousOngletAdministration('colleagues')">Ajout nouveaux collègues</button>
+          <button id="t-tab-roster" type="button" role="tab" aria-selected="false"
+            aria-controls="roster" tabindex="-1"
+            onclick="basculerOngletEnseignant('roster')">Insertion des listes d’élèves</button>
+        </nav>
+
+        <div id="teacher-admin-overview" role="tabpanel"
+          aria-labelledby="t-admin-tab-overview" tabindex="0" hidden>
+          <article class="paper">
+            <h2>Accès collègues existants</h2>
+            <p>Consulte ici les comptes et leurs matières autorisées.</p>
+            <div id="teacher-colleague-list" aria-live="polite"></div>
+          </article>
+        </div>
+
+        <div id="teacher-admin-colleagues" role="tabpanel"
+          aria-labelledby="t-admin-tab-colleagues" tabindex="0" hidden>
           <article class="paper">
             <h2>Créer un accès collègue</h2>
             <p>Les collègues se connectent avec leur adresse e-mail et le mot de passe initial. La création passe par une fonction Supabase sécurisée ; aucune clé d’administration n’est exposée dans le navigateur.</p>
@@ -1618,45 +1802,118 @@
             </form>
             <p id="teacher-admin-status" role="status" aria-live="polite"></p>
           </article>
+        </div>
+
+        <!-- ONGLET RÉINITIALISATION DES MOTS DE PASSE -->
+        <div id="passwords" role="tabpanel" aria-labelledby="t-tab-passwords" tabindex="0" hidden>
           <article class="paper">
-            <h2>Accès collègues existants</h2>
-            <p>Consulte ici les comptes et leurs matières autorisées.</p>
-            <div id="teacher-colleague-list" aria-live="polite"></div>
+            <h2>Réinitialiser le mot de passe d’un élève</h2>
+            <p>Choisis un élève et génère un mot de passe provisoire individuel. Transmets-le par un canal privé et demande à l’élève de le remplacer; le lien « Mot de passe oublié ? » nécessite une configuration SMTP.</p>
+            <form id="teacher-reset-student-password-form" class="quest-auth-form" onsubmit="reinitialiserMotDePasseEleve(event)">
+              <div>
+                <label for="reset-student-email">Élève</label>
+                <select id="reset-student-email" onchange="effacerMotDePasseTemporaire()" required></select>
+              </div>
+              <div>
+                <label for="reset-student-password">Nouveau mot de passe temporaire</label>
+                <input id="reset-student-password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required aria-describedby="reset-password-hint">
+                <div class="quest-auth-actions">
+                  <button class="quiet" type="button" onclick="genererMotDePasseTemporaire()">Générer un mot de passe</button>
+                  <button id="reset-password-visibility" class="quiet" type="button" onclick="basculerVisibiliteMotDePasseTemporaire()">Afficher</button>
+                </div>
+                <small id="reset-password-hint">Au moins 12 caractères. Ne le réutilise pas pour un autre service.</small>
+              </div>
+              <div>
+                <label for="reset-student-password-confirm">Confirmer le mot de passe</label>
+                <input id="reset-student-password-confirm" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+              </div>
+              <button class="primary" type="submit">Réinitialiser le mot de passe</button>
+              <p id="teacher-reset-password-status" class="quest-auth-status" role="status" aria-live="polite"></p>
+            </form>
+          </article>
+        </div>
+
+        <!-- ONGLET IMPORTATION EXCEL -->
+        <div id="roster" role="tabpanel" aria-labelledby="t-tab-roster" tabindex="0" hidden>
+          <article class="paper">
+            <h2>Ajouter des élèves depuis Excel</h2>
+            <p style="color: var(--text-muted); margin-bottom: 15px;">Copie les cellules d’Excel, puis clique dans la première cellule du tableau et colle avec Ctrl+V. Les colonnes sont fixes : Nom de famille, Prénom, adresse mail, classe. L’adresse e-mail est indispensable pour associer les comptes et les résultats. Les lignes importées mettent à jour l’élève ayant la même adresse e-mail, sans effacer ses résultats.</p>
+            <div class="table-wrap">
+              <table id="roster-entry-table" class="roster-entry-table" onpaste="traiterCollageTableauEleves(event)">
+                <caption>Tableau de saisie des élèves à importer</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Nom de famille</th>
+                    <th scope="col">Prénom</th>
+                    <th scope="col">adresse mail</th>
+                    <th scope="col">classe</th>
+                  </tr>
+                </thead>
+                <tbody id="roster-entry-body"></tbody>
+              </table>
+            </div>
+            <div class="roster-entry-actions">
+              <button class="quiet" type="button" onclick="ajouterLigneSaisieEleves()">Ajouter une ligne</button>
+              <button class="quiet" type="button" onclick="viderTableauSaisieEleves()">Vider le tableau</button>
+              <button class="primary" type="button" onclick="enregistrerElevesTable()">Enregistrer les élèves</button>
+              <button class="quiet" type="button" onclick="copierEntetesModeleEleves()">Copier les en-têtes</button>
+            </div>
+            <p id="roster-entry-status" class="roster-entry-status" role="status" aria-live="polite"></p>
+            <textarea id="roster-header-copy-fallback" rows="1" readonly hidden
+              aria-label="En-têtes Excel à copier">Nom de famille&#9;Prénom&#9;adresse mail&#9;classe</textarea>
+            <p id="roster-header-copy-status" role="status" aria-live="polite"></p>
+            <details>
+              <summary>Autres options : coller un tableau texte ou importer un fichier</summary>
+              <label for="roster-paste">Coller des lignes (Nom · Prénom · Classe · E-mail, ou avec en-têtes)</label>
+              <textarea id="roster-paste" rows="6" placeholder="Dupont&#9;Alice&#9;1A&#9;alice.dupont@ecole.be"></textarea>
+              <button class="quiet" type="button" onclick="importerElevesColles()">Importer les lignes collées</button>
+              <label for="excel-file">Fichier Excel ou CSV</label>
+              <input type="file" id="excel-file" accept=".xlsx, .xls, .csv">
+              <button class="quiet" type="button" onclick="chargerFichierExcel()">Vérifier et importer le fichier</button>
+            </details>
+
+            <div class="table-wrap" style="margin-top:20px;">
+              <h3>Élèves enregistrés</h3>
+              <table id="roster-table">
+                <caption class="visually-hidden">Liste des élèves enregistrés</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">E-mail</th>
+                    <th scope="col">Prénom</th>
+                    <th scope="col">Nom</th>
+                    <th scope="col">Classe</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
           </article>
         </div>
       </div>
 
-      <!-- ONGLET RÉINITIALISATION DES MOTS DE PASSE -->
-      <div id="passwords" role="tabpanel" aria-labelledby="t-tab-passwords" tabindex="0" hidden>
-        <article class="paper">
-          <h2>Réinitialiser le mot de passe d’un élève</h2>
-          <p>Choisis un élève et génère un mot de passe provisoire individuel. Transmets-le par un canal privé et demande à l’élève de le remplacer; le lien « Mot de passe oublié ? » nécessite une configuration SMTP.</p>
-          <form id="teacher-reset-student-password-form" class="quest-auth-form" onsubmit="reinitialiserMotDePasseEleve(event)">
-            <div>
-              <label for="reset-student-email">Élève</label>
-              <select id="reset-student-email" onchange="effacerMotDePasseTemporaire()" required></select>
-            </div>
-            <div>
-              <label for="reset-student-password">Nouveau mot de passe temporaire</label>
-              <input id="reset-student-password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required aria-describedby="reset-password-hint">
-              <div class="quest-auth-actions">
-                <button class="quiet" type="button" onclick="genererMotDePasseTemporaire()">Générer un mot de passe</button>
-                <button id="reset-password-visibility" class="quiet" type="button" onclick="basculerVisibiliteMotDePasseTemporaire()">Afficher</button>
-              </div>
-              <small id="reset-password-hint">Au moins 12 caractères. Ne le réutilise pas pour un autre service.</small>
-            </div>
-            <div>
-              <label for="reset-student-password-confirm">Confirmer le mot de passe</label>
-              <input id="reset-student-password-confirm" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
-            </div>
-            <button class="primary" type="submit">Réinitialiser le mot de passe</button>
-            <p id="teacher-reset-password-status" class="quest-auth-status" role="status" aria-live="polite"></p>
-          </form>
-        </article>
-      </div>
-
       <!-- ONGLET RÉSULTATS -->
       <div id="tracking" role="tabpanel" aria-labelledby="t-tab-tracking" tabindex="0" hidden>
+        <section id="teacher-tracking-menu" aria-labelledby="teacher-tracking-title" hidden>
+          <h2 id="teacher-tracking-title" class="page-view-title" tabindex="-1">Résultats et évaluations</h2>
+          <div class="page-choice-grid" aria-label="Options de résultats">
+            <button class="primary" type="button" onclick="ouvrirVueSuiviEnseignant('entry')">
+              Enregistrer un résultat<span>Saisir une note et ses compétences</span>
+            </button>
+            <nav class="tabs page-choice-grid" role="tablist" aria-label="Vues des résultats">
+              <button id="teacher-results-mission-tab" class="selected" type="button" role="tab"
+                aria-selected="true" aria-controls="teacher-results-by-mission"
+                onclick="basculerVueResultatsEnseignant('mission')">Par mission et classe</button>
+              <button id="teacher-results-student-tab" type="button" role="tab"
+                aria-selected="false" aria-controls="teacher-results-by-student"
+                onclick="basculerVueResultatsEnseignant('student')">Par élève</button>
+            </nav>
+            <button class="primary" type="button" onclick="ouvrirVueSuiviEnseignant('assessment')">
+              Carnet d’évaluation<span>Consulter les attendus par élève</span>
+            </button>
+          </div>
+        </section>
+
+        <section id="teacher-result-entry-panel" hidden>
         <article class="paper">
           <h2>Enregistrer un résultat</h2>
           <p id="result-entry-hint" class="result-entry-hint">Complète les informations dans l’ordre. Le score est obligatoire ; les compétences C1 à C4 sont facultatives et se saisissent en pourcentage. Une nouvelle saisie remplace le résultat précédent de cet élève pour cette mission.</p>
@@ -1713,17 +1970,12 @@
               <button class="primary" type="submit">Enregistrer le résultat</button>
             </div>
           </form>
+        </article>
+        </section>
 
+        <section id="teacher-results-panel" hidden>
+        <article class="paper">
           <h2>Résultats de la classe</h2>
-          <nav class="tabs" role="tablist" aria-label="Vues des résultats">
-            <button id="teacher-results-mission-tab" class="selected" type="button" role="tab"
-              aria-selected="true" aria-controls="teacher-results-by-mission"
-              onclick="basculerVueResultatsEnseignant('mission')">Par mission et classe</button>
-            <button id="teacher-results-student-tab" type="button" role="tab"
-              aria-selected="false" aria-controls="teacher-results-by-student"
-              onclick="basculerVueResultatsEnseignant('student')">Par élève</button>
-          </nav>
-
           <section id="teacher-results-by-mission" role="tabpanel"
             aria-labelledby="teacher-results-mission-tab" tabindex="0">
             <p>Cette vue affiche le dernier résultat enregistré de chaque élève pour la mission choisie.</p>
@@ -1762,6 +2014,14 @@
               </div>
             </div>
             <p id="teacher-results-summary" class="results-empty" role="status" aria-live="polite"></p>
+            <div class="result-export-actions">
+              <button id="teacher-export-pdf" class="primary" type="button"
+                onclick="telechargerPdfResultatsClasseMission()" disabled
+                aria-describedby="teacher-export-pdf-status">Télécharger le PDF de cette classe et de cette mission</button>
+              <p id="teacher-export-pdf-status" role="status" aria-live="polite">
+                Choisis une classe et une mission précises pour activer le téléchargement.
+              </p>
+            </div>
             <div class="table-wrap">
               <table class="result-table teacher-result-table">
                 <caption class="visually-hidden">Derniers résultats par élève, filtrables par mission et classe, avec le détail des compétences</caption>
@@ -1817,7 +2077,11 @@
               </table>
             </div>
           </section>
-          <section id="teacher-assessment-book" aria-labelledby="teacher-assessment-title">
+        </article>
+        </section>
+
+          <section id="teacher-assessment-book" class="paper"
+            aria-labelledby="teacher-assessment-title" hidden>
             <h3 id="teacher-assessment-title">Carnet d’évaluation par attendus</h3>
             <p>La synthèse affiche la moyenne des résultats disponibles pour chaque critère et micro-attendu, séparément. Ouvre un élève pour consulter la grille et le détail de chaque jeu. Les corrections manuelles sont historisées et priment sur la moyenne.</p>
             <div class="result-fields assessment-controls">
@@ -1859,7 +2123,6 @@
             <p id="teacher-assessment-status" class="results-empty" role="status" aria-live="polite"></p>
             <div id="teacher-assessment-content"></div>
           </section>
-        </article>
       </div>
     </section>
   </main>
@@ -2009,9 +2272,12 @@
     let sessionRevision = 0;
     let droitsEnseignant = { isAdmin: false, subjects: [] };
     let ongletEnseignantActif = 'account';
+    let sousOngletAdministrationActif = 'overview';
+    let vueEnseignantActive = 'account';
     let idQueteEnModification = null;
     let ongletEleveActif = MATIERE_PAR_DEFAUT;
     let sousOngletEleveActif = 'Moment clé 1';
+    let vueEleveActive = 'subjects';
     let matiereGestionActive = MATIERE_PAR_DEFAUT;
     let sousOngletGestionActif = 'Moment clé 1';
     let supabaseConfigurationErreur = 'Supabase n’est pas configuré. Consulte le fichier SUPABASE.md.';
@@ -2230,11 +2496,15 @@
       ongletsEnseignant.hidden = !estConnecte;
       formulaire.hidden = estConnecte;
       sessionElement.hidden = !estConnecte;
+      document.getElementById('teacher-space-heading').hidden = estConnecte;
+      document.getElementById('teacher-home-menu').hidden = !estConnecte;
+      document.getElementById('teacher-page-toolbar').hidden = !estConnecte;
       document.getElementById('teacher-session-email').textContent = estConnecte
         ? `Connecté en tant que ${session?.user?.email || 'enseignant autorisé'}.`
         : '';
       document.getElementById('quest-form-fields').disabled = !estConnecte;
-      document.getElementById('t-tab-admin').hidden = !estConnecte || !droitsEnseignant.isAdmin;
+      document.getElementById('t-tab-admin').hidden = !estConnecte;
+      actualiserOngletsAdministration();
       document.getElementById('teacher-auth-status').textContent = message ||
         (estConnecte
           ? 'Compte enseignant vérifié. Les missions et leurs images sont synchronisées.'
@@ -2306,7 +2576,7 @@
           document.getElementById('student-space').hidden = true;
           afficherEtatAuthentification(session);
           activerVueTest('teacher-space');
-          basculerOngletEnseignant('manage');
+          basculerOngletEnseignant('home');
           await Promise.all([
             chargerQuetesDistant(),
             chargerListeElevesDistant(),
@@ -4159,6 +4429,7 @@
       ongletEleve.setAttribute('aria-selected', String(!missionActive));
       document.getElementById('teacher-results-by-mission').hidden = !missionActive;
       document.getElementById('teacher-results-by-student').hidden = missionActive;
+      ouvrirVueSuiviEnseignant(missionActive ? 'mission' : 'student');
     }
 
     async function chargerHistoriqueEleveEnseignant() {
@@ -4226,6 +4497,19 @@
       resume.textContent = historique.length
         ? `${historique.length} résultat(s) dans l’historique complet de cet élève.`
         : 'Aucun résultat enregistré pour cet élève.';
+    }
+
+    function actualiserEtatExportPdf() {
+      const classe = document.getElementById('teacher-class-filter').value;
+      const mission = document.getElementById('teacher-quest-filter').value;
+      const bouton = document.getElementById('teacher-export-pdf');
+      const statut = document.getElementById('teacher-export-pdf-status');
+      const choixValides = classe !== '*' && classe !== '' &&
+        mission !== '*' && mission !== '';
+      bouton.disabled = !choixValides;
+      statut.textContent = choixValides
+        ? 'Le PDF inclura tous les élèves concernés, leurs scores et les critères C1 à C4, avec les moyennes disponibles.'
+        : 'Choisis une classe et une mission précises pour activer le téléchargement.';
     }
 
     function rendreTableauEnseignant() {
@@ -4362,6 +4646,225 @@
         : resultatsVisibles.length
           ? `${resultatsVisibles.length} élève(s) pour ${missionTexte}, ${matiereTexte}${periodeTexte} et ${classeTexte}; ${evaluations} résultat(s) enregistré(s). « — » signifie qu’aucun résultat n’est encore disponible.`
           : `Aucun élève trouvé pour ${missionTexte}, ${matiereTexte}${periodeTexte} et ${classeTexte}. Importe la liste des élèves dans l’onglet correspondant.`;
+      actualiserEtatExportPdf();
+    }
+
+    function telechargerPdfResultatsClasseMission() {
+      const statut = document.getElementById('teacher-export-pdf-status');
+      try {
+        const classe = document.getElementById('teacher-class-filter').value;
+        const missionId = document.getElementById('teacher-quest-filter').value;
+        if (!classe || classe === '*' || !missionId || missionId === '*') {
+          statut.textContent = 'Sélectionne une classe et une mission précises avant de télécharger le PDF.';
+          return;
+        }
+
+        const filtres = {
+          matiere: document.getElementById('teacher-subject-filter').value,
+          periode: document.getElementById('teacher-period-filter').value,
+          recherche: document.getElementById('teacher-student-search').value
+        };
+        let lignes;
+        try {
+          document.getElementById('teacher-subject-filter').value = '*';
+          document.getElementById('teacher-period-filter').value = '*';
+          document.getElementById('teacher-student-search').value = '';
+          rendreTableauEnseignant();
+          lignes = Array.from(document.querySelectorAll('#teacher-results-body tr'));
+        } finally {
+          document.getElementById('teacher-subject-filter').value = filtres.matiere;
+          document.getElementById('teacher-period-filter').value = filtres.periode;
+          document.getElementById('teacher-student-search').value = filtres.recherche;
+          rendreTableauEnseignant();
+        }
+
+        const mission = meQuetes.find(quete => String(quete.id) === missionId) ||
+          resultats.find(resultat => String(resultat.questId) === missionId);
+        const titreMission = mission ? mission.title : `Mission ${missionId}`;
+        const eleves = lignes.map(ligne => {
+          const cellules = Array.from(ligne.cells, cellule =>
+            (cellule.innerText || cellule.textContent || '').replace(/\s+/g, ' ').trim()
+          );
+          const scoreMatch = (cellules[4] || '').match(/^(-?\d+(?:[.,]\d+)?)\s*\/\s*(-?\d+(?:[.,]\d+)?)/);
+          const criteres = COMPETENCE_KEYS.map((competence, index) => {
+            const valeur = (cellules[index + 5] || '').match(/-?\d+(?:[.,]\d+)?/);
+            return {
+              competence,
+              valeur: valeur ? Number(valeur[0].replace(',', '.')) : null
+            };
+          });
+          return {
+            prenom: cellules[0] || '—',
+            nom: cellules[1] || '—',
+            score: scoreMatch ? Number(scoreMatch[1].replace(',', '.')) : null,
+            maximum: scoreMatch ? Number(scoreMatch[2].replace(',', '.')) : null,
+            criteres
+          };
+        });
+
+        const valeursScore = eleves.filter(eleve => eleve.score !== null && eleve.maximum !== null);
+        const moyenne = valeurs => valeurs.length
+          ? valeurs.reduce((total, valeur) => total + valeur, 0) / valeurs.length
+          : null;
+        const moyenneScore = moyenne(valeursScore.map(eleve => eleve.score));
+        const moyenneMaximum = moyenne(valeursScore.map(eleve => eleve.maximum));
+        const moyennePourcentage = moyenne(valeursScore.map(eleve =>
+          eleve.maximum ? eleve.score / eleve.maximum * 100 : 0
+        ));
+        const formater = valeur => valeur === null
+          ? '—'
+          : valeur.toLocaleString('fr-BE', { maximumFractionDigits: 1 });
+        const moyennesCriteres = COMPETENCE_KEYS.map((competence, index) => {
+          const valeurs = eleves
+            .map(eleve => eleve.criteres[index].valeur)
+            .filter(valeur => valeur !== null);
+          return `${competence} : ${valeurs.length ? `${formater(moyenne(valeurs))} %` : '—'}`;
+        });
+        const resumeMoyennes = valeursScore.length
+          ? `Moyenne des scores : ${formater(moyenneScore)} / ${formater(moyenneMaximum)} (${formater(moyennePourcentage)} %), ${valeursScore.length}/${eleves.length} élève(s) évalué(s).`
+          : `Aucun score enregistré; ${eleves.length} élève(s) concerné(s).`;
+        const dateGeneration = new Date().toLocaleDateString('fr-BE');
+
+        const accentsWinAnsi = {
+          '€': 0x80, '‚': 0x82, 'ƒ': 0x83, '„': 0x84, '…': 0x85, '†': 0x86,
+          '‡': 0x87, 'ˆ': 0x88, '‰': 0x89, 'Š': 0x8a, '‹': 0x8b, 'Œ': 0x8c,
+          'Ž': 0x8e, '‘': 0x91, '’': 0x92, '“': 0x93, '”': 0x94, '•': 0x95,
+          '–': 0x96, '—': 0x97, '˜': 0x98, '™': 0x99, 'š': 0x9a, '›': 0x9b,
+          'œ': 0x9c, 'ž': 0x9e, 'Ÿ': 0x9f
+        };
+        const encoderTextePdf = texte => {
+          let hexadecimal = '';
+          for (const caractere of String(texte)) {
+            const code = caractere.codePointAt(0);
+            const octet = accentsWinAnsi[caractere] ||
+              (code >= 32 && code <= 126) || (code >= 160 && code <= 255)
+                ? (accentsWinAnsi[caractere] || code)
+                : 63;
+            hexadecimal += octet.toString(16).padStart(2, '0');
+          }
+          return `<${hexadecimal.toUpperCase()}>`;
+        };
+        const ajouterTexte = (contenu, texte, x, y, taille, largeurMax, gras) => {
+          const normalise = String(texte).replace(/\s+/g, ' ').trim();
+          const longueurMax = Math.max(1, Math.floor(largeurMax / (taille * 0.53)));
+          const affiche = normalise.length > longueurMax
+            ? `${normalise.slice(0, Math.max(1, longueurMax - 1))}…`
+            : normalise;
+          contenu.push(
+            `BT /${gras ? 'F2' : 'F1'} ${taille} Tf 1 0 0 1 ${x} ${y} Tm ${encoderTextePdf(affiche)} Tj ET\n`
+          );
+        };
+
+        const lignesParPage = 30;
+        const groupes = [];
+        for (let index = 0; index < eleves.length; index += lignesParPage) {
+          groupes.push(eleves.slice(index, index + lignesParPage));
+        }
+        if (!groupes.length) groupes.push([]);
+
+        const objetsPdf = [
+          null,
+          '<< /Type /Catalog /Pages 2 0 R >>',
+          null,
+          '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+          '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'
+        ];
+        const idsPages = [];
+        groupes.forEach((groupe, indexPage) => {
+          const contenu = [];
+          ajouterTexte(contenu, 'FHGES — Résultats par classe et mission', 36, 802, 17, 520, true);
+          ajouterTexte(contenu, `Classe : ${classe}   |   Mission : ${titreMission}`, 36, 778, 11, 520, true);
+          ajouterTexte(contenu, `Généré le ${dateGeneration}`, 36, 760, 9, 520, false);
+          ajouterTexte(contenu, resumeMoyennes, 36, 738, 9, 520, true);
+          ajouterTexte(contenu, `Moyennes des critères : ${moyennesCriteres.join('   |   ')}`, 36, 722, 9, 520, false);
+
+          contenu.push('q 0.91 g 36 681 523 24 re f Q\n');
+          ajouterTexte(contenu, 'Prénom', 41, 689, 8, 92, true);
+          ajouterTexte(contenu, 'Nom', 135, 689, 8, 103, true);
+          ajouterTexte(contenu, 'Score', 240, 689, 8, 45, true);
+          COMPETENCE_KEYS.forEach((competence, index) =>
+            ajouterTexte(contenu, competence, 293 + index * 64, 689, 8, 52, true)
+          );
+
+          groupe.forEach((eleve, indexLigne) => {
+            const y = 665 - indexLigne * 17;
+            ajouterTexte(contenu, eleve.prenom, 41, y, 8, 89, false);
+            ajouterTexte(contenu, eleve.nom, 135, y, 8, 101, false);
+            ajouterTexte(
+              contenu,
+              eleve.score === null ? '—' : `${formater(eleve.score)} / ${formater(eleve.maximum)}`,
+              240,
+              y,
+              8,
+              50,
+              false
+            );
+            eleve.criteres.forEach((critere, indexCritere) =>
+              ajouterTexte(
+                contenu,
+                critere.valeur === null ? '—' : `${formater(critere.valeur)} %`,
+                293 + indexCritere * 64,
+                y,
+                8,
+                55,
+                false
+              )
+            );
+            contenu.push(`0.86 G 36 ${y - 5} m 559 ${y - 5} l S 0 G\n`);
+          });
+
+          ajouterTexte(
+            contenu,
+            `FHGES · ${classe} · ${titreMission} · Page ${indexPage + 1}/${groupes.length}`,
+            36,
+            27,
+            8,
+            520,
+            false
+          );
+          const contenuPage = contenu.join('');
+          const idPage = 5 + indexPage * 2;
+          const idContenu = idPage + 1;
+          idsPages.push(`${idPage} 0 R`);
+          objetsPdf[idPage] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${idContenu} 0 R >>`;
+          objetsPdf[idContenu] = `<< /Length ${contenuPage.length} >>\nstream\n${contenuPage}endstream`;
+        });
+        objetsPdf[2] = `<< /Type /Pages /Kids [${idsPages.join(' ')}] /Count ${idsPages.length} >>`;
+
+        let documentPdf = '%PDF-1.4\n';
+        const decalages = [0];
+        for (let id = 1; id < objetsPdf.length; id++) {
+          decalages[id] = documentPdf.length;
+          documentPdf += `${id} 0 obj\n${objetsPdf[id]}\nendobj\n`;
+        }
+        const debutXref = documentPdf.length;
+        documentPdf += `xref\n0 ${objetsPdf.length}\n0000000000 65535 f \n`;
+        for (let id = 1; id < objetsPdf.length; id++) {
+          documentPdf += `${String(decalages[id]).padStart(10, '0')} 00000 n \n`;
+        }
+        documentPdf += `trailer\n<< /Size ${objetsPdf.length} /Root 1 0 R >>\nstartxref\n${debutXref}\n%%EOF`;
+
+        const blob = new Blob([documentPdf], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const lien = document.createElement('a');
+        const nomSecurise = `${classe}-${titreMission}`
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-zA-Z0-9_-]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 100) || 'resultats';
+        lien.href = url;
+        lien.download = `FHGES-${nomSecurise}.pdf`;
+        document.body.appendChild(lien);
+        lien.click();
+        lien.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        statut.textContent = `PDF téléchargé : ${eleves.length} élève(s), ${groupes.length} page(s).`;
+      } catch (erreur) {
+        const detail = erreur instanceof Error ? erreur.message : String(erreur);
+        statut.textContent = `Échec de la génération du PDF : ${detail}`;
+        console.error('Échec de la génération du PDF des résultats.', erreur);
+      }
     }
 
     window.addEventListener('message', async event => {
@@ -4590,7 +5093,7 @@
     function retournerVueEnseignant() {
       if (!enseignantConnecte || !modeApercuEnseignant) return;
       activerVueTest('teacher-space');
-      basculerOngletEnseignant(ongletEnseignantActif);
+      basculerOngletEnseignant('home');
     }
 
     function activerVueTest(idSection) {
@@ -4626,12 +5129,22 @@
         document.getElementById('preview-teacher-return').hidden = true;
         actualiserBoutonEspaceEleve();
       }
+      document.body.classList.toggle('dedicated-view',
+        (idSection === 'teacher-space' && enseignantConnecte) ||
+        (idSection === 'student-space' && !!eleveConnecte));
       if (idSection !== 'student-space') document.body.dataset.studentSubject = 'histoire';
       document.querySelectorAll('main > section').forEach(sec => sec.hidden = true);
       const cible = document.getElementById(idSection);
       if (cible) {
         cible.hidden = false;
-        const titre = cible.querySelector('h1, h2');
+        if (idSection === 'student-space') {
+          vueEleveActive = 'subjects';
+          actualiserNavigationEleve();
+        }
+        if (idSection === 'teacher-space' && enseignantConnecte) {
+          basculerOngletEnseignant('home');
+        }
+        const titre = cible.querySelector('h1:not([hidden]), h2:not([hidden])');
         if (titre) titre.focus();
       }
       rafraichirQuetes();
@@ -4640,6 +5153,34 @@
     }
 
     // ONGLETS ÉLÈVE
+    function actualiserNavigationEleve() {
+      const choixMatieres = vueEleveActive === 'subjects';
+      document.getElementById('student-navigation').hidden = !choixMatieres;
+      document.getElementById('student-period-tabs').hidden = vueEleveActive !== 'periods';
+      document.getElementById('hub').hidden = vueEleveActive !== 'games';
+      document.getElementById('report').hidden = vueEleveActive !== 'report';
+      document.getElementById('student-view-back').hidden =
+        !modeApercuEnseignant && choixMatieres;
+      document.getElementById('preview-teacher-return').hidden = modeApercuEnseignant;
+    }
+
+    function retourNavigationEleve() {
+      const vuePrecedente = vueEleveActive;
+      if (vueEleveActive === 'games') {
+        vueEleveActive = 'periods';
+      } else if (vueEleveActive === 'periods' || vueEleveActive === 'report') {
+        if (vuePrecedente === 'report') basculerOngletEleve(ongletEleveActif);
+        vueEleveActive = 'subjects';
+      } else if (modeApercuEnseignant) {
+        retournerVueEnseignant();
+        return;
+      } else {
+        return;
+      }
+      actualiserNavigationEleve();
+      rafraichirQuetes();
+    }
+
     function basculerOngletEleve(onglet) {
       const ongletBilan = onglet === 'report';
       if (!ongletBilan && !Object.prototype.hasOwnProperty.call(MATIERES, onglet)) return;
@@ -4649,9 +5190,7 @@
         sousOngletEleveActif = options[0]?.value || '*';
       }
       const matiereActive = ongletBilan ? ongletEleveActif : onglet;
-      document.getElementById('hub').hidden = ongletBilan;
-      document.getElementById('report').hidden = !ongletBilan;
-      document.getElementById('student-period-tabs').hidden = ongletBilan;
+      vueEleveActive = ongletBilan ? 'report' : 'periods';
       document.getElementById('student-space').dataset.subject = matiereActive;
       document.body.dataset.studentSubject = matiereActive;
       document.getElementById('hub').setAttribute(
@@ -4675,6 +5214,7 @@
       ongletBilanElement.setAttribute('aria-selected', String(ongletBilan));
       ongletBilanElement.tabIndex = ongletBilan ? 0 : -1;
       rendreSousOngletsEleve();
+      actualiserNavigationEleve();
       if (!ongletBilan) rafraichirQuetes();
     }
 
@@ -4724,11 +5264,13 @@
       matiereGestionActive = matiere;
       sousOngletGestionActif = optionsOngletsPeriode(matiere)[0]?.value || '*';
       rafraichirQuetes();
+      afficherVueEnseignant('manage-periods');
     }
 
     function basculerSousOngletGestion(sousClassement) {
       sousOngletGestionActif = sousClassement;
       rafraichirQuetes();
+      afficherVueEnseignant('manage-quests');
     }
 
     function rendreSousOngletsGestion() {
@@ -4777,48 +5319,218 @@
       }
       rendreOngletsPeriode(conteneur, ongletEleveActif, sousOngletEleveActif, value => {
         sousOngletEleveActif = value;
+        vueEleveActive = 'games';
+        actualiserNavigationEleve();
         rafraichirQuetes();
       });
     }
 
     // ONGLETS ENSEIGNANT
+    function actualiserOngletsAdministration() {
+      const compteAdministrateur =
+        enseignantConnecte && droitsEnseignant.isAdmin === true;
+      document.getElementById('t-admin-tab-overview').hidden = !compteAdministrateur;
+      document.getElementById('t-admin-tab-colleagues').hidden = !compteAdministrateur;
+      const panneaux = [
+        'teacher-admin-overview',
+        'teacher-admin-colleagues',
+        'passwords',
+        'roster'
+      ];
+      if (!enseignantConnecte) {
+        sousOngletAdministrationActif = 'overview';
+        panneaux.forEach(id => document.getElementById(id).hidden = true);
+        return;
+      }
+      if (!compteAdministrateur &&
+          ['overview', 'colleagues'].includes(sousOngletAdministrationActif)) {
+        sousOngletAdministrationActif = 'passwords';
+      }
+      const boutons = [
+        't-admin-tab-overview',
+        't-tab-passwords',
+        't-admin-tab-colleagues',
+        't-tab-roster'
+      ];
+      boutons.forEach(id => {
+        const bouton = document.getElementById(id);
+        bouton.classList.remove('selected');
+        bouton.setAttribute('aria-selected', 'false');
+        bouton.tabIndex = -1;
+      });
+    }
+
+    function basculerSousOngletAdministration(onglet) {
+      const panneaux = {
+        overview: 'teacher-admin-overview',
+        passwords: 'passwords',
+        colleagues: 'teacher-admin-colleagues',
+        roster: 'roster'
+      };
+      if (!Object.prototype.hasOwnProperty.call(panneaux, onglet) ||
+          !enseignantConnecte) return;
+      if (['overview', 'colleagues'].includes(onglet) &&
+          !droitsEnseignant.isAdmin) return;
+
+      sousOngletAdministrationActif = onglet;
+      afficherVueEnseignant('admin-panel');
+    }
+
+    function afficherVueEnseignant(vue) {
+      if (!enseignantConnecte && vue !== 'account') return;
+      vueEnseignantActive = vue;
+      const dansMissions = vue.startsWith('manage-');
+      const dansSuivi = vue.startsWith('tracking-');
+      const dansAdministration = vue.startsWith('admin-');
+      const vuesListeMissions = ['manage-subjects', 'manage-periods', 'manage-quests'];
+      document.getElementById('teacher-space-heading').hidden = enseignantConnecte;
+      document.getElementById('teacher-home-menu').hidden = vue !== 'home';
+      document.getElementById('teacher-page-back').hidden =
+        vue === 'home' || vue === 'account';
+      document.getElementById('supabase-storage-status').hidden = vue === 'manage-menu';
+      document.getElementById('teacher-account').hidden = vue !== 'account';
+      document.getElementById('manage').hidden = !dansMissions;
+      document.getElementById('teacher-manage-menu').hidden = vue !== 'manage-menu';
+      document.getElementById('teacher-manage-workspace').hidden =
+        !dansMissions || vue === 'manage-menu';
+      document.getElementById('teacher-manage-create-panel').hidden = vue !== 'manage-create';
+      document.getElementById('teacher-manage-list-panel').hidden =
+        !vuesListeMissions.includes(vue);
+      document.getElementById('teacher-manage-subject-choice').hidden =
+        vue !== 'manage-subjects';
+      document.getElementById('teacher-manage-period-choice').hidden =
+        vue !== 'manage-periods';
+      document.getElementById('teacher-manage-quests-panel').hidden =
+        vue !== 'manage-quests';
+      document.getElementById('tracking').hidden = !dansSuivi;
+      document.getElementById('teacher-tracking-menu').hidden = vue !== 'tracking-menu';
+      document.getElementById('teacher-result-entry-panel').hidden = vue !== 'tracking-entry';
+      document.getElementById('teacher-results-panel').hidden =
+        !['tracking-mission', 'tracking-student'].includes(vue);
+      document.getElementById('teacher-assessment-book').hidden =
+        vue !== 'tracking-assessment';
+      document.getElementById('teacher-admin').hidden = !dansAdministration;
+      document.getElementById('teacher-admin-menu-title').hidden = vue !== 'admin-menu';
+      document.getElementById('teacher-admin-tabs').hidden = vue !== 'admin-menu';
+      const panneauxAdmin = {
+        overview: 'teacher-admin-overview',
+        colleagues: 'teacher-admin-colleagues',
+        passwords: 'passwords',
+        roster: 'roster'
+      };
+      Object.entries(panneauxAdmin).forEach(([nom, id]) => {
+        document.getElementById(id).hidden =
+          vue !== 'admin-panel' || sousOngletAdministrationActif !== nom;
+      });
+
+      const sectionActive = vue === 'home' || vue === 'account'
+        ? 'account'
+        : dansMissions
+          ? 'manage'
+          : dansSuivi
+            ? 'tracking'
+            : dansAdministration
+              ? 'admin'
+              : 'preview';
+      ongletEnseignantActif = sectionActive;
+      document.querySelector('#teacher-space > nav').hidden = true;
+      ['account', 'manage', 'preview', 'tracking', 'admin'].forEach(nom => {
+        const bouton = document.getElementById(`t-tab-${nom}`);
+        const selectionne = nom === sectionActive;
+        bouton.classList.toggle('selected', selectionne);
+        bouton.setAttribute('aria-selected', String(selectionne));
+        bouton.tabIndex = selectionne ? 0 : -1;
+      });
+      actualiserOngletsAdministration();
+      if (vue === 'admin-panel') {
+        const boutonActif = document.getElementById(
+          ({
+            overview: 't-admin-tab-overview',
+            colleagues: 't-admin-tab-colleagues',
+            passwords: 't-tab-passwords',
+            roster: 't-tab-roster'
+          })[sousOngletAdministrationActif]
+        );
+        boutonActif.classList.add('selected');
+        boutonActif.setAttribute('aria-selected', 'true');
+        boutonActif.tabIndex = 0;
+      }
+    }
+
+    function ouvrirVueMissionsEnseignant(vue) {
+      if (!enseignantConnecte) return;
+      if (vue === 'create') {
+        afficherVueEnseignant('manage-create');
+      } else if (vue === 'subjects') {
+        afficherVueEnseignant('manage-subjects');
+      }
+    }
+
+    function retourNavigationEnseignant() {
+      const vuesRetour = {
+        'manage-menu': 'home',
+        'manage-create': 'manage-menu',
+        'manage-subjects': 'manage-menu',
+        'manage-periods': 'manage-subjects',
+        'manage-quests': 'manage-periods',
+        'tracking-menu': 'manage-menu',
+        'tracking-entry': 'tracking-menu',
+        'tracking-mission': 'tracking-menu',
+        'tracking-student': 'tracking-menu',
+        'tracking-assessment': 'tracking-menu',
+        'admin-menu': 'home',
+        'admin-panel': 'admin-menu'
+      };
+      const vueRetour = vuesRetour[vueEnseignantActive];
+      if (vueRetour) afficherVueEnseignant(vueRetour);
+    }
+
+    function ouvrirVueSuiviEnseignant(vue) {
+      if (!enseignantConnecte) return;
+      const vues = {
+        entry: 'tracking-entry',
+        mission: 'tracking-mission',
+        student: 'tracking-student',
+        assessment: 'tracking-assessment'
+      };
+      if (Object.prototype.hasOwnProperty.call(vues, vue)) {
+        afficherVueEnseignant(vues[vue]);
+      }
+    }
+
     function basculerOngletEnseignant(onglet) {
-      const onglets = ['account', 'manage', 'roster', 'passwords', 'tracking', 'admin'];
       if (onglet === 'preview') {
         ouvrirVueEleveEnseignant();
         return;
       }
+      if (onglet === 'roster' || onglet === 'passwords') {
+        if (!enseignantConnecte) return;
+        basculerOngletEnseignant('admin');
+        basculerSousOngletAdministration(onglet);
+        return;
+      }
+      const onglets = ['account', 'home', 'manage', 'tracking', 'admin'];
       if (!onglets.includes(onglet)) return;
       if (!enseignantConnecte && onglet !== 'account') return;
-      if (onglet === 'admin' && !droitsEnseignant.isAdmin) return;
-      document.querySelector('#teacher-space > nav').hidden = !enseignantConnecte;
-      ongletEnseignantActif = onglet;
-      const idContenu = {
-        account: 'teacher-account',
-        manage: 'manage',
-        roster: 'roster',
-        passwords: 'passwords',
-        tracking: 'tracking',
-        admin: 'teacher-admin'
-      };
-      onglets.forEach(nom => {
-        document.getElementById(idContenu[nom]).hidden = (onglet !== nom);
-        const tab = document.getElementById(`t-tab-${nom}`);
-        tab.className = onglet === nom ? 'selected' : '';
-        tab.setAttribute('aria-selected', String(onglet === nom));
-        tab.tabIndex = onglet === nom ? 0 : -1;
-      });
-      const ongletApercu = document.getElementById('t-tab-preview');
-      ongletApercu.classList.remove('selected');
-      ongletApercu.setAttribute('aria-selected', 'false');
-      ongletApercu.tabIndex = -1;
+      if (onglet === 'account') {
+        afficherVueEnseignant('account');
+      } else if (onglet === 'home') {
+        afficherVueEnseignant('home');
+      } else if (onglet === 'manage') {
+        afficherVueEnseignant('manage-menu');
+      } else if (onglet === 'tracking') {
+        afficherVueEnseignant('tracking-menu');
+      } else if (onglet === 'admin') {
+        actualiserOngletsAdministration();
+        afficherVueEnseignant('admin-menu');
+      }
     }
 
     function ouvrirCreationMission() {
       if (!enseignantConnecte) return;
       reinitialiserFormulaireQuete();
       document.getElementById('quest-save-status').textContent = '';
-      basculerOngletEnseignant('manage');
+      ouvrirVueMissionsEnseignant('create');
       document.getElementById('q-title').focus();
     }
 
