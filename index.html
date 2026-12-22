@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fff4d6">
-  <title>ChronoQuest — Les aventuriers des croyances</title>
+  <title>FHGES — Explorer le monde et les sociétés</title>
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -55,9 +55,9 @@
       --page-bottom: #111a1b;
     }
     body[data-student-subject="sciences_economiques"] {
-      --subject-glow: rgba(52, 152, 219, 0.24);
-      --page-top: #0d1c2b;
-      --page-bottom: #151722;
+      --subject-glow: rgba(124, 58, 237, 0.24);
+      --page-top: #211331;
+      --page-bottom: #15121c;
     }
     body[data-student-subject="histoire"] {
       --subject-glow: rgba(245, 203, 78, 0.2);
@@ -1072,8 +1072,47 @@
     }
 
     #student-space[data-subject="sciences_economiques"] {
-      --primary: #1976b9;
-      --primary-dark: #15598a;
+      --primary: #7e22ce;
+      --primary-dark: #5b21b6;
+    }
+
+    #student-space[data-subject="histoire"] > .paper:first-child {
+      background: linear-gradient(120deg, #fffdf6, #fff0cf);
+      border-bottom: 7px solid #bd781b;
+    }
+
+    #student-space[data-subject="geographie"] > .paper:first-child {
+      background:
+        linear-gradient(rgba(40,124,84,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(40,124,84,0.06) 1px, transparent 1px),
+        #f2fbf4;
+      background-size: 18px 18px;
+      border-bottom: 7px solid #287c54;
+    }
+
+    #student-space[data-subject="sciences_economiques"] > .paper:first-child {
+      background:
+        radial-gradient(circle at 100% 0, rgba(126,34,206,0.14), transparent 44%),
+        #f6f1ff;
+      border-bottom: 7px solid #6d28d9;
+    }
+
+    #student-space[data-subject] .quest-card { border-top: 5px solid var(--primary); }
+    #student-space[data-subject="histoire"] .quest-card::before { content: "📜"; }
+    #student-space[data-subject="geographie"] .quest-card::before { content: "🗺️"; }
+    #student-space[data-subject="sciences_economiques"] .quest-card::before { content: "↔"; }
+    #student-space[data-subject="sciences_economiques"] .quest-card h3,
+    #student-space[data-subject="sciences_economiques"] .quest-card .eyebrow { color: #5b21b6; }
+    #student-space[data-subject="sciences_economiques"] .tabs button.selected,
+    #student-space[data-subject="sciences_economiques"] button.primary,
+    #student-space[data-subject="sciences_economiques"] .student-session-badge {
+      color: #fff !important;
+    }
+    #teacher-subject-tabs #teacher-subject-sciences_economiques.selected {
+      background: #7e22ce;
+      color: #fff;
+      border-color: #5b21b6;
+      box-shadow: 3px 4px 0 #5b21b6;
     }
 
     #student-space[data-subject] .tabs button.selected {
@@ -1102,6 +1141,40 @@
 
     .quest-card h3 { color: #a64b2a; }
     .quest-card p { color: var(--text-muted) !important; }
+
+    .home-access {
+      max-width: 820px;
+      margin: 34px auto;
+      padding: 28px;
+      border: 3px solid #252b3a;
+      border-radius: 16px;
+      background: #fffdf6;
+      box-shadow: 4px 5px 0 rgba(37,43,58,0.16);
+    }
+
+    .home-access > p { color: var(--text-muted); }
+    .home-access h1 { margin-bottom: 10px; }
+    .home-access .quest-auth-form { margin-top: 22px; }
+    .home-access .home-explanation {
+      padding: 14px 16px;
+      border-left: 5px solid var(--primary);
+      border-radius: 8px;
+      background: #fff8e9;
+    }
+
+    .quest-learning {
+      margin-top: 14px;
+      padding: 12px;
+      border: 2px solid rgba(37,43,58,0.16);
+      border-radius: 10px;
+      background: #fff8e9;
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .quest-learning strong { display: block; margin-bottom: 6px; color: #8a4826; }
+    .quest-learning ul { padding-left: 20px; }
+    .quest-learning li + li { margin-top: 4px; }
 
     dialog {
       background: #fff8e9;
@@ -1177,6 +1250,10 @@
       }
     }
 
+    @media (max-width: 520px) {
+      .home-access { padding: 18px; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         scroll-behavior: auto !important;
@@ -1190,9 +1267,9 @@
 <body data-student-subject="histoire">
   
   <header class="masthead">
-    <a class="brand" href="./" aria-label="ChronoQuest, accueil">
+    <a class="brand" href="./" aria-label="FHGES, accueil">
       <span class="bolt" aria-hidden="true">🧭</span>
-      <span>CHRONOQUEST<small>LE CARNET DES AVENTURIERS DES CROYANCES</small></span>
+      <span>FHGES<small>HISTOIRE · GÉOGRAPHIE · SES</small></span>
     </a>
     <details id="site-menu" class="site-menu">
       <summary><span aria-hidden="true">☰</span> Menu</summary>
@@ -1206,56 +1283,37 @@
   <a class="skip-link" href="#main-content">Aller au contenu principal</a>
 
   <main id="main-content">
-    <!-- PAGE D'ACCUEIL -->
+    <!-- PAGE D'ACCUEIL FHGES -->
     <section id="landing">
-      <div class="cover">
-        <div class="cover-copy">
-          <span class="eyebrow">NOUVELLE MISSION : COMPRENDRE LES CROYANCES</span>
-          <h1 tabindex="-1">DES SIÈCLES D’HISTOIRES.<br><em>À TOI D’EXPLORER !</em></h1>
-          <p class="bubble">Pourquoi les humains croient-ils ? Comment leurs croyances évoluent-elles ? Voyage dans le temps, mène l’enquête et découvre des façons de voir le monde.</p>
-          
-          <form id="student-form" class="quest-auth-form" onsubmit="connecterEleve(event)">
-            <div>
-              <label for="student-email">Ton adresse e-mail scolaire</label>
-              <input id="student-email" name="email" type="email" autocomplete="username" required placeholder="prenom.nom@ecole.be">
-            </div>
-            <div>
-              <label for="student-password">Ton mot de passe ChronoQuest</label>
-              <input id="student-password" name="password" type="password" autocomplete="current-password" required>
-            </div>
-            <button class="primary" type="submit">Se connecter ↗</button>
-            <button class="quiet" type="button" onclick="envoyerLienReinitialisation()">Demander un lien de réinitialisation par e-mail</button>
-            <small id="email-hint" style="color: var(--text-muted);">Utilise le compte élève créé pour toi dans ChronoQuest. Le mot de passe de l’école ne fonctionnera que si le compte a été configuré pour cela.</small>
-            <p id="student-auth-status" class="quest-auth-status" role="status" aria-live="polite"></p>
-          </form>
-          <form id="student-password-reset-form" class="quest-auth-form" onsubmit="enregistrerNouveauMotDePasse(event)" hidden>
-            <h2>Choisir un nouveau mot de passe</h2>
-            <label for="student-new-password">Nouveau mot de passe</label>
-            <input id="student-new-password" type="password" autocomplete="new-password" required>
-            <label for="student-new-password-confirm">Confirmer le nouveau mot de passe</label>
-            <input id="student-new-password-confirm" type="password" autocomplete="new-password" required>
-            <button class="primary" type="submit">Enregistrer le mot de passe</button>
-            <p id="student-password-reset-status" class="quest-auth-status" role="status" aria-live="polite"></p>
-          </form>
-        </div>
-
-        <div class="cover-art">
-          <span class="eyebrow">LE MONDE CHANGE</span>
-          <h2 style="color: var(--primary); margin: 15px 0;">OBSERVER &amp; COMPARER</h2>
-          <div style="display:grid; gap:10px; margin-top:18px; text-align:left;">
-            <div style="background: rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:12px 14px;">
-              <strong style="color: var(--primary);">01</strong> · Comparer des croyances à travers les siècles
-            </div>
-            <div style="background: rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:12px 14px;">
-              <strong style="color: var(--primary);">02</strong> · Analyser les rites et les récits
-            </div>
-            <div style="background: rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:12px 14px;">
-              <strong style="color: var(--primary);">03</strong> · Comprendre sans jugement
-            </div>
+      <section class="home-access" aria-labelledby="student-login-title">
+        <span class="eyebrow">FHGES · ESPACE ÉLÈVE</span>
+        <h1 id="student-login-title" tabindex="-1">Explorer le monde et les sociétés</h1>
+        <p class="home-explanation">Connecte-toi, choisis l’un des trois cours, puis le moment clé, le thème ou le sujet à explorer. Les compétences travaillées sont indiquées sur chaque jeu.</p>
+        <form id="student-form" class="quest-auth-form" onsubmit="connecterEleve(event)">
+          <div>
+            <label for="student-email">Ton adresse e-mail scolaire</label>
+            <input id="student-email" name="email" type="email" autocomplete="username" required placeholder="prenom.nom@ecole.be">
           </div>
-        </div>
-      </div>
-
+          <div>
+            <label for="student-password">Ton mot de passe</label>
+            <input id="student-password" name="password" type="password" autocomplete="current-password" required>
+          </div>
+          <button class="primary" type="submit">Se connecter ↗</button>
+          <button class="quiet" type="button" onclick="envoyerLienReinitialisation()">Mot de passe oublié ?</button>
+          <small id="email-hint" style="color: var(--text-muted);">Utilise le compte élève créé pour toi.</small>
+          <p id="student-auth-status" class="quest-auth-status" role="status" aria-live="polite"></p>
+        </form>
+        <form id="student-password-reset-form" class="quest-auth-form" onsubmit="enregistrerNouveauMotDePasse(event)" hidden>
+          <h2>Choisir un nouveau mot de passe</h2>
+          <label for="student-new-password">Nouveau mot de passe</label>
+          <input id="student-new-password" type="password" autocomplete="new-password" required>
+          <label for="student-new-password-confirm">Confirmer le nouveau mot de passe</label>
+          <input id="student-new-password-confirm" type="password" autocomplete="new-password" required>
+          <button class="primary" type="submit">Enregistrer</button>
+          <button class="quiet" type="button" onclick="revenirConnexionDepuisReinitialisation()">Retour à la connexion</button>
+          <p id="student-password-reset-status" class="quest-auth-status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
     </section>
 
     <!-- ESPACE ÉLÈVE -->
@@ -1267,7 +1325,7 @@
           <p id="student-class" style="color: var(--text-muted);">Classe autorisée : Toutes classes</p>
         </div>
         <div style="display:flex; align-items:center; gap:10px;">
-          <span style="background:var(--primary); color:#000; padding:8px 16px; border-radius:20px; font-weight:800; font-size:0.85rem;">SESSION ACTIVE</span>
+          <span class="student-session-badge" style="background:var(--primary); color:#000; padding:8px 16px; border-radius:20px; font-weight:800; font-size:0.85rem;">SESSION ACTIVE</span>
           <button id="student-logout" class="quiet" type="button" onclick="deconnecterEleve()">Quitter l’espace élève</button>
           <button id="preview-teacher-return" class="quiet" type="button" onclick="retournerVueEnseignant()" hidden>Retour à la vue enseignant</button>
         </div>
@@ -1817,9 +1875,9 @@
   </dialog>
 
   <footer>
-    <strong>CHRONOQUEST</strong>
-    <span>L’évolution des religions et croyances à travers les siècles.</span>
-    <span>Observer. Comprendre. Respecter.</span>
+    <strong>FHGES</strong>
+    <span>Histoire · Géographie · Sciences économiques et sociales</span>
+    <span>Observer. Questionner. Comprendre.</span>
   </footer>
 
   <!-- BARRE DE SECOURS / MODE TEST -->
@@ -1878,39 +1936,43 @@
       }
     };
     const MICRO_ATTENDUS_EVALUATION = [
-      { id: 'hist-m1-c1-polytheisme', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C1', label: 'Identifier les caractéristiques d’un polythéisme antique.' },
-      { id: 'hist-m1-c1-chronologie', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C1', label: 'Situer chronologiquement les civilisations antiques étudiées.' },
-      { id: 'hist-m1-c2-traces', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C2', label: 'Exploiter des traces et documents historiques sur les polythéismes antiques.' },
-      { id: 'hist-m1-c3-pouvoirs', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C3', label: 'Expliquer les liens entre pouvoir politique et pouvoir religieux.' },
-      { id: 'hist-m1-c4-reponse', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C4', label: 'Structurer une réponse cohérente sur les polythéismes antiques.' },
-      { id: 'hist-m2-c1-reperes', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C1', label: 'Dater l’apparition des monothéismes et nommer leurs textes et lieux de culte.' },
-      { id: 'hist-m2-c2-traces', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C2', label: 'Exploiter des traces et documents historiques sur les monothéismes.' },
-      { id: 'hist-m2-c3-expansion', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C3', label: 'Caractériser l’expansion en Méditerranée et expliquer les contacts, échanges ou conflits.' },
-      { id: 'hist-m2-c4-reponse', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C4', label: 'Structurer une réponse cohérente sur l’expansion des monothéismes.' },
-      { id: 'hist-m3-c1-reperes', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C1', label: 'Mobiliser les repères relatifs à la Réforme du XVIe siècle et à l’essor du protestantisme.' },
-      { id: 'hist-m3-c2-traces', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C2', label: 'Exploiter des traces et documents historiques sur la Réforme.' },
-      { id: 'hist-m3-c3-causes-impacts', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C3', label: 'Expliquer les causes de la scission et ses impacts politiques et sociaux.' },
-      { id: 'hist-m3-c4-reponse', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C4', label: 'Structurer une réponse cohérente sur les divisions de la chrétienté.' },
-      { id: 'hist-m4-c1-reperes', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C1', label: 'Mobiliser les repères sur les Lumières, la Constitution belge et les libertés.' },
-      { id: 'hist-m4-c2-traces', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C2', label: 'Exploiter des traces et documents sur les Lumières et les libertés.' },
-      { id: 'hist-m4-c3-evolution', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C3', label: 'Expliquer l’évolution des rapports entre État, société et religions.' },
-      { id: 'hist-m4-c4-libertes', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C4', label: 'Présenter de façon cohérente les fondements de la liberté de conscience et de culte.' },
-      { id: 'geo-t1-c1-reperes', subject: 'geographie', topic: 'Thème 1', criterion: 'C1', label: 'Identifier les foyers de forte densité et les grandes agglomérations.' },
-      { id: 'geo-t1-c2-cartes', subject: 'geographie', topic: 'Thème 1', criterion: 'C2', label: 'Exploiter des documents cartographiques pour décrire l’occupation du sol.' },
-      { id: 'geo-t1-c3-localisation', subject: 'geographie', topic: 'Thème 1', criterion: 'C3', label: 'Expliquer les facteurs naturels et humains de localisation des villes et du peuplement.' },
-      { id: 'geo-t1-c4-demarche', subject: 'geographie', topic: 'Thème 1', criterion: 'C4', label: 'Analyser avec rigueur la structure centre, banlieue et périphérie.' },
-      { id: 'geo-t2-c1-massifs', subject: 'geographie', topic: 'Thème 2', criterion: 'C1', label: 'Localiser les principaux massifs forestiers boréaux et tropicaux menacés.' },
-      { id: 'geo-t2-c2-documents', subject: 'geographie', topic: 'Thème 2', criterion: 'C2', label: 'Exploiter des documents cartographiques, paysagers ou statistiques sur les forêts.' },
-      { id: 'geo-t2-c3-causes-effets', subject: 'geographie', topic: 'Thème 2', criterion: 'C3', label: 'Expliquer les causes humaines et les répercussions environnementales et socio-économiques de la déforestation.' },
-      { id: 'geo-t2-c4-demarche', subject: 'geographie', topic: 'Thème 2', criterion: 'C4', label: 'Structurer une analyse géographique rigoureuse de la déforestation.' },
-      { id: 'geo-t3-c1-reperes', subject: 'geographie', topic: 'Thème 3', criterion: 'C1', label: 'Distinguer agriculture vivrière, productiviste et intensive.' },
-      { id: 'geo-t3-c2-documents', subject: 'geographie', topic: 'Thème 3', criterion: 'C2', label: 'Exploiter des documents sur les paysages ruraux et les usages des sols.' },
-      { id: 'geo-t3-c3-mutations', subject: 'geographie', topic: 'Thème 3', criterion: 'C3', label: 'Expliquer les transformations des paysages et évaluer leurs impacts environnementaux et sociaux.' },
-      { id: 'geo-t3-c4-demarche', subject: 'geographie', topic: 'Thème 3', criterion: 'C4', label: 'Structurer une analyse géographique cohérente des mutations agricoles.' },
-      { id: 'ses-t1-c1-concepts', subject: 'sciences_economiques', topic: 'Sujet 1', criterion: 'C1', label: 'Distinguer commerce traditionnel et e-commerce, décrire la consommation collaborative et les notions d’offre, de demande et de prix.' },
-      { id: 'ses-t1-c2-informations', subject: 'sciences_economiques', topic: 'Sujet 1', criterion: 'C2', label: 'Exploiter des informations économiques, sociales et numériques.' },
-      { id: 'ses-t1-c3-analyse', subject: 'sciences_economiques', topic: 'Sujet 1', criterion: 'C3', label: 'Analyser identité et traces numériques, protection des données, cyberharcèlement, fracture numérique et algorithmes.' },
-      { id: 'ses-t1-c4-argumentation', subject: 'sciences_economiques', topic: 'Sujet 1', criterion: 'C4', label: 'Construire une argumentation cohérente et un avis critique sur les échanges numériques.' }
+      { id: 'hist-m1-c1-polytheisme', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C1', label: 'Décrire ce qui caractérise une religion polythéiste dans les civilisations antiques étudiées.' },
+      { id: 'hist-m1-c1-chronologie', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C1', label: 'Situer les civilisations étudiées sur une ligne du temps et mobiliser les repères vus au cours.' },
+      { id: 'hist-m1-c2-traces', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C2', label: 'Prélever des informations dans des traces et documents pour étudier les croyances antiques.' },
+      { id: 'hist-m1-c3-pouvoirs', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C3', label: 'Expliquer, à partir d’exemples, comment croyances, pratiques religieuses et pouvoir s’articulent.' },
+      { id: 'hist-m1-c4-reponse', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C4', label: 'Rédiger une réponse organisée qui s’appuie sur des exemples du monde antique étudié.' },
+      { id: 'hist-m2-c1-reperes', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C1', label: 'Nommer les monothéismes étudiés et mobiliser leurs repères, textes et lieux de culte.' },
+      { id: 'hist-m2-c2-traces', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C2', label: 'Comparer des traces et documents pour comprendre l’apparition et l’expansion des monothéismes.' },
+      { id: 'hist-m2-c3-expansion', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C3', label: 'Situer l’expansion des monothéismes en Méditerranée et expliquer les contacts, échanges ou conflits.' },
+      { id: 'hist-m2-c4-reponse', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C4', label: 'Présenter une explication structurée de l’expansion des monothéismes en citant des faits précis.' },
+      { id: 'hist-m3-c1-reperes', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C1', label: 'Situer la Réforme au XVIe siècle et définir les notions utiles à l’étude du protestantisme.' },
+      { id: 'hist-m3-c2-traces', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C2', label: 'Repérer et confronter des informations dans des documents sur la Réforme.' },
+      { id: 'hist-m3-c3-causes-impacts', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C3', label: 'Relier des causes de la Réforme à ses conséquences religieuses, politiques et sociales.' },
+      { id: 'hist-m3-c4-reponse', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C4', label: 'Expliquer les divisions de la chrétienté dans une réponse claire, organisée et illustrée.' },
+      { id: 'hist-m4-c1-reperes', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C1', label: 'Définir les idées des Lumières et mobiliser les repères liés à la Constitution belge et aux libertés.' },
+      { id: 'hist-m4-c2-traces', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C2', label: 'Extraire d’un texte ou d’un document des informations sur les Lumières et les libertés.' },
+      { id: 'hist-m4-c3-evolution', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C3', label: 'Expliquer comment évoluent les rapports entre l’État, la société et les religions.' },
+      { id: 'hist-m4-c4-libertes', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C4', label: 'Présenter avec des arguments les principes de liberté de conscience et de culte.' },
+      { id: 'geo-t1-c1-reperes', subject: 'geographie', topic: 'Thème 1', criterion: 'C1', label: 'Repérer les grands foyers de peuplement et les principales agglomérations.' },
+      { id: 'geo-t1-c2-cartes', subject: 'geographie', topic: 'Thème 1', criterion: 'C2', label: 'Lire une carte ou un document pour décrire la répartition de la population et l’occupation du sol.' },
+      { id: 'geo-t1-c3-localisation', subject: 'geographie', topic: 'Thème 1', criterion: 'C3', label: 'Expliquer la localisation des villes et des populations à l’aide de facteurs naturels et humains.' },
+      { id: 'geo-t1-c4-demarche', subject: 'geographie', topic: 'Thème 1', criterion: 'C4', label: 'Comparer centre, banlieue et périphérie en organisant les observations et les exemples.' },
+      { id: 'geo-t2-c1-massifs', subject: 'geographie', topic: 'Thème 2', criterion: 'C1', label: 'Localiser les grands massifs forestiers boréaux et tropicaux concernés par la déforestation.' },
+      { id: 'geo-t2-c2-documents', subject: 'geographie', topic: 'Thème 2', criterion: 'C2', label: 'Lire cartes, paysages et données pour décrire les forêts et leur évolution.' },
+      { id: 'geo-t2-c3-causes-effets', subject: 'geographie', topic: 'Thème 2', criterion: 'C3', label: 'Relier les activités humaines aux conséquences environnementales et socio-économiques de la déforestation.' },
+      { id: 'geo-t2-c4-demarche', subject: 'geographie', topic: 'Thème 2', criterion: 'C4', label: 'Construire une explication géographique de la déforestation avec des faits et des exemples.' },
+      { id: 'geo-t3-c1-reperes', subject: 'geographie', topic: 'Thème 3', criterion: 'C1', label: 'Distinguer agriculture vivrière, productiviste et intensive à partir de leurs caractéristiques.' },
+      { id: 'geo-t3-c2-documents', subject: 'geographie', topic: 'Thème 3', criterion: 'C2', label: 'Utiliser des documents pour décrire les paysages ruraux et les usages des sols.' },
+      { id: 'geo-t3-c3-mutations', subject: 'geographie', topic: 'Thème 3', criterion: 'C3', label: 'Expliquer les transformations des paysages agricoles et leurs effets sur les sociétés et l’environnement.' },
+      { id: 'geo-t3-c4-demarche', subject: 'geographie', topic: 'Thème 3', criterion: 'C4', label: 'Présenter une analyse organisée des mutations agricoles en s’appuyant sur des exemples.' },
+      { id: 'ses-t1-c1-concepts', subject: 'sciences_economiques', topic: 'Sujet 1', criterion: 'C1', label: 'Expliquer offre, demande et prix, et distinguer commerce traditionnel, commerce en ligne et consommation collaborative.' },
+      { id: 'ses-t1-c2-informations', subject: 'sciences_economiques', topic: 'Sujet 1', criterion: 'C2', label: 'Sélectionner des informations pertinentes dans des documents sur les échanges économiques et sociaux numériques.' },
+      { id: 'ses-t1-c3-analyse', subject: 'sciences_economiques', topic: 'Sujet 1', criterion: 'C3', label: 'Analyser des enjeux du numérique : données personnelles, identité, cyberharcèlement, fracture numérique et algorithmes.' },
+      { id: 'ses-t1-c4-argumentation', subject: 'sciences_economiques', topic: 'Sujet 1', criterion: 'C4', label: 'Défendre un point de vue argumenté sur les échanges numériques en mobilisant des exemples.' },
+      { id: 'common-c1-vocabulaire', subject: 'commun', topic: 'transversal', criterion: 'C1', label: 'Transversal — Mobiliser les repères, notions et mots-clés adaptés au sujet étudié.' },
+      { id: 'common-c2-documents', subject: 'commun', topic: 'transversal', criterion: 'C2', label: 'Transversal — Prélever et organiser des informations utiles à partir de documents, cartes, données ou témoignages.' },
+      { id: 'common-c3-analyse', subject: 'commun', topic: 'transversal', criterion: 'C3', label: 'Transversal — Répondre à la question en expliquant les faits et en tenant compte du contexte.' },
+      { id: 'common-c4-communication', subject: 'commun', topic: 'transversal', criterion: 'C4', label: 'Transversal — Construire une réponse claire et structurée, justifiée par des exemples ou des preuves.' }
     ];
     const MATIERE_PAR_DEFAUT = 'histoire';
     const SOUS_CLASSEMENT_PAR_DEFAUT = 'À classer';
@@ -2340,6 +2402,13 @@
       }
     }
 
+    function urlRetourApresReinitialisation() {
+      const url = new URL(window.location.href);
+      url.search = '';
+      url.hash = '';
+      return url.toString();
+    }
+
     async function envoyerLienReinitialisationEnseignant() {
       const emailInput = document.getElementById('teacher-email');
       const statut = document.getElementById('teacher-auth-status');
@@ -2364,7 +2433,7 @@
       statut.textContent = 'Envoi du lien de réinitialisation…';
       try {
         const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-          redirectTo: 'https://profhistoire.github.io/chronoquest/'
+          redirectTo: urlRetourApresReinitialisation()
         });
         if (error) throw error;
         statut.textContent = 'Si un compte existe pour cette adresse, un e-mail contenant le lien de réinitialisation va être envoyé. Vérifie aussi les courriers indésirables.';
@@ -2426,7 +2495,7 @@
       statut.textContent = 'Envoi du lien de réinitialisation…';
       try {
         const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-          redirectTo: 'https://profhistoire.github.io/chronoquest/'
+          redirectTo: urlRetourApresReinitialisation()
         });
         if (error) throw error;
         const message = 'Si un compte existe pour cette adresse, un e-mail de réinitialisation a été envoyé.';
@@ -2442,14 +2511,50 @@
       }
     }
 
+    function lienRecuperationDepuisURL() {
+      const hashParameters = new URLSearchParams(window.location.hash.slice(1));
+      const queryParameters = new URLSearchParams(window.location.search);
+      return hashParameters.get('type') === 'recovery' ||
+        queryParameters.get('type') === 'recovery';
+    }
+
     function afficherFormulaireNouveauMotDePasse() {
       modeReinitialisationMotDePasse = true;
-      document.getElementById('landing').hidden = false;
+      document.querySelectorAll('main > section').forEach(section => {
+        section.hidden = section.id !== 'landing';
+      });
       document.getElementById('student-form').hidden = true;
       document.getElementById('student-password-reset-form').hidden = false;
       document.getElementById('student-password-reset-status').textContent =
         'Choisis ton nouveau mot de passe ChronoQuest.';
       document.getElementById('student-new-password').focus();
+    }
+
+    async function revenirConnexionDepuisReinitialisation() {
+      const bouton = document.querySelector(
+        '#student-password-reset-form button[onclick="revenirConnexionDepuisReinitialisation()"]'
+      );
+      const statut = document.getElementById('student-password-reset-status');
+      bouton.disabled = true;
+      try {
+        if (supabaseClient) {
+          const { error } = await supabaseClient.auth.signOut();
+          if (error) throw error;
+        }
+        modeReinitialisationMotDePasse = false;
+        await actualiserSessionEnseignant(null);
+        document.getElementById('student-password-reset-form').reset();
+        document.getElementById('student-password-reset-form').hidden = true;
+        document.getElementById('student-form').hidden = false;
+        document.getElementById('student-auth-status').textContent = '';
+        window.history.replaceState(null, document.title, window.location.pathname);
+        activerVueTest('landing');
+        document.getElementById('student-email').focus();
+      } catch (error) {
+        statut.textContent = `Impossible de revenir à la connexion : ${detailErreur(error)}`;
+      } finally {
+        bouton.disabled = false;
+      }
     }
 
     async function enregistrerNouveauMotDePasse(event) {
@@ -2458,6 +2563,7 @@
       const confirmation = document.getElementById('student-new-password-confirm').value;
       const statut = document.getElementById('student-password-reset-status');
       const bouton = event.currentTarget.querySelector('button[type="submit"]');
+      let motDePasseMisAJour = false;
       if (nouveauMotDePasse !== confirmation) {
         statut.textContent = 'Les deux mots de passe ne correspondent pas.';
         return;
@@ -2472,18 +2578,24 @@
       try {
         const { error } = await supabaseClient.auth.updateUser({ password: nouveauMotDePasse });
         if (error) throw error;
+        motDePasseMisAJour = true;
+        const { error: signOutError } = await supabaseClient.auth.signOut();
+        if (signOutError) {
+          throw new Error(`Le mot de passe a été modifié, mais la déconnexion a échoué : ${detailErreur(signOutError)}`);
+        }
         modeReinitialisationMotDePasse = false;
         event.currentTarget.reset();
         event.currentTarget.hidden = true;
+        await actualiserSessionEnseignant(null);
+        activerVueTest('landing');
         document.getElementById('student-form').hidden = false;
         document.getElementById('student-auth-status').textContent =
           'Ton mot de passe a été modifié. Tu peux maintenant te connecter.';
         window.history.replaceState(null, document.title, window.location.pathname);
-        const { data, error: sessionError } = await supabaseClient.auth.getSession();
-        if (sessionError) throw sessionError;
-        await actualiserSessionEnseignant(data.session);
       } catch (error) {
-        statut.textContent = `Impossible de modifier le mot de passe : ${detailErreur(error)}. Demande un nouveau lien de réinitialisation si celui-ci a expiré.`;
+        statut.textContent = motDePasseMisAJour
+          ? `${detailErreur(error)} Ferme cette page, puis reconnecte-toi avec ton nouveau mot de passe.`
+          : `Impossible de modifier le mot de passe : ${detailErreur(error)}. Demande un nouveau lien si celui-ci a expiré.`;
       } finally {
         bouton.disabled = false;
       }
@@ -2539,21 +2651,31 @@
           return;
         }
         if (modeReinitialisationMotDePasse) return;
-        window.setTimeout(() => { void actualiserSessionEnseignant(session); }, 0);
+        window.setTimeout(() => {
+          if (!modeReinitialisationMotDePasse) {
+            void actualiserSessionEnseignant(session);
+          }
+        }, 0);
       });
 
       try {
         const { data, error } = await supabaseClient.auth.getSession();
         if (error) throw error;
-        if (new URLSearchParams(window.location.hash.slice(1)).get('type') === 'recovery') {
+        if (lienRecuperationDepuisURL() || modeReinitialisationMotDePasse) {
           afficherFormulaireNouveauMotDePasse();
         } else {
           await actualiserSessionEnseignant(data.session);
         }
       } catch (error) {
         const detail = detailErreur(error);
-        document.getElementById('teacher-auth-status').textContent =
-          `Impossible de vérifier la session enseignant : ${detail}`;
+        if (lienRecuperationDepuisURL()) {
+          afficherFormulaireNouveauMotDePasse();
+          document.getElementById('student-password-reset-status').textContent =
+            `Le lien de réinitialisation est invalide ou expiré : ${detail}. Demande un nouveau lien.`;
+        } else {
+          document.getElementById('teacher-auth-status').textContent =
+            `Impossible de vérifier la session enseignant : ${detail}`;
+        }
       }
       await chargerQuetesDistant();
     }
@@ -2600,7 +2722,8 @@
     function attendusPourTopic(matiere, topic) {
       const sujet = normaliserMatiere(matiere);
       return MICRO_ATTENDUS_EVALUATION.filter(attendu =>
-        attendu.subject === sujet && attendu.topic === topic
+        (attendu.subject === sujet && attendu.topic === topic) ||
+        (attendu.subject === 'commun' && attendu.topic === 'transversal')
       );
     }
 
@@ -5523,6 +5646,32 @@
                 const description = document.createElement('p');
                 description.textContent = q.description;
                 contenu.appendChild(description);
+              }
+              const sujet = normaliserMatiere(q.subject);
+              const moment = sousClassementQuete(q);
+              if (sujet !== 'histoire' || moment !== 'Moment clé 1') {
+                const attendusDuJeu = attendusPourTopic(sujet, moment)
+                  .filter(attendu => Array.isArray(q.assessmentOutcomes) &&
+                    q.assessmentOutcomes.includes(attendu.id));
+                const competences = document.createElement('div');
+                competences.className = 'quest-learning';
+                const titreCompetences = document.createElement('strong');
+                titreCompetences.textContent = 'Compétences travaillées';
+                const listeCompetences = document.createElement('ul');
+                if (attendusDuJeu.length) {
+                  attendusDuJeu.forEach(attendu => {
+                    const element = document.createElement('li');
+                    element.textContent = `${attendu.criterion} · ${attendu.label}`;
+                    listeCompetences.appendChild(element);
+                  });
+                } else {
+                  const element = document.createElement('li');
+                  element.textContent =
+                    'C1 Savoirs · C2 Savoir-faire · C3 Pertinence · C4 Cohérence';
+                  listeCompetences.appendChild(element);
+                }
+                competences.append(titreCompetences, listeCompetences);
+                contenu.appendChild(competences);
               }
               const classes = document.createElement('p');
               classes.style.cssText = 'color:var(--text-muted); font-size:0.9rem; margin-top:5px;';

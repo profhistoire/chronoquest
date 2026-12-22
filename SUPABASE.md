@@ -83,6 +83,10 @@ Ne place jamais le mot de passe d’application dans le code ou dans le dépôt 
 
 Vérifie ensuite que l’adresse exacte de l’élève existe dans **Authentication → Users**, que l’adresse HTTPS du Hub figure dans **Authentication → URL Configuration → Redirect URLs**, et demande à l’élève de contrôler les courriers indésirables. Le Hub masque volontairement si un compte existe : un message de succès ne garantit donc pas qu’un e-mail a été délivré. En cas d’erreur affichée, consulte également les journaux Auth du projet Supabase.
 
+Le Hub renvoie le lien à l’adresse de la page actuellement ouverte, sans ses paramètres temporaires. Pour GitHub Pages, autorise donc l’adresse publiée exacte, par exemple `https://profhistoire.github.io/chronoquest/`. À l’ouverture d’un lien valide, l’application affiche directement le formulaire de nouveau mot de passe; après l’enregistrement, elle ferme la session et revient à la connexion élève. Si le lien a expiré, l’élève peut revenir à la connexion et en demander un nouveau.
+
+Le formulaire enseignant **Réinitialiser le mot de passe d’un élève** ne déclenche pas l’envoi d’un e-mail : il applique un mot de passe provisoire saisi par l’enseignant via la fonction `reset-student-password`. Si ce bouton échoue, vérifie que cette fonction est déployée avec les trois secrets indiqués ci-dessus, que l’enseignant est autorisé et que l’élève lui est attribué.
+
 ## Format des réponses des mini-jeux
 
 À la fin d’un jeu, transmets le score et les réponses avec `postMessage` :
