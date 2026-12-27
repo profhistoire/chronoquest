@@ -5,7 +5,7 @@ L’application enregistre dans `student_responses` les résultats des mini-jeux
 ## Mise en place
 
 1. Crée un projet sur [Supabase](https://supabase.com/).
-2. Dans **SQL Editor**, vérifie que l’adresse de connexion de l’administratrice à la fin de [`supabase-setup.sql`](./supabase-setup.sql) est bien celle de son compte Supabase, puis exécute le script. Pour un projet déjà configuré, réexécute-le après une mise à jour afin d’ajouter les nouvelles colonnes et le carnet d’évaluation. Il complète le schéma sans supprimer les tables ni les résultats existants.
+2. Dans **SQL Editor**, vérifie que l’adresse de connexion de l’administratrice à la fin de [`supabase-setup.sql`](./supabase-setup.sql) est bien celle de son compte Supabase, puis exécute le script. Pour un projet déjà configuré, réexécute-le après une mise à jour afin d’ajouter les nouvelles colonnes, d’actualiser le catalogue des attendus et de mettre à jour le carnet d’évaluation. Il complète le schéma sans supprimer les tables ni les résultats existants.
 3. Dans les paramètres API du projet, copie l’URL du projet et sa clé publique `anon`/publishable.
 4. Remplace les deux valeurs d’exemple dans [`supabase-config.js`](./supabase-config.js).
 5. Dans **Authentication → Users**, crée le compte administrateur avec la même adresse que dans le script.
@@ -29,13 +29,15 @@ Le script ajoute les tables suivantes pour une architecture commune à différen
 - `hub_teacher_students` : élèves attribués à chaque professeur; l’administratrice peut gérer ces attributions depuis **Table Editor**.
 - `game_exercises` : exercices liés à un jeu, avec leur niveau, leur consigne et leurs données propres au format JSONB dans `content`.
 - `student_answers` : une réponse par enregistrement, liée au compte Supabase (`user_id`), au jeu et à l’exercice; `student_response` contient les détails JSONB et `score` le score entier.
-- `assessment_expectations` : catalogue des micro-attendus rattachés à une matière, un moment clé/thème et un critère C1–C4, ainsi que des attendus transversaux.
+- `assessment_expectations` : catalogue des attendus rattachés à une matière, un moment clé/thème et un critère C1–C4. En Histoire, les savoirs et attendus de 1re secondaire du référentiel FHGES 2022 sont proposés pour les cinq moments clés.
 - `student_assessment_events` : historique append-only des niveaux, scores et missions à chaque tentative, ainsi que des corrections manuelles.
 - `hub_assessment_settings` : réglage partagé entre la moyenne, la dernière tentative et la meilleure note.
 
 ## Carnet d’évaluation par critères
 
 Dans l’éditeur de mission, l’enseignant choisit les micro-attendus réellement évalués pour la matière et le moment clé/thème sélectionnés. À chaque nouveau résultat, Supabase conserve séparément le pourcentage de C1, C2, C3 et C4, puis l’associe aux micro-attendus cochés dans le même critère; si le jeu ne transmet pas de pourcentage par critère, le pourcentage global du jeu est utilisé. Les attendus transversaux sélectionnés sont enregistrés avec leur critère eux aussi. La synthèse calcule la moyenne des résultats disponibles pour chaque critère et chaque micro-attendu, sans moyenne globale entre C1–C4. Les pourcentages sont convertis en niveaux A (≥ 90 %), B (≥ 75 %), C (≥ 60 %) et D (< 60 %). Le carnet enseignant propose chaque matière et ses moments clés/thèmes; il évolue à mesure que de nouveaux résultats sont enregistrés. L’élève voit sa grille et le détail des scores par jeu; l’enseignant peut consulter une classe ou un élève. Une correction manuelle historisée prévaut sur la moyenne. Les anciens résultats restent intacts et ne sont pas convertis en micro-attendus. La couleur de bulletin en histoire reste désactivée en attendant une matrice officielle complète.
+
+Pour les cinq moments d’Histoire de 1re secondaire, les savoirs, attendus de savoir-faire et attendus de compétences reprennent le référentiel FHGES 2022 (pp. 60–62). Les regroupements C1–C4 servent à la grille d’évaluation de ChronoQuest et ne remplacent pas les catégories du référentiel.
 
 Les exercices sont lisibles par les utilisateurs anonymes et authentifiés; seuls les comptes enseignants autorisés peuvent les créer, modifier ou supprimer. Un élève authentifié peut enregistrer et consulter uniquement ses réponses. La politique de sauvegarde vérifie également que l’exercice appartient au jeu indiqué. Les réponses et résultats consultés par les professeurs sont limités à leurs élèves attribués et à leurs matières autorisées.
 

@@ -539,6 +539,14 @@
       border-radius: 10px;
     }
     .assessment-criterion-group legend { padding: 0 6px; font-weight: 900; }
+    .assessment-outcome-category + .assessment-outcome-category { margin-top: 12px; }
+    .assessment-outcome-category summary {
+      padding: 6px 0;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
     .assessment-outcome-option {
       display: grid;
       grid-template-columns: 20px minmax(0, 1fr);
@@ -2233,7 +2241,7 @@
         label: 'Histoire',
         sousClassement: 'Moment clé',
         libelleGroupe: 'Moments clés',
-        sousClassements: Array.from({ length: 6 }, (_, index) => `Moment clé ${index + 1}`)
+        sousClassements: Array.from({ length: 5 }, (_, index) => `Moment clé ${index + 1}`)
       },
       geographie: {
         label: 'Géographie',
@@ -2256,10 +2264,11 @@
     };
     const LIBELLES_TOPICS_EVALUATION = {
       histoire: {
-        'Moment clé 1': 'Moment clé 1 — Les polythéismes antiques',
-        'Moment clé 2': 'Moment clé 2 — L’apparition et l’expansion des monothéismes',
-        'Moment clé 3': 'Moment clé 3 — La Réforme et les divisions de la chrétienté',
-        'Moment clé 4': 'Moment clé 4 — Les Lumières et la liberté de conscience'
+        'Moment clé 1': 'Moment clé 1 — Polythéismes antiques (du IVe millénaire av. J.-C. au Ve siècle)',
+        'Moment clé 2': 'Moment clé 2 — Premiers monothéismes (du XIIIe siècle av. J.-C. au IVe siècle)',
+        'Moment clé 3': 'Moment clé 3 — Expansions chrétienne et musulmane (du Ve siècle au XVe siècle)',
+        'Moment clé 4': 'Moment clé 4 — Un schisme dans l’Église chrétienne (du XVIe siècle au XVIIIe siècle)',
+        'Moment clé 5': 'Moment clé 5 — Vers un nouveau rapport au religieux (du XVIIIe siècle au XXIe siècle)'
       },
       geographie: {
         'Thème 1': 'Thématique 1 — L’urbanisation et la croissance démographique',
@@ -2271,23 +2280,117 @@
       }
     };
     const MICRO_ATTENDUS_EVALUATION = [
-      { id: 'hist-m1-c1-polytheisme', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C1', label: 'Décrire ce qui caractérise une religion polythéiste dans les civilisations antiques étudiées.' },
-      { id: 'hist-m1-c1-chronologie', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C1', label: 'Situer les civilisations étudiées sur une ligne du temps et mobiliser les repères vus au cours.' },
-      { id: 'hist-m1-c2-traces', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C2', label: 'Prélever des informations dans des traces et documents pour étudier les croyances antiques.' },
-      { id: 'hist-m1-c3-pouvoirs', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C3', label: 'Expliquer, à partir d’exemples, comment croyances, pratiques religieuses et pouvoir s’articulent.' },
-      { id: 'hist-m1-c4-reponse', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C4', label: 'Rédiger une réponse organisée qui s’appuie sur des exemples du monde antique étudié.' },
-      { id: 'hist-m2-c1-reperes', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C1', label: 'Nommer les monothéismes étudiés et mobiliser leurs repères, textes et lieux de culte.' },
-      { id: 'hist-m2-c2-traces', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C2', label: 'Comparer des traces et documents pour comprendre l’apparition et l’expansion des monothéismes.' },
-      { id: 'hist-m2-c3-expansion', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C3', label: 'Situer l’expansion des monothéismes en Méditerranée et expliquer les contacts, échanges ou conflits.' },
-      { id: 'hist-m2-c4-reponse', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C4', label: 'Présenter une explication structurée de l’expansion des monothéismes en citant des faits précis.' },
-      { id: 'hist-m3-c1-reperes', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C1', label: 'Situer la Réforme au XVIe siècle et définir les notions utiles à l’étude du protestantisme.' },
-      { id: 'hist-m3-c2-traces', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C2', label: 'Repérer et confronter des informations dans des documents sur la Réforme.' },
-      { id: 'hist-m3-c3-causes-impacts', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C3', label: 'Relier des causes de la Réforme à ses conséquences religieuses, politiques et sociales.' },
-      { id: 'hist-m3-c4-reponse', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C4', label: 'Expliquer les divisions de la chrétienté dans une réponse claire, organisée et illustrée.' },
-      { id: 'hist-m4-c1-reperes', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C1', label: 'Définir les idées des Lumières et mobiliser les repères liés à la Constitution belge et aux libertés.' },
-      { id: 'hist-m4-c2-traces', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C2', label: 'Extraire d’un texte ou d’un document des informations sur les Lumières et les libertés.' },
-      { id: 'hist-m4-c3-evolution', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C3', label: 'Expliquer comment évoluent les rapports entre l’État, la société et les religions.' },
-      { id: 'hist-m4-c4-libertes', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C4', label: 'Présenter avec des arguments les principes de liberté de conscience et de culte.' },
+      { id: 'hist-m1-c1-polytheisme', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C1', label: 'Décrire ce qui caractérise une religion polythéiste dans les civilisations antiques étudiées.', legacy: true },
+      { id: 'hist-m1-c1-chronologie', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C1', label: 'Situer les civilisations étudiées sur une ligne du temps et mobiliser les repères vus au cours.', legacy: true },
+      { id: 'hist-m1-c2-traces', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C2', label: 'Prélever des informations dans des traces et documents pour étudier les croyances antiques.', legacy: true },
+      { id: 'hist-m1-c3-pouvoirs', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C3', label: 'Expliquer, à partir d’exemples, comment croyances, pratiques religieuses et pouvoir s’articulent.', legacy: true },
+      { id: 'hist-m1-c4-reponse', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C4', label: 'Rédiger une réponse organisée qui s’appuie sur des exemples du monde antique étudié.', legacy: true },
+      { id: 'hist-m2-c1-reperes', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C1', label: 'Nommer les monothéismes étudiés et mobiliser leurs repères, textes et lieux de culte.', legacy: true },
+      { id: 'hist-m2-c2-traces', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C2', label: 'Comparer des traces et documents pour comprendre l’apparition et l’expansion des monothéismes.', legacy: true },
+      { id: 'hist-m2-c3-expansion', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C3', label: 'Situer l’expansion des monothéismes en Méditerranée et expliquer les contacts, échanges ou conflits.', legacy: true },
+      { id: 'hist-m2-c4-reponse', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C4', label: 'Présenter une explication structurée de l’expansion des monothéismes en citant des faits précis.', legacy: true },
+      { id: 'hist-m3-c1-reperes', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C1', label: 'Situer la Réforme au XVIe siècle et définir les notions utiles à l’étude du protestantisme.', legacy: true },
+      { id: 'hist-m3-c2-traces', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C2', label: 'Repérer et confronter des informations dans des documents sur la Réforme.', legacy: true },
+      { id: 'hist-m3-c3-causes-impacts', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C3', label: 'Relier des causes de la Réforme à ses conséquences religieuses, politiques et sociales.', legacy: true },
+      { id: 'hist-m3-c4-reponse', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C4', label: 'Expliquer les divisions de la chrétienté dans une réponse claire, organisée et illustrée.', legacy: true },
+      { id: 'hist-m4-c1-reperes', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C1', label: 'Définir les idées des Lumières et mobiliser les repères liés à la Constitution belge et aux libertés.', legacy: true },
+      { id: 'hist-m4-c2-traces', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C2', label: 'Extraire d’un texte ou d’un document des informations sur les Lumières et les libertés.', legacy: true },
+      { id: 'hist-m4-c3-evolution', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C3', label: 'Expliquer comment évoluent les rapports entre l’État, la société et les religions.', legacy: true },
+      { id: 'hist-m4-c4-libertes', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C4', label: 'Présenter avec des arguments les principes de liberté de conscience et de culte.', legacy: true },
+      { id: 'fhges-s1-m1-savoir-polytheismes', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C1', category: 'Savoir', label: 'Polythéismes en Égypte et dans le monde gréco-romain.' },
+      { id: 'fhges-s1-m1-savoir-quotidien', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C1', category: 'Savoir', label: 'Influence de la religion dans la vie quotidienne.' },
+      { id: 'fhges-s1-m1-savoir-liens', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C1', category: 'Savoir', label: 'Liens religion-pouvoir-culture-art.' },
+      { id: 'fhges-s1-m1-attendu-ruptures', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C1', category: 'Attendu', label: 'Nommer et dater quatre moments de rupture qui ont marqué l’histoire du fait religieux.' },
+      { id: 'fhges-s1-m1-attendu-periodes', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C2', category: 'Attendu', label: 'Associer les moments clés aux périodes conventionnelles.' },
+      { id: 'fhges-s1-m1-attendu-reperes', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C2', category: 'Attendu', label: 'Associer un repère temporel au moment clé correspondant et à la période conventionnelle correspondante.' },
+      { id: 'fhges-s1-m1-attendu-dater', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C1', category: 'Attendu', label: 'Dater les repères temporels.' },
+      { id: 'fhges-s1-m1-attendu-antiquite', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C1', category: 'Attendu', label: 'Énoncer des points communs et des différences entre des religions de l’Antiquité.' },
+      { id: 'fhges-s1-m1-attendu-polytheisme', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C1', category: 'Attendu', label: 'Différencier polythéisme et monothéisme.' },
+      { id: 'fhges-s1-m1-attendu-edits', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C3', category: 'Attendu', label: 'Énoncer des changements légaux sur le plan des convictions religieuses et philosophiques induits par l’Édit de Constantin et/ou l’Édit de Théodose.' },
+      { id: 'fhges-s1-m1-culture-patrimoine', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C1', category: 'Savoir culturel', label: 'Exemples issus du patrimoine culturel (architecture, musique, littérature…) se rapportant aux moments clés de la thématique.' },
+      { id: 'fhges-s1-m1-culture-lieux', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C1', category: 'Savoir culturel', label: 'Jérusalem, Rome, La Mecque.' },
+      { id: 'fhges-s1-m1-attendu-culture', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C2', category: 'Attendu', label: 'Lier un savoir culturel à un moment clé et à une période conventionnelle.' },
+      { id: 'fhges-s1-m1-competence-frise', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C4', category: 'Attendu de compétence', label: 'Compléter une frise chronologique du IVe millénaire av. J.-C. à nos jours par des traces ou des informations relatives à la thématique de l’année, le début de l’ère chrétienne et les périodes conventionnelles et construire le plan d’un court texte explicatif, en mobilisant des repères temporels significatifs et des termes pour caractériser ces repères.' },
+      { id: 'fhges-s1-m1-competence-corpus', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C2', category: 'Attendu de compétence', label: 'Sélectionner dans un corpus documentaire donné, un document pertinent par rapport à une problématique en lien avec l’histoire du fait religieux et justifier ce choix.' },
+      { id: 'fhges-s1-m1-competence-perspective', subject: 'histoire', topic: 'Moment clé 1', criterion: 'C4', category: 'Attendu de compétence', label: 'Sur la base de documents traitant de l’histoire du fait religieux, construire un tableau à double entrée pour inscrire une réalité d’aujourd’hui dans une perspective historique et l’annoter en expliquant des continuités, des changements, en mobilisant des repères temporels significatifs et un vocabulaire temporel spécifique.' },
+      { id: 'fhges-s1-m2-savoir-judaisme', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C1', category: 'Savoir', label: 'Judaïsme.' },
+      { id: 'fhges-s1-m2-savoir-monotheismes-rupture', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C1', category: 'Savoir', label: 'Apparition des monothéismes (rupture).' },
+      { id: 'fhges-s1-m2-savoir-christianisme', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C1', category: 'Savoir', label: 'Christianisme : d’une religion persécutée à la religion d’État.' },
+      { id: 'fhges-s1-m2-attendu-ruptures', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C1', category: 'Attendu', label: 'Nommer et dater quatre moments de rupture qui ont marqué l’histoire du fait religieux.' },
+      { id: 'fhges-s1-m2-attendu-periodes', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C2', category: 'Attendu', label: 'Associer les moments clés aux périodes conventionnelles.' },
+      { id: 'fhges-s1-m2-attendu-reperes', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C2', category: 'Attendu', label: 'Associer un repère temporel au moment clé correspondant et à la période conventionnelle correspondante.' },
+      { id: 'fhges-s1-m2-attendu-dater', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C1', category: 'Attendu', label: 'Dater les repères temporels.' },
+      { id: 'fhges-s1-m2-attendu-polytheisme', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C1', category: 'Attendu', label: 'Différencier polythéisme et monothéisme.' },
+      { id: 'fhges-s1-m2-attendu-edits', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C3', category: 'Attendu', label: 'Énoncer des changements légaux sur le plan des convictions religieuses et philosophiques induits par l’Édit de Constantin et/ou l’Édit de Théodose.' },
+      { id: 'fhges-s1-m2-attendu-ere', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C3', category: 'Attendu', label: 'Expliquer le caractère relatif du découpage du temps (ère chrétienne/ère musulmane).' },
+      { id: 'fhges-s1-m2-repere-judaisme', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C1', category: 'Repère temporel', label: 'XIIIe siècle avant J.-C. : Judaïsme monothéiste.' },
+      { id: 'fhges-s1-m2-repere-ere-chretienne', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C1', category: 'Repère temporel', label: 'An 1 : début de l’ère chrétienne.' },
+      { id: 'fhges-s1-m2-repere-edits', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C1', category: 'Repère temporel', label: 'IVe siècle : Édits de Constantin et de Théodose.' },
+      { id: 'fhges-s1-m2-culture-patrimoine', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C1', category: 'Savoir culturel', label: 'Exemples issus du patrimoine culturel (architecture, musique, littérature…) se rapportant aux moments clés de la thématique.' },
+      { id: 'fhges-s1-m2-culture-textes', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C1', category: 'Savoir culturel', label: 'Torah, Bible, Coran.' },
+      { id: 'fhges-s1-m2-culture-lieux', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C1', category: 'Savoir culturel', label: 'Jérusalem, Rome, La Mecque.' },
+      { id: 'fhges-s1-m2-culture-jesus', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C1', category: 'Savoir culturel', label: 'Jésus.' },
+      { id: 'fhges-s1-m2-attendu-culture', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C2', category: 'Attendu', label: 'Lier un savoir culturel à un moment clé et à une période conventionnelle.' },
+      { id: 'fhges-s1-m2-competence-frise', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C4', category: 'Attendu de compétence', label: 'Compléter une frise chronologique du IVe millénaire av. J.-C. à nos jours par des traces ou des informations relatives à la thématique de l’année, le début de l’ère chrétienne et les périodes conventionnelles et construire le plan d’un court texte explicatif, en mobilisant des repères temporels significatifs et des termes pour caractériser ces repères.' },
+      { id: 'fhges-s1-m2-competence-corpus', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C2', category: 'Attendu de compétence', label: 'Sélectionner dans un corpus documentaire donné, un document pertinent par rapport à une problématique en lien avec l’histoire du fait religieux et justifier ce choix.' },
+      { id: 'fhges-s1-m2-competence-perspective', subject: 'histoire', topic: 'Moment clé 2', criterion: 'C4', category: 'Attendu de compétence', label: 'Sur la base de documents traitant de l’histoire du fait religieux, construire un tableau à double entrée pour inscrire une réalité d’aujourd’hui dans une perspective historique et l’annoter en expliquant des continuités, des changements, en mobilisant des repères temporels significatifs et un vocabulaire temporel spécifique.' },
+      { id: 'fhges-s1-m3-savoir-expansion-chretienne', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C1', category: 'Savoir', label: 'Poursuite de l’expansion et diffusion du christianisme (ex. : fondation d’églises et de monastères, évangélisation…).' },
+      { id: 'fhges-s1-m3-savoir-vie-chretienne', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C1', category: 'Savoir', label: 'Vie quotidienne (ex. : culture et arts, fêtes, rites, calendrier, assistance aux pauvres…).' },
+      { id: 'fhges-s1-m3-savoir-islam', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C1', category: 'Savoir', label: 'Naissance, expansion et diffusion de l’Islam.' },
+      { id: 'fhges-s1-m3-savoir-vie-islam', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C1', category: 'Savoir', label: 'Vie quotidienne (ex. : culture et arts, fêtes, rites, aumône…).' },
+      { id: 'fhges-s1-m3-savoir-echanges', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C1', category: 'Savoir', label: 'Échanges et apports réciproques.' },
+      { id: 'fhges-s1-m3-savoir-conflits', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C1', category: 'Savoir', label: 'Conflits, discriminations et répressions.' },
+      { id: 'fhges-s1-m3-attendu-ruptures', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C1', category: 'Attendu', label: 'Nommer et dater quatre moments de rupture qui ont marqué l’histoire du fait religieux.' },
+      { id: 'fhges-s1-m3-attendu-periodes', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C2', category: 'Attendu', label: 'Associer les moments clés aux périodes conventionnelles.' },
+      { id: 'fhges-s1-m3-attendu-reperes', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C2', category: 'Attendu', label: 'Associer un repère temporel au moment clé correspondant et à la période conventionnelle correspondante.' },
+      { id: 'fhges-s1-m3-attendu-dater', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C1', category: 'Attendu', label: 'Dater les repères temporels.' },
+      { id: 'fhges-s1-m3-attendu-ere', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C3', category: 'Attendu', label: 'Expliquer le caractère relatif du découpage du temps (ère chrétienne/ère musulmane).' },
+      { id: 'fhges-s1-m3-attendu-influence', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C3', category: 'Attendu', label: 'Exemplifier l’influence que la Chrétienté et l’Islam médiévaux exercent sur la vie quotidienne et sur l’art.' },
+      { id: 'fhges-s1-m3-attendu-relations', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C3', category: 'Attendu', label: 'Exemplifier des apports réciproques, des cohabitations pacifiques et des conflits entre les chrétiens, les juifs et les musulmans au Moyen Âge.' },
+      { id: 'fhges-s1-m3-repere-hegire', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C1', category: 'Repère temporel', label: '622 : début de l’ère musulmane (Hégire).' },
+      { id: 'fhges-s1-m3-culture-patrimoine', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C1', category: 'Savoir culturel', label: 'Exemples issus du patrimoine culturel (architecture, musique, littérature…) se rapportant aux moments clés de la thématique.' },
+      { id: 'fhges-s1-m3-culture-textes', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C1', category: 'Savoir culturel', label: 'Torah, Bible, Coran.' },
+      { id: 'fhges-s1-m3-culture-lieux', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C1', category: 'Savoir culturel', label: 'Jérusalem, Rome, La Mecque.' },
+      { id: 'fhges-s1-m3-culture-jesus', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C1', category: 'Savoir culturel', label: 'Jésus.' },
+      { id: 'fhges-s1-m3-culture-mohammed', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C1', category: 'Savoir culturel', label: 'Mohammed.' },
+      { id: 'fhges-s1-m3-attendu-culture', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C2', category: 'Attendu', label: 'Lier un savoir culturel à un moment clé et à une période conventionnelle.' },
+      { id: 'fhges-s1-m3-competence-frise', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C4', category: 'Attendu de compétence', label: 'Compléter une frise chronologique du IVe millénaire av. J.-C. à nos jours par des traces ou des informations relatives à la thématique de l’année, le début de l’ère chrétienne et les périodes conventionnelles et construire le plan d’un court texte explicatif, en mobilisant des repères temporels significatifs et des termes pour caractériser ces repères.' },
+      { id: 'fhges-s1-m3-competence-corpus', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C2', category: 'Attendu de compétence', label: 'Sélectionner dans un corpus documentaire donné, un document pertinent par rapport à une problématique en lien avec l’histoire du fait religieux et justifier ce choix.' },
+      { id: 'fhges-s1-m3-competence-perspective', subject: 'histoire', topic: 'Moment clé 3', criterion: 'C4', category: 'Attendu de compétence', label: 'Sur la base de documents traitant de l’histoire du fait religieux, construire un tableau à double entrée pour inscrire une réalité d’aujourd’hui dans une perspective historique et l’annoter en expliquant des continuités, des changements, en mobilisant des repères temporels significatifs et un vocabulaire temporel spécifique.' },
+      { id: 'fhges-s1-m4-savoir-schisme', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C1', category: 'Savoir', label: 'Scission des Églises catholique et protestantes.' },
+      { id: 'fhges-s1-m4-savoir-reforme-rupture', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C1', category: 'Savoir', label: 'La Réforme (rupture).' },
+      { id: 'fhges-s1-m4-attendu-ruptures', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C1', category: 'Attendu', label: 'Nommer et dater quatre moments de rupture qui ont marqué l’histoire du fait religieux.' },
+      { id: 'fhges-s1-m4-attendu-periodes', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C2', category: 'Attendu', label: 'Associer les moments clés aux périodes conventionnelles.' },
+      { id: 'fhges-s1-m4-attendu-reperes', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C2', category: 'Attendu', label: 'Associer un repère temporel au moment clé correspondant et à la période conventionnelle correspondante.' },
+      { id: 'fhges-s1-m4-attendu-dater', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C1', category: 'Attendu', label: 'Dater les repères temporels.' },
+      { id: 'fhges-s1-m4-attendu-controverse', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C3', category: 'Attendu', label: 'Expliquer une controverse à propos des pratiques religieuses entre l’Église catholique et les théories de Luther.' },
+      { id: 'fhges-s1-m4-repere-reformes', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C1', category: 'Repère temporel', label: 'XVIe siècle : Réformes protestantes.' },
+      { id: 'fhges-s1-m4-culture-patrimoine', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C1', category: 'Savoir culturel', label: 'Exemples issus du patrimoine culturel (architecture, musique, littérature…) se rapportant aux moments clés de la thématique.' },
+      { id: 'fhges-s1-m4-culture-luther', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C1', category: 'Savoir culturel', label: 'Martin Luther.' },
+      { id: 'fhges-s1-m4-attendu-culture', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C2', category: 'Attendu', label: 'Lier un savoir culturel à un moment clé et à une période conventionnelle.' },
+      { id: 'fhges-s1-m4-competence-frise', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C4', category: 'Attendu de compétence', label: 'Compléter une frise chronologique du IVe millénaire av. J.-C. à nos jours par des traces ou des informations relatives à la thématique de l’année, le début de l’ère chrétienne et les périodes conventionnelles et construire le plan d’un court texte explicatif, en mobilisant des repères temporels significatifs et des termes pour caractériser ces repères.' },
+      { id: 'fhges-s1-m4-competence-corpus', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C2', category: 'Attendu de compétence', label: 'Sélectionner dans un corpus documentaire donné, un document pertinent par rapport à une problématique en lien avec l’histoire du fait religieux et justifier ce choix.' },
+      { id: 'fhges-s1-m4-competence-perspective', subject: 'histoire', topic: 'Moment clé 4', criterion: 'C4', category: 'Attendu de compétence', label: 'Sur la base de documents traitant de l’histoire du fait religieux, construire un tableau à double entrée pour inscrire une réalité d’aujourd’hui dans une perspective historique et l’annoter en expliquant des continuités, des changements, en mobilisant des repères temporels significatifs et un vocabulaire temporel spécifique.' },
+      { id: 'fhges-s1-m5-savoir-lumieres', subject: 'histoire', topic: 'Moment clé 5', criterion: 'C1', category: 'Savoir', label: 'Remise en cause de la société d’Ancien Régime : Déclaration des droits de l’homme et du citoyen (tolérance religieuse et liberté de conscience et de pensée).' },
+      { id: 'fhges-s1-m5-savoir-lumieres-rupture', subject: 'histoire', topic: 'Moment clé 5', criterion: 'C1', category: 'Savoir', label: 'Les Lumières (rupture).' },
+      { id: 'fhges-s1-m5-savoir-revolution', subject: 'histoire', topic: 'Moment clé 5', criterion: 'C1', category: 'Savoir', label: 'Liberté de culte et d’opinion inscrite dans la Constitution.' },
+      { id: 'fhges-s1-m5-savoir-revolution-rupture', subject: 'histoire', topic: 'Moment clé 5', criterion: 'C1', category: 'Savoir', label: 'La révolution belge (rupture).' },
+      { id: 'fhges-s1-m5-savoir-pluralisme', subject: 'histoire', topic: 'Moment clé 5', criterion: 'C1', category: 'Savoir', label: 'Pluralisme des convictions religieuses et philosophiques en Europe.' },
+      { id: 'fhges-s1-m5-savoir-liberte-culte', subject: 'histoire', topic: 'Moment clé 5', criterion: 'C1', category: 'Savoir', label: 'Liberté de culte en Belgique.' },
+      { id: 'fhges-s1-m5-attendu-ruptures', subject: 'histoire', topic: 'Moment clé 5', criterion: 'C1', category: 'Attendu', label: 'Nommer et dater quatre moments de rupture qui ont marqué l’histoire du fait religieux.' },
+      { id: 'fhges-s1-m5-attendu-periodes', subject: 'histoire', topic: 'Moment clé 5', criterion: 'C2', category: 'Attendu', label: 'Associer les moments clés aux périodes conventionnelles.' },
+      { id: 'fhges-s1-m5-attendu-reperes', subject: 'histoire', topic: 'Moment clé 5', criterion: 'C2', category: 'Attendu', label: 'Associer un repère temporel au moment clé correspondant et à la période conventionnelle correspondante.' },
+      { id: 'fhges-s1-m5-attendu-dater', subject: 'histoire', topic: 'Moment clé 5', criterion: 'C1', category: 'Attendu', label: 'Dater les repères temporels.' },
+      { id: 'fhges-s1-m5-attendu-constitution', subject: 'histoire', topic: 'Moment clé 5', criterion: 'C3', category: 'Attendu', label: 'Expliquer des changements induits par la Constitution sur le plan des convictions religieuses et philosophiques.' },
+      { id: 'fhges-s1-m5-repere-revolution', subject: 'histoire', topic: 'Moment clé 5', criterion: 'C1', category: 'Repère temporel', label: '1789 : Révolution française.' },
+      { id: 'fhges-s1-m5-repere-declaration', subject: 'histoire', topic: 'Moment clé 5', criterion: 'C1', category: 'Repère temporel', label: '1789 : Déclaration des droits de l’homme et du citoyen.' },
+      { id: 'fhges-s1-m5-repere-constitution', subject: 'histoire', topic: 'Moment clé 5', criterion: 'C1', category: 'Repère temporel', label: '1831 : Constitution belge.' },
+      { id: 'fhges-s1-m5-culture-patrimoine', subject: 'histoire', topic: 'Moment clé 5', criterion: 'C1', category: 'Savoir culturel', label: 'Exemples issus du patrimoine culturel (architecture, musique, littérature…) se rapportant aux moments clés de la thématique.' },
+      { id: 'fhges-s1-m5-culture-lumieres', subject: 'histoire', topic: 'Moment clé 5', criterion: 'C1', category: 'Savoir culturel', label: 'Un(e) acteur/actrice du mouvement des Lumières (ex. : Émilie du Châtelet, Condorcet, Voltaire…).' },
+      { id: 'fhges-s1-m5-attendu-culture', subject: 'histoire', topic: 'Moment clé 5', criterion: 'C2', category: 'Attendu', label: 'Lier un savoir culturel à un moment clé et à une période conventionnelle.' },
+      { id: 'fhges-s1-m5-competence-frise', subject: 'histoire', topic: 'Moment clé 5', criterion: 'C4', category: 'Attendu de compétence', label: 'Compléter une frise chronologique du IVe millénaire av. J.-C. à nos jours par des traces ou des informations relatives à la thématique de l’année, le début de l’ère chrétienne et les périodes conventionnelles et construire le plan d’un court texte explicatif, en mobilisant des repères temporels significatifs et des termes pour caractériser ces repères.' },
+      { id: 'fhges-s1-m5-competence-corpus', subject: 'histoire', topic: 'Moment clé 5', criterion: 'C2', category: 'Attendu de compétence', label: 'Sélectionner dans un corpus documentaire donné, un document pertinent par rapport à une problématique en lien avec l’histoire du fait religieux et justifier ce choix.' },
+      { id: 'fhges-s1-m5-competence-perspective', subject: 'histoire', topic: 'Moment clé 5', criterion: 'C4', category: 'Attendu de compétence', label: 'Sur la base de documents traitant de l’histoire du fait religieux, construire un tableau à double entrée pour inscrire une réalité d’aujourd’hui dans une perspective historique et l’annoter en expliquant des continuités, des changements, en mobilisant des repères temporels significatifs et un vocabulaire temporel spécifique.' },
       { id: 'geo-t1-c1-reperes', subject: 'geographie', topic: 'Thème 1', criterion: 'C1', label: 'Repérer les grands foyers de peuplement et les principales agglomérations.' },
       { id: 'geo-t1-c2-cartes', subject: 'geographie', topic: 'Thème 1', criterion: 'C2', label: 'Lire une carte ou un document pour décrire la répartition de la population et l’occupation du sol.' },
       { id: 'geo-t1-c3-localisation', subject: 'geographie', topic: 'Thème 1', criterion: 'C3', label: 'Expliquer la localisation des villes et des populations à l’aide de facteurs naturels et humains.' },
@@ -2304,6 +2407,18 @@
       { id: 'ses-t1-c2-informations', subject: 'sciences_economiques', topic: 'Sujet 1', criterion: 'C2', label: 'Sélectionner des informations pertinentes dans des documents sur les échanges économiques et sociaux numériques.' },
       { id: 'ses-t1-c3-analyse', subject: 'sciences_economiques', topic: 'Sujet 1', criterion: 'C3', label: 'Analyser des enjeux du numérique : données personnelles, identité, cyberharcèlement, fracture numérique et algorithmes.' },
       { id: 'ses-t1-c4-argumentation', subject: 'sciences_economiques', topic: 'Sujet 1', criterion: 'C4', label: 'Défendre un point de vue argumenté sur les échanges numériques en mobilisant des exemples.' },
+      { id: 'fhges-s1-sf-frise-relations', subject: 'commun', topic: 'transversal', criterion: 'C2', category: 'Attendu de savoir-faire', appliesTo: 'histoire', label: 'Lire un(e) tableau/frise chronologique pour mettre en évidence une antériorité, une simultanéité, une postériorité entre deux phénomènes.' },
+      { id: 'fhges-s1-sf-duree', subject: 'commun', topic: 'transversal', criterion: 'C2', category: 'Attendu de savoir-faire', appliesTo: 'histoire', label: 'Mesurer la durée d’un phénomène sur un(e) tableau/frise chronologique.' },
+      { id: 'fhges-s1-sf-evenements-phenomenes', subject: 'commun', topic: 'transversal', criterion: 'C1', category: 'Attendu de savoir-faire', appliesTo: 'histoire', label: 'Distinguer sur un(e) tableau/frise chronologique des évènements et des phénomènes.' },
+      { id: 'fhges-s1-sf-graduation', subject: 'commun', topic: 'transversal', criterion: 'C2', category: 'Attendu de savoir-faire', appliesTo: 'histoire', label: 'Graduer en millénaires une frise chronologique selon une échelle mesurée.' },
+      { id: 'fhges-s1-sf-pertinence-internet', subject: 'commun', topic: 'transversal', criterion: 'C3', category: 'Attendu de savoir-faire', appliesTo: 'histoire', label: 'Justifier la pertinence d’une page internet par rapport à une question de recherche.' },
+      { id: 'fhges-s1-sf-portail-numerique', subject: 'commun', topic: 'transversal', criterion: 'C2', category: 'Attendu de savoir-faire', appliesTo: 'histoire', label: 'Sélectionner une information en référence à un repère temporel, une thématique en recourant à un portail numérique.' },
+      { id: 'fhges-s1-sf-date-document', subject: 'commun', topic: 'transversal', criterion: 'C2', category: 'Attendu de savoir-faire', appliesTo: 'histoire', label: 'Distinguer la date de production d’un document de la date ou de la période évoquée dans ce document.' },
+      { id: 'fhges-s1-sf-exploiter-document', subject: 'commun', topic: 'transversal', criterion: 'C2', category: 'Attendu de savoir-faire', appliesTo: 'histoire', label: 'Exploiter un document pour répondre à une question de recherche.' },
+      { id: 'fhges-s1-sf-cause-consequence', subject: 'commun', topic: 'transversal', criterion: 'C3', category: 'Attendu de savoir-faire', appliesTo: 'histoire', label: 'Identifier, dans un texte court, une cause et une conséquence explicite d’un fait ou d’un changement.' },
+      { id: 'fhges-s1-sf-comparer-documents', subject: 'commun', topic: 'transversal', criterion: 'C2', category: 'Attendu de savoir-faire', appliesTo: 'histoire', label: 'Comparer deux documents de nature différente pour identifier des ressemblances et des différences.' },
+      { id: 'fhges-s1-sf-selection-document', subject: 'commun', topic: 'transversal', criterion: 'C2', category: 'Attendu de savoir-faire', appliesTo: 'histoire', label: 'Sélectionner dans un document des informations utiles pour répondre à une question de recherche.' },
+      { id: 'fhges-s1-sf-tableau-double-entree', subject: 'commun', topic: 'transversal', criterion: 'C4', category: 'Attendu de savoir-faire', appliesTo: 'histoire', label: 'Organiser dans un tableau à double entrée des informations sélectionnées dans un document.' },
       { id: 'common-c1-vocabulaire', subject: 'commun', topic: 'transversal', criterion: 'C1', label: 'Transversal — Mobiliser les repères, notions et mots-clés adaptés au sujet étudié.' },
       { id: 'common-c2-documents', subject: 'commun', topic: 'transversal', criterion: 'C2', label: 'Transversal — Prélever et organiser des informations utiles à partir de documents, cartes, données ou témoignages.' },
       { id: 'common-c3-analyse', subject: 'commun', topic: 'transversal', criterion: 'C3', label: 'Transversal — Répondre à la question en expliquant les faits et en tenant compte du contexte.' },
@@ -2391,13 +2506,14 @@
     function sousClassementsPourMatiere(matiere, quetes = meQuetes) {
       const cle = normaliserMatiere(matiere);
       const fixes = MATIERES[cle].sousClassements;
-      if (fixes.length && cle !== 'sciences_economiques') return [...fixes];
       const personnalises = [...new Set(quetes
         .filter(quete => normaliserMatiere(quete.subject) === cle)
         .map(quete => typeof quete.topic === 'string' ? quete.topic.trim() : '')
         .filter(topic => topic && topic !== SOUS_CLASSEMENT_PAR_DEFAUT &&
           !fixes.includes(topic)))]
         .sort((a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' }));
+      if (cle === 'histoire') return [...fixes, ...personnalises];
+      if (fixes.length && cle !== 'sciences_economiques') return [...fixes];
       return [...fixes, ...personnalises];
     }
 
@@ -3066,12 +3182,15 @@
       return sousClassementsPourMatiere(normaliserMatiere(matiere));
     }
 
-    function attendusPourTopic(matiere, topic) {
+    function attendusPourTopic(matiere, topic, inclureAnciens = false) {
       const sujet = normaliserMatiere(matiere);
-      return MICRO_ATTENDUS_EVALUATION.filter(attendu =>
-        (attendu.subject === sujet && attendu.topic === topic) ||
-        (attendu.subject === 'commun' && attendu.topic === 'transversal')
-      );
+      return MICRO_ATTENDUS_EVALUATION.filter(attendu => {
+        if (attendu.legacy && !inclureAnciens) return false;
+        if (attendu.subject === sujet && attendu.topic === topic) return true;
+        if (attendu.subject !== 'commun' || attendu.topic !== 'transversal') return false;
+        if (attendu.appliesTo) return attendu.appliesTo === sujet;
+        return sujet !== 'histoire' || inclureAnciens;
+      });
     }
 
     function afficherAttendusMission(selection = []) {
@@ -3079,8 +3198,23 @@
       if (!container) return;
       const subject = normaliserMatiere(document.getElementById('q-subject').value);
       const topic = document.getElementById('q-topic').value.trim();
-      const attendus = attendusPourTopic(subject, topic);
+      const selectionValide = new Set(selection);
+      const attendus = attendusPourTopic(subject, topic).concat(
+        subject === 'histoire'
+          ? attendusPourTopic(subject, topic, true).filter(attendu =>
+            (attendu.legacy ||
+              (attendu.subject === 'commun' && !attendu.appliesTo)) &&
+            selectionValide.has(attendu.id))
+          : []
+      );
       container.replaceChildren();
+
+      if (subject === 'histoire') {
+        const aide = document.createElement('p');
+        aide.textContent =
+          'Les formulations reprennent le référentiel FHGES 2022. Ouvre une catégorie pour cocher les savoirs et attendus; C1–C4 sont les critères de la grille ChronoQuest.';
+        container.appendChild(aide);
+      }
 
       if (!attendus.length) {
         const message = document.createElement('p');
@@ -3090,7 +3224,6 @@
         return;
       }
 
-      const selectionValide = new Set(selection);
       COMPETENCE_KEYS.forEach(critere => {
         const groupeAttendus = attendus.filter(attendu => attendu.criterion === critere);
         if (!groupeAttendus.length) return;
@@ -3100,17 +3233,36 @@
         legend.textContent = `${critere} — ${CRITERES_EVALUATION[critere]}`;
         fieldset.appendChild(legend);
 
-        groupeAttendus.forEach(attendu => {
-          const label = document.createElement('label');
-          label.className = 'assessment-outcome-option';
-          const checkbox = document.createElement('input');
-          checkbox.type = 'checkbox';
-          checkbox.value = attendu.id;
-          checkbox.checked = selectionValide.has(attendu.id);
-          const texte = document.createElement('span');
-          texte.textContent = attendu.label;
-          label.append(checkbox, texte);
-          fieldset.appendChild(label);
+        const categorieAttendu = attendu => attendu.legacy ||
+          (subject === 'histoire' && attendu.subject === 'commun' && !attendu.appliesTo)
+          ? 'Ancien suivi'
+          : (attendu.category || 'Suivi ChronoQuest');
+        const categories = [...new Set(groupeAttendus.map(categorieAttendu))];
+        categories.forEach(categorie => {
+          const groupeCategorie = document.createElement('details');
+          groupeCategorie.className = 'assessment-outcome-category';
+          const itemsCategorie = groupeAttendus.filter(attendu =>
+            categorieAttendu(attendu) === categorie
+          );
+          const titreCategorie = document.createElement('summary');
+          titreCategorie.textContent = `${categorie} (${itemsCategorie.length})`;
+          groupeCategorie.open = itemsCategorie.some(attendu =>
+            selectionValide.has(attendu.id)
+          );
+          groupeCategorie.appendChild(titreCategorie);
+          itemsCategorie.forEach(attendu => {
+              const label = document.createElement('label');
+              label.className = 'assessment-outcome-option';
+              const checkbox = document.createElement('input');
+              checkbox.type = 'checkbox';
+              checkbox.value = attendu.id;
+              checkbox.checked = selectionValide.has(attendu.id);
+              const texte = document.createElement('span');
+              texte.textContent = attendu.label;
+              label.append(checkbox, texte);
+              groupeCategorie.appendChild(label);
+            });
+          fieldset.appendChild(groupeCategorie);
         });
         container.appendChild(fieldset);
       });
@@ -3148,7 +3300,14 @@
         `Ouvre un critère pour consulter ses attendus. Pour les cocher pour une mission, crée une mission pour ce classement ou modifie une mission existante.`;
       const listeThemes = document.createElement('div');
       listeThemes.className = 'teacher-learning-topic-list';
-      container.append(titre, aide, listeThemes);
+      container.append(titre, aide);
+      if (matiere === 'histoire') {
+        const source = document.createElement('p');
+        source.textContent =
+          'Référentiel FHGES 2022, formation historique de 1re secondaire, pp. 60–62. Les catégories C1–C4 sont celles de la grille ChronoQuest.';
+        container.appendChild(source);
+      }
+      container.appendChild(listeThemes);
 
       if (!themes.length) {
         const message = document.createElement('p');
@@ -3163,7 +3322,8 @@
         const section = document.createElement('section');
         section.className = 'teacher-learning-topic';
         const titreTheme = document.createElement('h4');
-        titreTheme.textContent = `${classement} : ${theme}`;
+        titreTheme.textContent =
+          LIBELLES_TOPICS_EVALUATION[matiere]?.[theme] || `${classement} : ${theme}`;
         const criteres = document.createElement('div');
         criteres.className = 'teacher-learning-criteria';
 
@@ -3178,7 +3338,9 @@
           const liste = document.createElement('ul');
           groupeAttendus.forEach(attendu => {
             const element = document.createElement('li');
-            element.textContent = attendu.label;
+            element.textContent = attendu.category
+              ? `${attendu.category} · ${attendu.label}`
+              : attendu.label;
             liste.appendChild(element);
           });
           details.append(summary, liste);
@@ -4131,18 +4293,23 @@
       });
       groupe.appendChild(criteres);
 
+      const attendusDuTopic = attendusPourTopic(subject, topic, true);
       const detailsAttendus = document.createElement('details');
       const summaryAttendus = document.createElement('summary');
-      summaryAttendus.textContent = `Micro-attendus (${attendusPourTopic(subject, topic).length})`;
+      summaryAttendus.textContent = subject === 'histoire'
+        ? `Savoirs et attendus (${attendusDuTopic.length})`
+        : `Micro-attendus (${attendusDuTopic.length})`;
       detailsAttendus.appendChild(summaryAttendus);
       detailsAttendus.open = openByDefault;
-      attendusPourTopic(subject, topic).forEach(attendu => {
+      attendusDuTopic.forEach(attendu => {
         const preuves = lignes.filter(item => item.expectation_id === attendu.id);
         const evaluation = choisirEvaluationEffective(preuves);
         const row = document.createElement('div');
         row.className = 'assessment-grade-row';
         const label = document.createElement('span');
-        label.textContent = `${attendu.criterion} — ${attendu.label}`;
+        label.textContent = `${attendu.criterion} — ${
+          attendu.category ? `${attendu.category} · ` : ''
+        }${attendu.label}`;
         row.append(label, afficherResultatEvaluation(evaluation));
         if (editable) {
           row.appendChild(creerSelecteurNiveau(evaluation, {
@@ -6302,7 +6469,7 @@
       }
 
       const attendusAutorises = new Set(
-        attendusPourTopic(subject, topic).map(attendu => attendu.id)
+        attendusPourTopic(subject, topic, true).map(attendu => attendu.id)
       );
       const missionMiseAJour = {
         ...quete,
@@ -6591,7 +6758,7 @@
               }
               const sujet = normaliserMatiere(q.subject);
               const moment = sousClassementQuete(q);
-              const attendusDuJeu = attendusPourTopic(sujet, moment)
+              const attendusDuJeu = attendusPourTopic(sujet, moment, true)
                 .filter(attendu => Array.isArray(q.assessmentOutcomes) &&
                   q.assessmentOutcomes.includes(attendu.id));
               const competences = document.createElement('div');
@@ -6602,7 +6769,9 @@
               if (attendusDuJeu.length) {
                 attendusDuJeu.forEach(attendu => {
                   const element = document.createElement('li');
-                  element.textContent = `${attendu.criterion} · ${attendu.label}`;
+                  element.textContent = `${attendu.criterion} · ${
+                    attendu.category ? `${attendu.category} · ` : ''
+                  }${attendu.label}`;
                   listeCompetences.appendChild(element);
                 });
               } else {
