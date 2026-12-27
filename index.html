@@ -1743,7 +1743,7 @@
               </select>
               <label id="q-topic-label" for="q-topic">Moment clé</label>
               <input id="q-topic" list="q-topic-options" required maxlength="100" placeholder="Choisir ou saisir un moment clé"
-                oninput="actualiserSelectionClassement()" onchange="actualiserAttendusMission()">
+                oninput="actualiserSelectionClassement(); actualiserAttendusMission()">
               <datalist id="q-topic-options"></datalist>
               <small class="topic-choice-hint">Ou clique directement sur un moment clé, thème ou sujet :</small>
               <div id="q-topic-choices" class="topic-choice-menu" role="group"
@@ -6028,11 +6028,6 @@
             const selectionne = valeur === champ.value.trim();
             bouton.classList.toggle('selected', selectionne);
             bouton.setAttribute('aria-pressed', String(selectionne));
-            bouton.addEventListener('click', () => {
-              champ.value = valeur;
-              actualiserOptionsSousClassement(cle, champ, options);
-              actualiserAttendusMission();
-            });
             menuClassements.appendChild(bouton);
           }
         });
@@ -6052,6 +6047,16 @@
       document.getElementById('q-topic').value = '';
       actualiserLibelleSousClassement();
     }
+
+    document.getElementById('q-topic-choices').addEventListener('click', event => {
+      const bouton = event.target instanceof Element
+        ? event.target.closest('button[data-topic]')
+        : null;
+      if (!bouton) return;
+      document.getElementById('q-topic').value = bouton.dataset.topic;
+      actualiserSelectionClassement();
+      actualiserAttendusMission();
+    });
 
     document.querySelectorAll('[role="tablist"]').forEach(tablist => {
       tablist.addEventListener('keydown', event => {
