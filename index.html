@@ -377,6 +377,28 @@
       text-align: center;
       line-height: 1.3;
     }
+    .topic-choice-hint {
+      display: block;
+      margin: -8px 0 8px;
+      color: var(--text-muted);
+    }
+    .topic-choice-menu {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+      gap: 8px;
+      margin: 0 0 16px;
+    }
+    .topic-choice-menu button {
+      width: 100%;
+      min-height: 44px;
+      margin: 0;
+      padding: 10px 12px;
+    }
+    .topic-choice-menu button.selected {
+      background: var(--primary);
+      border-color: var(--text);
+      color: #171923;
+    }
 
     .tabs button {
       padding: 12px 24px;
@@ -518,12 +540,51 @@
     }
     .assessment-criterion-group legend { padding: 0 6px; font-weight: 900; }
     .assessment-outcome-option {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
+      display: grid;
+      grid-template-columns: 20px minmax(0, 1fr);
+      align-items: start;
+      gap: 10px;
       margin: 8px 0;
+      padding: 8px;
+      border-radius: 8px;
+      cursor: pointer;
     }
-    .assessment-outcome-option input { margin-top: 4px; }
+    .assessment-outcome-option:hover { background: rgba(245,203,78,0.08); }
+    .assessment-outcome-option input[type="checkbox"] {
+      box-sizing: border-box;
+      width: 18px;
+      min-width: 18px;
+      height: 18px;
+      margin: 2px 0 0;
+      padding: 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .assessment-outcome-option span { line-height: 1.45; }
+    .teacher-learning-reference {
+      margin: 18px 0;
+      padding: 16px;
+      border: 1px solid rgba(37,43,58,0.2);
+      border-radius: 12px;
+      background: rgba(245,189,53,0.06);
+    }
+    .teacher-learning-reference h3 { margin-top: 0; }
+    .teacher-learning-topic-list,
+    .teacher-learning-criteria { display: grid; gap: 10px; }
+    .teacher-learning-topic {
+      padding: 12px;
+      border: 1px solid rgba(37,43,58,0.16);
+      border-radius: 10px;
+    }
+    .teacher-learning-topic h4 { margin: 0 0 10px; }
+    .teacher-learning-criterion {
+      padding: 10px 12px;
+      border: 1px solid rgba(37,43,58,0.16);
+      border-radius: 8px;
+      background: rgba(255,255,255,0.04);
+    }
+    .teacher-learning-criterion > summary { cursor: pointer; font-weight: 900; }
+    .teacher-learning-criterion ul { margin-bottom: 0; }
     .assessment-book-group {
       margin: 16px 0;
       padding: 14px;
@@ -1513,6 +1574,12 @@
             aria-controls="report" tabindex="-1" onclick="basculerOngletEleve('report')">Mon Bilan</button>
         </nav>
       </div>
+      <h2 id="student-period-heading" class="page-view-title" hidden>
+        Choisis un moment clé, un thème ou un sujet
+      </h2>
+      <p id="student-period-help" class="results-empty" hidden>
+        Sélectionne un bouton ci-dessous pour afficher les missions de ce classement.
+      </p>
       <nav id="student-period-tabs" class="tabs period-tabs" role="tablist"
         aria-label="Moments clés, thèmes et sujets" hidden></nav>
 
@@ -1668,11 +1735,14 @@
               </select>
               <label id="q-topic-label" for="q-topic">Moment clé</label>
               <input id="q-topic" list="q-topic-options" required maxlength="100" placeholder="Choisir ou saisir un moment clé"
-                onchange="actualiserAttendusMission()">
+                oninput="actualiserSelectionClassement()" onchange="actualiserAttendusMission()">
               <datalist id="q-topic-options"></datalist>
+              <small class="topic-choice-hint">Ou clique directement sur un moment clé, thème ou sujet :</small>
+              <div id="q-topic-choices" class="topic-choice-menu" role="group"
+                aria-label="Classements disponibles pour la matière sélectionnée"></div>
               <fieldset>
                 <legend>Micro-attendus évalués par cette mission</legend>
-                <p>Choisis les attendus réellement évalués par le jeu. Les résultats C1–C4 du jeu seront associés à ces attendus; l’enseignant pourra les ajuster ensuite.</p>
+                <p>Coche les attendus réellement évalués par le jeu. Les résultats C1–C4 seront associés à ces attendus et enregistrés avec la mission.</p>
                 <div id="q-assessment-outcomes" class="assessment-outcomes-list"></div>
               </fieldset>
 
@@ -1750,6 +1820,8 @@
             <article id="teacher-manage-quests-panel" class="paper" hidden>
               <h2>Missions gérées (<span id="quest-count" aria-live="polite">0</span>)</h2>
               <p class="results-empty">Pour un jeu intégré, tu peux modifier ici son classement sans changer son code.</p>
+              <section id="teacher-topic-learning" class="teacher-learning-reference"
+                aria-live="polite"></section>
               <div id="teacher-quests-list" aria-live="polite">
                 <!-- Liste générée dynamiquement -->
               </div>
@@ -2269,6 +2341,8 @@
     let supabaseClient = null;
     let enseignantConnecte = false;
     let enseignantId = null;
+    let enseignantEmail = '';
+    let attributionsQuetes = new Map();
     let sessionRevision = 0;
     let droitsEnseignant = { isAdmin: false, subjects: [] };
     let ongletEnseignantActif = 'account';
@@ -2524,6 +2598,8 @@
       }
       enseignantConnecte = false;
       enseignantId = null;
+      enseignantEmail = '';
+      attributionsQuetes = new Map();
       droitsEnseignant = { isAdmin: false, subjects: [] };
       document.getElementById('test-navigation').hidden = true;
       modeApercuEnseignant = false;
@@ -2555,6 +2631,7 @@
             throw new Error('Le profil enseignant ne contient pas de matières autorisées.');
           }
           enseignantId = session.user.id;
+          enseignantEmail = String(session.user.email || '').trim().toLocaleLowerCase('fr');
           droitsEnseignant = {
             isAdmin: profil.is_admin === true,
             subjects: profil.subjects.filter(subject =>
@@ -2986,7 +3063,7 @@
     }
 
     function topicsEvaluation(matiere) {
-      return Object.keys(LIBELLES_TOPICS_EVALUATION[normaliserMatiere(matiere)] || {});
+      return sousClassementsPourMatiere(normaliserMatiere(matiere));
     }
 
     function attendusPourTopic(matiere, topic) {
@@ -3052,6 +3129,72 @@
         document.querySelectorAll('#q-assessment-outcomes input:checked'),
         input => input.value
       );
+    }
+
+    function rendreReferentielCompetencesEnseignant() {
+      const container = document.getElementById('teacher-topic-learning');
+      if (!container) return;
+      container.replaceChildren();
+
+      const matiere = normaliserMatiere(matiereGestionActive);
+      const classement = MATIERES[matiere].sousClassement;
+      const themes = sousOngletGestionActif === '*'
+        ? sousClassementsPourMatiere(matiere)
+        : [sousOngletGestionActif];
+      const titre = document.createElement('h3');
+      titre.textContent = `Compétences et attendus · ${MATIERES[matiere].label}`;
+      const aide = document.createElement('p');
+      aide.textContent =
+        `Ouvre un critère pour consulter ses attendus. Pour les cocher pour une mission, crée une mission pour ce classement ou modifie une mission existante.`;
+      const listeThemes = document.createElement('div');
+      listeThemes.className = 'teacher-learning-topic-list';
+      container.append(titre, aide, listeThemes);
+
+      if (!themes.length) {
+        const message = document.createElement('p');
+        message.className = 'results-empty';
+        message.textContent = `Aucun ${classement.toLocaleLowerCase('fr')} n’est encore disponible pour cette matière.`;
+        listeThemes.appendChild(message);
+        return;
+      }
+
+      themes.forEach(theme => {
+        const attentes = attendusPourTopic(matiere, theme);
+        const section = document.createElement('section');
+        section.className = 'teacher-learning-topic';
+        const titreTheme = document.createElement('h4');
+        titreTheme.textContent = `${classement} : ${theme}`;
+        const criteres = document.createElement('div');
+        criteres.className = 'teacher-learning-criteria';
+
+        COMPETENCE_KEYS.forEach(critere => {
+          const groupeAttendus = attentes.filter(attendu => attendu.criterion === critere);
+          if (!groupeAttendus.length) return;
+
+          const details = document.createElement('details');
+          details.className = 'teacher-learning-criterion';
+          const summary = document.createElement('summary');
+          summary.textContent = `${critere} — ${CRITERES_EVALUATION[critere]} (${groupeAttendus.length})`;
+          const liste = document.createElement('ul');
+          groupeAttendus.forEach(attendu => {
+            const element = document.createElement('li');
+            element.textContent = attendu.label;
+            liste.appendChild(element);
+          });
+          details.append(summary, liste);
+          criteres.appendChild(details);
+        });
+
+        const boutonCreation = document.createElement('button');
+        boutonCreation.type = 'button';
+        boutonCreation.className = 'quiet';
+        boutonCreation.textContent = `Créer une mission pour ce ${classement.toLocaleLowerCase('fr')}`;
+        boutonCreation.addEventListener('click', () =>
+          preparerCreationMissionPourClassement(matiere, theme)
+        );
+        section.append(titreTheme, criteres, boutonCreation);
+        listeThemes.appendChild(section);
+      });
     }
 
     function normaliserCompetences(donnees = {}) {
@@ -5157,6 +5300,8 @@
       const choixMatieres = vueEleveActive === 'subjects';
       document.getElementById('student-navigation').hidden = !choixMatieres;
       document.getElementById('student-period-tabs').hidden = vueEleveActive !== 'periods';
+      document.getElementById('student-period-heading').hidden = vueEleveActive !== 'periods';
+      document.getElementById('student-period-help').hidden = vueEleveActive !== 'periods';
       document.getElementById('hub').hidden = vueEleveActive !== 'games';
       document.getElementById('report').hidden = vueEleveActive !== 'report';
       document.getElementById('student-view-back').hidden =
@@ -5534,6 +5679,20 @@
       document.getElementById('q-title').focus();
     }
 
+    function preparerCreationMissionPourClassement(matiere, theme) {
+      const subject = normaliserMatiere(matiere);
+      if (!enseignantConnecte || !matiereAutorisee(subject)) return;
+
+      ouvrirCreationMission();
+      document.getElementById('q-subject').value = subject;
+      document.getElementById('q-topic').value = theme;
+      actualiserLibelleSousClassement();
+      actualiserAttendusMission([]);
+      document.getElementById('quest-save-status').textContent =
+        `Classement sélectionné : ${MATIERES[subject].label} · ${theme}. Coche les attendus évalués par la mission.`;
+      document.getElementById('q-title').focus();
+    }
+
     function initialiserChoixMatieresCollegue() {
       const conteneur = document.getElementById('colleague-subject-options');
       if (!conteneur || conteneur.childElementCount) return;
@@ -5685,13 +5844,41 @@
       const valeurActuelle = champ.value.trim();
       if (valeurActuelle) valeurs.add(valeurActuelle);
       options.replaceChildren();
+      const menuClassements = document.getElementById('q-topic-choices');
+      if (menuClassements) menuClassements.replaceChildren();
       [...valeurs]
         .sort((a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' }))
         .forEach(valeur => {
           const option = document.createElement('option');
           option.value = valeur;
           options.appendChild(option);
+          if (menuClassements) {
+            const bouton = document.createElement('button');
+            bouton.type = 'button';
+            bouton.className = 'quiet';
+            bouton.dataset.topic = valeur;
+            bouton.textContent = valeur;
+            const selectionne = valeur === champ.value.trim();
+            bouton.classList.toggle('selected', selectionne);
+            bouton.setAttribute('aria-pressed', String(selectionne));
+            bouton.addEventListener('click', () => {
+              champ.value = valeur;
+              actualiserOptionsSousClassement(cle, champ, options);
+              actualiserAttendusMission();
+            });
+            menuClassements.appendChild(bouton);
+          }
         });
+    }
+
+    function actualiserSelectionClassement() {
+      const champ = document.getElementById('q-topic');
+      const valeurActuelle = champ.value.trim();
+      document.querySelectorAll('#q-topic-choices button').forEach(bouton => {
+        const selectionne = bouton.dataset.topic === valeurActuelle;
+        bouton.classList.toggle('selected', selectionne);
+        bouton.setAttribute('aria-pressed', String(selectionne));
+      });
     }
 
     function changerMatiereMission() {
@@ -5801,6 +5988,25 @@
             .select('id,title,description,subject,topic,classrooms,code,url,image_data,is_hidden');
           if (resultat.error) throw resultat.error;
           data = resultat.data;
+        }
+
+        attributionsQuetes = new Map();
+        if (enseignantConnecte && data && data.length > 0) {
+          const { data: attributions, error: erreurAttributions } = await supabaseClient
+            .from('hub_game_attributions')
+            .select('game_id,created_by_email,created_at');
+          if (erreurAttributions) throw erreurAttributions;
+          attributionsQuetes = new Map((attributions || []).map(attribution => [
+            String(attribution.game_id),
+            {
+              creatorEmail: typeof attribution.created_by_email === 'string'
+                ? attribution.created_by_email
+                : '',
+              createdAt: typeof attribution.created_at === 'string'
+                ? attribution.created_at
+                : ''
+            }
+          ]));
         }
 
         const catalogueParId = new Map(quetesCatalogue.map(quete => [String(quete.id), quete]));
@@ -6000,6 +6206,12 @@
       };
       const changement = { id: String(quete.id), type: 'upsert', quest: quete };
       meQuetes = fusionnerQuetes(meQuetes, [quete]);
+      if (!ancienneQuete && enseignantEmail) {
+        attributionsQuetes.set(String(quete.id), {
+          creatorEmail: enseignantEmail,
+          createdAt: new Date().toISOString()
+        });
+      }
       matiereGestionActive = subject;
       sousOngletGestionActif = topic;
       changementsQuetesEnAttente = changementsQuetesEnAttente
@@ -6208,6 +6420,7 @@
     function rafraichirQuetes() {
       rendreSousOngletsEleve();
       rendreSousOngletsGestion();
+      rendreReferentielCompetencesEnseignant();
 
       // Mettre à jour l'espace enseignant
       const teacherContainer = document.getElementById('teacher-quests-list');
@@ -6222,7 +6435,8 @@
       if (quetesGestionVisibles.length === 0) {
         const message = document.createElement('p');
         message.className = 'results-empty';
-        message.textContent = `Aucune mission en ${MATIERES[matiereGestionActive].label} pour ce sous-classement.`;
+        message.textContent =
+          `Aucune mission n’est enregistrée pour ${MATIERES[matiereGestionActive].sousClassement.toLocaleLowerCase('fr')} « ${sousOngletGestionActif} » en ${MATIERES[matiereGestionActive].label}. Tu peux en créer une à partir des attendus ci-dessus.`;
         teacherContainer.appendChild(message);
       }
 
@@ -6250,7 +6464,23 @@
         const classes = document.createElement('small');
         classes.style.cssText = 'display:block; color:var(--text-muted);';
         classes.textContent = `Classes : ${nomClassesCibles(q)}`;
-        details.append(titre, matiereEtTheme, classes);
+        const provenance = document.createElement('small');
+        provenance.style.cssText = 'display:block; color:var(--text-muted);';
+        const attribution = enseignantConnecte
+          ? attributionsQuetes.get(String(q.id))
+          : null;
+        const dateCreation = attribution && attribution.createdAt
+          ? new Date(attribution.createdAt)
+          : null;
+        const dateAjout = dateCreation && Number.isFinite(dateCreation.getTime())
+          ? ` · ${dateCreation.toLocaleDateString('fr-BE')}`
+          : '';
+        provenance.textContent = attribution && attribution.creatorEmail
+          ? `Ajoutée par ${attribution.creatorEmail}${dateAjout}`
+          : q.integrated
+            ? 'Jeu intégré au Hub'
+            : 'Auteur non renseigné (mission ajoutée avant le suivi des auteurs)';
+        details.append(titre, matiereEtTheme, classes, provenance);
         if (q.description) {
           const description = document.createElement('p');
           description.textContent = q.description;
@@ -6361,30 +6591,28 @@
               }
               const sujet = normaliserMatiere(q.subject);
               const moment = sousClassementQuete(q);
-              if (sujet !== 'histoire' || moment !== 'Moment clé 1') {
-                const attendusDuJeu = attendusPourTopic(sujet, moment)
-                  .filter(attendu => Array.isArray(q.assessmentOutcomes) &&
-                    q.assessmentOutcomes.includes(attendu.id));
-                const competences = document.createElement('div');
-                competences.className = 'quest-learning';
-                const titreCompetences = document.createElement('strong');
-                titreCompetences.textContent = 'Compétences travaillées';
-                const listeCompetences = document.createElement('ul');
-                if (attendusDuJeu.length) {
-                  attendusDuJeu.forEach(attendu => {
-                    const element = document.createElement('li');
-                    element.textContent = `${attendu.criterion} · ${attendu.label}`;
-                    listeCompetences.appendChild(element);
-                  });
-                } else {
+              const attendusDuJeu = attendusPourTopic(sujet, moment)
+                .filter(attendu => Array.isArray(q.assessmentOutcomes) &&
+                  q.assessmentOutcomes.includes(attendu.id));
+              const competences = document.createElement('div');
+              competences.className = 'quest-learning';
+              const titreCompetences = document.createElement('strong');
+              titreCompetences.textContent = 'Compétences travaillées';
+              const listeCompetences = document.createElement('ul');
+              if (attendusDuJeu.length) {
+                attendusDuJeu.forEach(attendu => {
                   const element = document.createElement('li');
-                  element.textContent =
-                    'C1 Savoirs · C2 Savoir-faire · C3 Pertinence · C4 Cohérence';
+                  element.textContent = `${attendu.criterion} · ${attendu.label}`;
                   listeCompetences.appendChild(element);
-                }
-                competences.append(titreCompetences, listeCompetences);
-                contenu.appendChild(competences);
+                });
+              } else {
+                const element = document.createElement('li');
+                element.textContent =
+                  'C1 Savoirs · C2 Savoir-faire · C3 Pertinence · C4 Cohérence';
+                listeCompetences.appendChild(element);
               }
+              competences.append(titreCompetences, listeCompetences);
+              contenu.appendChild(competences);
               const classes = document.createElement('p');
               classes.style.cssText = 'color:var(--text-muted); font-size:0.9rem; margin-top:5px;';
               classes.textContent = `Pour : ${nomClassesCibles(q)}`;
@@ -6407,9 +6635,10 @@
         const message = document.createElement('p');
         message.className = 'paper';
         const periode = sousOngletEleveActif === '*'
-          ? 'tous les thèmes'
-          : `${MATIERES[matiereActive].sousClassement.toLocaleLowerCase('fr')} « ${sousOngletEleveActif} »`;
-        message.textContent = `Aucune mission pour ${periode} en ${MATIERES[matiereActive].label}, classe ${eleveConnecte.classroom}.`;
+          ? 'à tous les thèmes'
+          : `au ${MATIERES[matiereActive].sousClassement.toLocaleLowerCase('fr')} « ${sousOngletEleveActif} »`;
+        message.textContent =
+          `Tu as bien accédé ${periode}. Aucune mission n’est disponible pour l’instant en ${MATIERES[matiereActive].label}, classe ${eleveConnecte.classroom}.`;
         studentContainer.appendChild(message);
       }
 

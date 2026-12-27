@@ -172,6 +172,55 @@ create policy "Admins can manage teacher access"
   using (public.is_hub_admin())
   with check (public.is_hub_admin());
 
+create table if not exists public.hub_game_attributions (
+  game_id text primary key references public.hub_games(id) on delete cascade,
+  created_by_email text,
+  created_at timestamptz not null default now()
+);
+
+alter table public.hub_game_attributions enable row level security;
+revoke all on table public.hub_game_attributions from public, anon, authenticated;
+grant select on table public.hub_game_attributions to authenticated;
+
+drop policy if exists "Teachers can read game attributions" on public.hub_game_attributions;
+create policy "Teachers can read game attributions"
+  on public.hub_game_attributions
+  for select
+  to authenticated
+  using (
+    public.is_hub_teacher()
+    and exists (
+      select 1
+      from public.hub_games as games
+      where games.id = hub_game_attributions.game_id
+        and public.hub_teacher_can_access_subject(games.subject)
+    )
+  );
+
+create or replace function public.capture_hub_game_attribution()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into public.hub_game_attributions (game_id, created_by_email, created_at)
+  values (
+    new.id,
+    nullif(lower(coalesce(auth.jwt() ->> 'email', '')), ''),
+    now()
+  );
+  return new;
+end;
+$$;
+
+revoke all on function public.capture_hub_game_attribution() from public, anon, authenticated;
+drop trigger if exists hub_games_capture_attribution on public.hub_games;
+create trigger hub_games_capture_attribution
+  after insert on public.hub_games
+  for each row
+  execute function public.capture_hub_game_attribution();
+
 create table if not exists public.game_exercises (
   id uuid primary key default gen_random_uuid(),
   game_id text not null references public.hub_games(id) on delete cascade,
@@ -613,6 +662,12 @@ create table if not exists public.assessment_expectations (
   label text not null
 );
 
+alter table public.assessment_expectations
+  drop constraint if exists assessment_expectations_subject_check;
+alter table public.assessment_expectations
+  add constraint assessment_expectations_subject_check
+  check (subject in ('histoire', 'geographie', 'sciences_economiques', 'commun'));
+
 insert into public.assessment_expectations (id, subject, topic, criterion, label) values
   ('hist-m1-c1-polytheisme', 'histoire', 'Moment clé 1', 'C1', 'Identifier les caractéristiques d’un polythéisme antique.'),
   ('hist-m1-c1-chronologie', 'histoire', 'Moment clé 1', 'C1', 'Situer chronologiquement les civilisations antiques étudiées.'),
@@ -646,7 +701,11 @@ insert into public.assessment_expectations (id, subject, topic, criterion, label
   ('ses-t1-c1-concepts', 'sciences_economiques', 'Sujet 1', 'C1', 'Distinguer commerce traditionnel et e-commerce, décrire la consommation collaborative et les notions d’offre, de demande et de prix.'),
   ('ses-t1-c2-informations', 'sciences_economiques', 'Sujet 1', 'C2', 'Exploiter des informations économiques, sociales et numériques.'),
   ('ses-t1-c3-analyse', 'sciences_economiques', 'Sujet 1', 'C3', 'Analyser identité et traces numériques, protection des données, cyberharcèlement, fracture numérique et algorithmes.'),
-  ('ses-t1-c4-argumentation', 'sciences_economiques', 'Sujet 1', 'C4', 'Construire une argumentation cohérente et un avis critique sur les échanges numériques.')
+  ('ses-t1-c4-argumentation', 'sciences_economiques', 'Sujet 1', 'C4', 'Construire une argumentation cohérente et un avis critique sur les échanges numériques.'),
+  ('common-c1-vocabulaire', 'commun', 'transversal', 'C1', 'Transversal — Mobiliser les repères, notions et mots-clés adaptés au sujet étudié.'),
+  ('common-c2-documents', 'commun', 'transversal', 'C2', 'Transversal — Prélever et organiser des informations utiles à partir de documents, cartes, données ou témoignages.'),
+  ('common-c3-analyse', 'commun', 'transversal', 'C3', 'Transversal — Répondre à la question en expliquant les faits et en tenant compte du contexte.'),
+  ('common-c4-communication', 'commun', 'transversal', 'C4', 'Transversal — Construire une réponse claire et structurée, justifiée par des exemples ou des preuves.')
 on conflict (id) do update
 set subject = excluded.subject,
     topic = excluded.topic,
@@ -800,6 +859,13 @@ begin
       and expectations.subject = new.subject
       and expectations.topic = new.topic
       and expectations.criterion = new.criterion
+  ) and not exists (
+    select 1
+    from public.assessment_expectations as expectations
+    where expectations.id = new.expectation_id
+      and expectations.subject = 'commun'
+      and expectations.topic = 'transversal'
+      and expectations.criterion = new.criterion
   ) then
     raise exception 'The assessment expectation does not match the subject, topic, and criterion.';
   end if;
@@ -858,8 +924,16 @@ begin
       select 1
       from public.assessment_expectations as expectations
       where expectations.id = any(selected_expectations)
-        and expectations.subject = new.subject
-        and expectations.topic = mission_topic
+        and (
+          (
+            expectations.subject = new.subject
+            and expectations.topic = mission_topic
+          )
+          or (
+            expectations.subject = 'commun'
+            and expectations.topic = 'transversal'
+          )
+        )
         and expectations.criterion = criterion_key
     ) then
       criterion_percent := new.score_percent;
@@ -884,8 +958,16 @@ begin
       into expectation_criterion
       from public.assessment_expectations as expectations
       where expectations.id = expectation_key
-        and expectations.subject = new.subject
-        and expectations.topic = mission_topic;
+        and (
+          (
+            expectations.subject = new.subject
+            and expectations.topic = mission_topic
+          )
+          or (
+            expectations.subject = 'commun'
+            and expectations.topic = 'transversal'
+          )
+        );
     if not found then
       continue;
     end if;
